@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+:root {
+  /* ===== Couleurs principales ===== */
+
+  --color-primary: #062D35;
+  --color-primary-light: #0B3C46;
+  --color-secondary: #0F5B56;
+
+  /* ===== Couleurs d'accent ===== */
+
+  --color-gold: #D7A547;
+  --color-gold-light: #E6C46A;
+
+  /* ===== Couleurs d'état ===== */
+
+  --color-success: #23C48E;
+  --color-danger: #E65A5A;
+  --color-warning: #F5A623;
+  --color-info: #3B82F6;
+
+  /* ===== Fonds ===== */
+
+  --color-background: #F9F6EF;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #EEE8DD;
+
+  /* ===== Texte ===== */
+
+  --color-text: #1A1F24;
+  --color-text-secondary: #555A5E;
+
+  /* ===== Bordures ===== */
+
+  --color-border: #D9D2C7;
+}
+
+/* ============================= */
+/* Background */
+/* ============================= */
+
+.bg-primary {
+  background: var(--color-primary);
+}
+
+.bg-primary-light {
+  background: var(--color-primary-light);
+}
+
+.bg-secondary {
+  background: var(--color-secondary);
+}
+
+.bg-gold {
+  background: var(--color-gold);
+}
+
+.bg-gold-light {
+  background: var(--color-gold-light);
+}
+
+.bg-success {
+  background: var(--color-success);
+}
+
+.bg-danger {
+  background: var(--color-danger);
+}
+
+.bg-background {
+  background: var(--color-background);
+}
+
+.bg-surface {
+  background: var(--color-surface);
+}
+
+.bg-surface-alt {
+  background: var(--color-surface-alt);
+}
+
+/* ============================= */
+/* Text */
+/* ============================= */
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-secondary {
+  color: var(--color-secondary);
+}
+
+.text-gold {
+  color: var(--color-gold);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+.text-danger {
+  color: var(--color-danger);
+}
+
+.text-main {
+  color: var(--color-text);
+}
+
+.text-muted {
+  color: var(--color-text-secondary);
+}
+
+.text-light {
+  color: var(--color-background);
+}
+
+.text-light-secondary{
+  color: var(--color-surface-alt);
+}
+
+/* ============================= */
+/* Borders */
+/* ============================= */
+
+.border-primary {
+  border-color: var(--color-primary);
+}
+
+.border-gold {
+  border-color: var(--color-gold);
+}
+
+.border-default {
+  border-color: var(--color-border);
+}
+
+/* ============================= */
+/* Gradients */
+/* ============================= */
+
+.bg-gradient-primary {
+  background: linear-gradient(135deg,
+      var(--color-primary),
+      var(--color-primary-light));
+}
+
+.bg-gradient-gold {
+  background: linear-gradient(135deg,
+      var(--color-gold),
+      var(--color-gold-light));
+}
+
+.bg-gradient-hero {
+  background: linear-gradient(135deg,
+      #F9F6EF,
+      #F6F1E7,
+      #EFE7D6);
+}
+
+.bg-gradient-dashboard {
+  background: linear-gradient(180deg,
+      var(--color-primary-light),
+      var(--color-primary));
+}

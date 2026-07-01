@@ -1,5 +1,5 @@
 <template>
-    <nav class="w-full p-4 px-6 md:px-12 flex justify-between items-center bg-background sticky top-0 z-50 border-b border-default/20">
+    <nav class="w-full p-4 px-6 md:px-12 flex justify-between items-center bg-background sticky top-0 z-50 border-b border-primary/5">
         <!-- Logo -->
         <span class="text-2xl md:text-3xl text-primary font-bold tracking-wider cursor-pointer">
             AMARA
@@ -38,17 +38,17 @@
         </button>
 
         <!-- Mobile Dropdown Menu -->
-        <div v-if="isMobileMenuOpen" class="absolute top-full left-0 w-full bg-background border-b border-default/30 shadow-lg lg:hidden flex flex-col p-6 gap-6 animate-in fade-in slide-in-from-top-5 duration-200">
+        <div v-if="isMobileMenuOpen" class="absolute top-full left-0 w-full bg-background border-b border-primary/10 shadow-lg lg:hidden flex flex-col p-6 gap-6 animate-in fade-in slide-in-from-top-5 duration-200">
             <ul class="flex flex-col gap-4 text-base text-primary font-semibold">
                 <li v-for="(item, i) in menu_items" :key="i"
                     @click="isMobileMenuOpen = false"
-                    class="py-2 border-b border-default/10 hover:text-gold cursor-pointer transition-colors"
+                    class="py-2 border-b border-primary/5 hover:text-gold cursor-pointer transition-colors"
                     :class="{ 'text-gold font-bold': item.active }">
                     {{ item.label }}
                 </li>
             </ul>
 
-            <div class="flex flex-col gap-4 pt-4 border-t border-default/20">
+            <div class="flex flex-col gap-4 pt-4 border-t border-primary/10">
                 <div class="flex items-center gap-2 text-primary py-2">
                     <Globe class="w-5 h-5 text-gold"></Globe>
                     <span class="text-sm font-bold">Langue :</span>

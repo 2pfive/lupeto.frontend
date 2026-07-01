@@ -1,6 +1,6 @@
 <template>
     <footer class="w-full flex text-light-secondary flex-col px-6 md:px-10 py-8 mt-12 bg-primary rounded-xl gap-8">
-        <div class="flex flex-col lg:flex-row w-full gap-10 lg:gap-20 justify-between border-[#857f7765] border-b pb-8">
+        <div class="flex flex-col lg:flex-row w-full gap-10 lg:gap-20 justify-between border-white/10 border-b pb-8">
             <!-- Brand Info -->
             <div class="flex flex-col items-center lg:items-start gap-2 text-center lg:text-left">
                 <span class="text-2xl font-bold tracking-wider text-white">AMARA</span>
@@ -30,7 +30,7 @@
             </div>
 
             <!-- Contact & Socials -->
-            <div class="border-t lg:border-t-0 lg:border-l border-[#857f7765] pt-6 lg:pt-0 lg:pl-8 flex flex-col items-center lg:items-start gap-3 text-center lg:text-left">
+            <div class="border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-0 lg:pl-8 flex flex-col items-center lg:items-start gap-3 text-center lg:text-left">
                 <span class="font-semibold text-sm text-white">Suivez-nous</span>
                 <a href="mailto:contact@amara-fintech.com" class="text-sm hover:text-gold transition-colors">
                     contact@amara-fintech.com

@@ -65,19 +65,18 @@ const steps = [
             <!-- Hero Section -->
             <HeroComponent></HeroComponent>
 
-            <!-- Summaries Grid -->
-            <div class="w-[95%] flex flex-col lg:flex-row bg-surface-alt p-4 lg:p-2 lg:py-5 mt-4 rounded-lg mb-4 gap-6 lg:gap-0">
+            <!-- Summaries Grid (Cartes avec ombres douces) -->
+            <div class="w-[95%] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6 mb-6">
                 <div v-for="(card, i) in summaries" :key="i" 
-                    class="p-2 px-4 w-full lg:w-1/4 flex flex-col gap-3 items-center text-center"
-                    :class="{ 'border-b-2 lg:border-b-0 lg:border-r-2 border-default pb-6 lg:pb-0 last:border-none': i + 1 < 5 }">
-                    <div class="p-4 w-20 h-20 bg-primary rounded-full flex items-center justify-center shrink-0">
-                        <img class="w-12 h-12 object-contain" :src="card.img" alt="">
+                    class="bg-white p-6 rounded-2xl flex flex-col gap-4 items-center text-center shadow-xs hover:shadow-md transition-all duration-300 border border-surface-alt">
+                    <div class="p-4 w-16 h-16 bg-primary/5 rounded-full flex items-center justify-center shrink-0">
+                        <img class="w-10 h-10 object-contain" :src="card.img" alt="">
                     </div>
                     <span class="text-primary font-bold text-base">{{ card.titre }}</span>
-                    <span class="text-sm text-main font-semibold leading-relaxed">{{ card.desc }}</span>
-                    <a href="#" class="text-xs font-bold text-primary flex items-center justify-center gap-2 mt-auto hover:text-secondary transition-colors">
+                    <span class="text-xs text-muted font-medium leading-relaxed">{{ card.desc }}</span>
+                    <a href="#" class="text-xs font-bold text-primary flex items-center justify-center gap-2 mt-auto hover:text-gold transition-colors group">
                         {{ card.cta }}
-                        <ArrowRight class="w-4 h-4 text-gold"></ArrowRight>
+                        <ArrowRight class="w-4 h-4 text-gold group-hover:translate-x-1 transition-transform"></ArrowRight>
                     </a>
                 </div>
             </div>
@@ -197,8 +196,8 @@ const steps = [
                 
                 <div class="hidden lg:block w-[0.20rem] bg-surface-alt"></div>
                 
-                <div class="w-full lg:flex-1 flex flex-col sm:flex-row p-6 gap-5 items-center justify-center bg-surface-alt/20 rounded-lg border border-default/30">
-                    <div class="w-30 h-30 shrink-0 bg-white p-2 rounded-lg shadow-sm">
+                <div class="w-full lg:flex-1 flex flex-col sm:flex-row p-6 gap-5 items-center justify-center bg-surface-alt/20 rounded-lg border border-surface-alt">
+                    <div class="w-30 h-30 shrink-0 bg-white p-2 rounded-lg shadow-xs">
                         <img src="/qr/qr code.jpeg" alt="QR Code" class="w-full h-full rounded-md object-contain">
                     </div>
 

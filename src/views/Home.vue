@@ -164,24 +164,24 @@ const steps = [
                 </div>
             </div>
 
-            <!-- Vision Section (Agrandie avec padding vertical augmenté) -->
-            <div class="relative w-[98%] flex flex-col md:flex-row items-center gap-8 bg-primary rounded-2xl px-8 py-12 md:px-20 md:py-20 mb-8 overflow-hidden text-center md:text-left shadow-lg">
-                <!-- Icône Afrique Agrandie et parfaitement visible -->
-                <div class="w-32 h-32 rounded-full border-2 border-gold flex items-center justify-center shrink-0 bg-primary-light shadow-inner z-10">
-                    <img src="/icons/africa.png" alt="Africa" class="w-24 h-24 object-contain">
+            <!-- Vision Section (Aérée avec padding vertical augmenté et textes réduits) -->
+            <div class="relative w-[98%] flex flex-col md:flex-row items-center gap-8 bg-primary rounded-2xl px-8 py-20 md:px-20 md:py-28 mb-8 overflow-hidden text-center md:text-left shadow-lg">
+                <!-- Icône Afrique parfaitement proportionnée -->
+                <div class="w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center shrink-0 bg-primary-light shadow-inner z-10">
+                    <img src="/icons/africa.png" alt="Africa" class="w-20 h-20 object-contain">
                 </div>
 
-                <!-- Textes Agrandis -->
+                <!-- Textes plus fins et élégants -->
                 <div class="flex flex-col justify-start w-full md:w-2/3 z-10 gap-2">
-                    <span class="uppercase text-xs md:text-sm text-gold font-bold tracking-widest">
+                    <span class="uppercase text-xs text-gold font-bold tracking-widest">
                         Notre vision
                     </span>
-                    <h2 class="text-white text-xl md:text-3xl font-bold leading-snug">
+                    <h2 class="text-white text-base md:text-xl font-semibold leading-relaxed">
                         Construire la prochaine infrastructure financière d'accès aux marchés internationaux pour l'Afrique francophone.
                     </h2>
                 </div>
 
-                <!-- Image décorative de fond agrandie -->
+                <!-- Image décorative de fond -->
                 <img src="/green map africa.png" alt=""
                     class="absolute right-4 md:right-12 top-1/2 -translate-y-1/2 w-56 md:w-80 opacity-15 md:opacity-40 select-none pointer-events-none" />
             </div>

@@ -61,7 +61,7 @@ const steps = [
 <template>
     <div class="flex flex-col w-full fixed h-full">
         <NavbarComponent></NavbarComponent>
-        <main class="flex flex-col h-full items-center overflow-y-auto px-4 md:px-12">
+        <main class="flex flex-col h-full items-center overflow-y-auto px-4 md:px-12 pb-16">
             <!-- Hero Section -->
             <HeroComponent></HeroComponent>
 

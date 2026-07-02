@@ -42,7 +42,7 @@ const team = [
         name: "BATOUMENI Wildnis Shade Rich",
         role: "CTO & Développeur Full-Stack",
         bio: "Expert en développement d'applications robustes et sécurisées, il façonne l'expérience utilisateur et l'infrastructure d'AMARA au quotidien.",
-        avatar: "/"
+        avatar: "/BATOUMENI.jpg"
     }
 ];
 

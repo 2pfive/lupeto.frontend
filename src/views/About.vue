@@ -6,7 +6,6 @@ import ActionButton from '../components/common/buttons/ActionButton.vue';
 import { 
     ShieldCheck, 
     Target, 
-    Users, 
     Eye, 
     TrendingUp, 
     Lock, 

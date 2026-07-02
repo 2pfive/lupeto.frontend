@@ -33,16 +33,16 @@ const values = [
 
 const team = [
     {
-        name: "Amadou Diallo",
-        role: "Co-fondateur & CEO",
-        bio: "Ex-analyste financier international, passionné par la démocratisation de la finance en Afrique de l'Ouest.",
-        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80"
+        name: "AKEBE KOUMOU Isaac",
+        role: "CEO & Développeur Full-Stack",
+        bio: "Visionnaire et développeur passionné, il pilote la stratégie globale d'AMARA et conçoit l'architecture technique pour démocratiser la finance en Afrique.",
+        avatar: "/AKEBE.jpg"
     },
     {
-        name: "Marie-Laure Kone",
-        role: "Co-fondatrice & CTO",
-        bio: "Ingénieure logiciel chevronnée, spécialisée dans les infrastructures fintech hautement sécurisées.",
-        avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80"
+        name: "BATOUMENI Wildnis Shade Rich",
+        role: "Développeur Full-Stack",
+        bio: "Expert en développement d'applications robustes et sécurisées, il façonne l'expérience utilisateur et l'infrastructure d'AMARA au quotidien.",
+        avatar: "/ChatGPT Image 25 juin 2026, 20_06_18.png"
     }
 ];
 
@@ -150,8 +150,8 @@ onMounted(() => {
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full">
                     <div v-for="(member, i) in team" :key="i" 
-                        class="bg-white p-6 rounded-2xl border border-surface-alt flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
-                        <img :src="member.avatar" :alt="member.name" class="w-24 h-24 rounded-full object-cover border-2 border-gold/20 shrink-0" />
+                        class="bg-white p-6 rounded-2xl border border-surface-alt flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left hover:shadow-lg transition-all duration-300">
+                        <img :src="member.avatar" :alt="member.name" class="w-24 h-24 rounded-full object-cover border-2 border-gold/20 shrink-0 shadow-md" />
                         <div class="flex flex-col gap-2">
                             <h3 class="font-bold text-primary text-lg">{{ member.name }}</h3>
                             <span class="text-xs text-gold font-semibold uppercase tracking-wider">{{ member.role }}</span>

@@ -12,6 +12,9 @@ import ActionButton from '../components/common/buttons/ActionButton.vue';
 import FooterComponent from '../components/base/FooterComponent.vue';
 import { markets } from '../utils/data.ts';
 import SparkLineChart from '../components/common/charts/SparkLineChart.vue';
+import { useModalStore } from '../stores/modal';
+
+const modalStore = useModalStore();
 
 const summaries = [
     {
@@ -92,6 +95,7 @@ onMounted(() => {
             <!-- Summaries Grid (S'anime au scroll) -->
             <div class="w-[95%] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6 mb-6 reveal">
                 <div v-for="(card, i) in summaries" :key="i" 
+                    @click="modalStore.open()"
                     class="bg-white p-6 rounded-2xl flex flex-col gap-4 items-center text-center shadow-xs hover:shadow-xl hover:-translate-y-2 transition-all duration-300 border border-surface-alt group cursor-pointer">
                     <div class="p-4 w-16 h-16 bg-primary/5 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:bg-gold/10">
                         <img class="w-10 h-10 object-contain" :src="card.img" alt="">
@@ -121,7 +125,9 @@ onMounted(() => {
                 <!-- Charts Grid -->
                 <div class="flex-1 w-full lg:pl-5 flex flex-col items-center gap-4 lg:gap-2 justify-center">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row w-full items-center gap-3 justify-center">
-                        <div class="p-4 bg-secondary w-full lg:w-1/4 rounded-lg flex flex-col justify-between min-h-[120px] transition-all duration-300 hover:bg-secondary/80 hover:scale-102 hover:shadow-lg cursor-pointer" v-for="(market, index) in markets" :key="index">
+                        <div class="p-4 bg-secondary w-full lg:w-1/4 rounded-lg flex flex-col justify-between min-h-[120px] transition-all duration-300 hover:bg-secondary/80 hover:scale-102 hover:shadow-lg cursor-pointer" 
+                            @click="modalStore.open()"
+                            v-for="(market, index) in markets" :key="index">
                             <div class="flex justify-between items-start mb-2">
                                 <div>
                                     <span class="text-white font-bold text-xs block">{{ market.name }}</span>
@@ -155,7 +161,8 @@ onMounted(() => {
                 <div class="flex flex-col lg:flex-row items-center lg:items-start justify-between w-full pt-6 gap-6 lg:gap-2">
                     <template v-for="(step, index) in steps" :key="index">
                         <!-- Etape -->
-                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3 flex-1 text-center sm:text-left max-w-md group cursor-pointer">
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3 flex-1 text-center sm:text-left max-w-md group cursor-pointer"
+                            @click="modalStore.open()">
                             <!-- Cercle -->
                             <div class="relative shrink-0">
                                 <div class="w-20 h-20 rounded-full border border-gold flex items-center justify-center bg-background transition-all duration-300 group-hover:bg-gold group-hover:scale-105">
@@ -189,7 +196,8 @@ onMounted(() => {
             </div>
 
             <!-- Vision Section (S'anime au scroll) -->
-            <div class="relative w-[98%] flex flex-col md:flex-row items-center gap-8 bg-primary rounded-2xl px-8 py-20 md:px-20 md:py-28 mb-8 overflow-hidden text-center md:text-left shadow-lg group cursor-pointer reveal">
+            <div class="relative w-[98%] flex flex-col md:flex-row items-center gap-8 bg-primary rounded-2xl px-8 py-20 md:px-20 md:py-28 mb-8 overflow-hidden text-center md:text-left shadow-lg group cursor-pointer reveal"
+                @click="modalStore.open()">
                 <!-- Icône Afrique avec pulsation dorée -->
                 <div class="w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center shrink-0 bg-primary-light shadow-inner z-10 animate-pulse-glow transition-transform duration-500 group-hover:scale-110">
                     <img src="/icons/africa.png" alt="Africa" class="w-20 h-20 object-contain">
@@ -222,7 +230,8 @@ onMounted(() => {
                 
                 <div class="hidden lg:block w-[0.20rem] bg-surface-alt"></div>
                 
-                <div class="w-full lg:flex-1 flex flex-col sm:flex-row p-6 gap-5 items-center justify-center bg-surface-alt/20 rounded-lg border border-surface-alt group cursor-pointer transition-all duration-300 hover:bg-surface-alt/30">
+                <div class="w-full lg:flex-1 flex flex-col sm:flex-row p-6 gap-5 items-center justify-center bg-surface-alt/20 rounded-lg border border-surface-alt group cursor-pointer transition-all duration-300 hover:bg-surface-alt/30"
+                    @click="modalStore.open()">
                     <div class="w-30 h-30 shrink-0 bg-white p-2 rounded-lg shadow-xs transition-transform duration-500 group-hover:scale-110 group-hover:rotate-2">
                         <img src="/qr/qr code.jpeg" alt="QR Code" class="w-full h-full rounded-md object-contain">
                     </div>

@@ -1,16 +1,17 @@
 <template>
     <nav class="w-full p-4 px-6 md:px-12 flex justify-between items-center bg-background sticky top-0 z-50 border-b border-primary/5">
         <!-- Logo -->
-        <span class="text-2xl md:text-3xl text-primary font-bold tracking-wider cursor-pointer">
+        <span @click="navigate('/')" class="text-2xl md:text-3xl text-primary font-bold tracking-wider cursor-pointer">
             AMARA
         </span>
 
         <!-- Desktop Menu -->
         <div class="hidden lg:flex items-center justify-center flex-1 max-w-2xl mx-8">
-            <ul class="flex gap-8 w-full justify-center items-center text-sm text-primary font-semibold">
+            <ul class="flex gap-8 w-full justify-center text-sm text-primary font-semibold">
                 <li v-for="(item, i) in menu_items" :key="i"
-                    class="pb-1 hover:text-gold border-b-2 border-transparent hover:border-gold cursor-pointer transition-all duration-200"
-                    :class="{ 'border-gold text-gold': item.active }">
+                    @click="navigate(item.path)"
+                    class="pb-1 hover:text-gold cursor-pointer transition-all duration-200"
+                    :class="{ 'text-gold font-bold border-b-2 border-gold': route.path === item.path }">
                     {{ item.label }}
                 </li>
             </ul>
@@ -41,9 +42,9 @@
         <div v-if="isMobileMenuOpen" class="absolute top-full left-0 w-full bg-background border-b border-primary/10 shadow-lg lg:hidden flex flex-col p-6 gap-6 animate-in fade-in slide-in-from-top-5 duration-200">
             <ul class="flex flex-col gap-4 text-base text-primary font-semibold">
                 <li v-for="(item, i) in menu_items" :key="i"
-                    @click="isMobileMenuOpen = false"
-                    class="py-2 border-b border-primary/5 hover:text-gold cursor-pointer transition-colors"
-                    :class="{ 'text-gold font-bold': item.active }">
+                    @click="navigate(item.path)"
+                    class="py-2 cursor-pointer transition-colors"
+                    :class="{ 'text-gold font-bold': route.path === item.path }">
                     {{ item.label }}
                 </li>
             </ul>
@@ -68,31 +69,27 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import ActionButton from '../common/buttons/ActionButton.vue';
 import { Globe, Menu, X } from 'lucide-vue-next';
 
+const router = useRouter();
+const route = useRoute();
 const isMobileMenuOpen = ref(false);
 
-const menu_items: { label: string, active: boolean }[] = [
+const menu_items = [
     {
         label: "Accueil",
-        active: true
-    },
-    {
-        label: "Marchés",
-        active: false
-    },
-    {
-        label: "Produits",
-        active: false
-    },
-    {
-        label: "Ressources",
-        active: false
+        path: "/"
     },
     {
         label: "À propos",
-        active: false
+        path: "/a-propos"
     }
-]
+];
+
+const navigate = (path: string) => {
+    isMobileMenuOpen.value = false;
+    router.push(path);
+};
 </script>

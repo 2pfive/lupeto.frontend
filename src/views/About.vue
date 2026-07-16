@@ -42,6 +42,11 @@ const team = [
         role: "CTO & Développeur Full-Stack",
         bio: "Expert en développement d'applications robustes et sécurisées, il façonne l'expérience utilisateur et l'infrastructure d'AMARA au quotidien.",
         avatar: "/BATOUMENI.jpg"
+    },{
+        name:"ITOUA Fel Rigi",
+        role:"Co-Founder & Développeur Backend",
+        bio:"Co-Fondateur engagé, Rigi apporte son expertise Backend et sa rigueur technique pour concevoir des solutions fiables et innovantes.",
+        avatar:"/rigi.jpg"
     }
 ];
 

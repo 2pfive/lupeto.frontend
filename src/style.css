@@ -93,6 +93,7 @@
   --chart-green: #22C55E;
   --chart-red: #EF4444;
   --chart-orange: #F59E0B;
+  --chart-yellow: #FBBF24;
 
 
 
@@ -167,6 +168,22 @@
 
 .bg-warning {
   background: var(--color-warning);
+}
+
+.bg-success-soft {
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.bg-error-soft {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.bg-warning-soft {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.bg-blue-soft {
+  background: rgba(37, 99, 235, 0.1);
 }
 
 /* ============================= */
@@ -293,6 +310,27 @@
     linear-gradient(135deg,
       #562AE6 0%,
       #8B5CF6 100%);
+}
+
+.bg-gradient-blue {
+  background:
+    linear-gradient(135deg,
+      #1559E0 0%,
+      #3B82F6 100%);
+}
+
+.bg-gradient-green {
+  background:
+    linear-gradient(135deg,
+      #16A34A 0%,
+      #4ADE80 100%);
+}
+
+.bg-gradient-red {
+  background:
+    linear-gradient(135deg,
+      #DC2626 0%,
+      #F87171 100%);
 }
 
 .bg-gradient-api {

@@ -1,0 +1,38 @@
+<template>
+    <VueApexCharts type="area" height="100%" width="100%" :options="options" :series="series" />
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import VueApexCharts from 'vue3-apexcharts';
+
+const props = defineProps<{
+    data: number[]
+    color: string
+}>()
+
+const series = computed(() => [{ name: 'value', data: props.data }])
+
+const options = computed(() => ({
+    chart: {
+        type: 'area',
+        sparkline: { enabled: true },
+        animations: { enabled: false },
+    },
+    stroke: {
+        curve: 'smooth',
+        width: 2,
+    },
+    fill: {
+        type: 'gradient',
+        gradient: {
+            shadeIntensity: 1,
+            opacityFrom: 0.45,
+            opacityTo: 0,
+            stops: [0, 100],
+        },
+    },
+    colors: [props.color],
+    tooltip: { enabled: false },
+}))
+</script>

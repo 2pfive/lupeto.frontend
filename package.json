@@ -16,6 +16,8 @@
     "@iconify-vue/svg-spinners": "^1.0.3",
     "@tailwindcss/vite": "^4.3.1",
     "apexcharts": "^5.15.2",
+    "apexcharts-skill": "^2.0.1",
+    "axios": "^1.18.1",
     "echarts": "^6.1.0",
     "lightweight-charts": "^5.2.0",
     "lucide-vue-next": "^1.0.0",

@@ -1,8 +1,8 @@
 <template>
-    <aside class="h-full fixed p-5 flex flex-col bg-sidebar text-light">
+    <aside class="h-screen p-5 flex flex-col bg-sidebar text-light max-w-60">
         <div class="w-full flex flex-col text-white">
-            <div class="flex w-full gap-3">
-                <span>Logo</span>
+            <div class="flex w-full gap-3 items-center">
+                <img src="/favicon.svg" class="w-5 h-5" alt="">
                 <div class="flex flex-col font-bold">
                     LupetoPay
                     <span class="text-muted text-xs font-semibold">Intégration mobile money</span>
@@ -20,14 +20,61 @@
                 Dashboard
             </div> -->
         </nav>
+        <div class="flex flex-col flex-1 gap-10 text-xs justify-end w-full h-full">
+            <div
+                class="-mx-2 bg-primary-dark rounded-sm relative overflow-hidden w-auto h-[45%] p-3 flex flex-col justify-between">
+                <img src="/illustrations/2307.w064.n002.501B.p1.501.jpg"
+                    class="absolute inset-0 w-full h-full object-cover" alt="Illustration">
+                <div class="absolute inset-0 bg-[linear-gradient(to_top,var(--color-primary-dark),transparent)]"></div>
+                <div class="relative text-sm z-10 flex flex-col gap-0.5">
+                    <span class="text-white font-bold">Besoin d'aide ?</span>
+                    <span class="text-white font-semibold">Consultez notre documentation</span>
+                </div>
+                <button type="button"
+                    class="relative z-10 bg-white text-primary text-xs font-semibold rounded-xs px-3 py-1.5 w-fit cursor-pointer">
+                    Voir la doc
+                </button>
+            </div>
+
+            <div ref="profileMenuRef" class="relative -mx-2">
+                <button type="button" @click="isProfileMenuOpen = !isProfileMenuOpen"
+                    class="border border-white/15 bg-white/5 backdrop-blur-lg p-3 w-full rounded-sm flex items-center gap-3 cursor-pointer">
+                    <div
+                        class="w-9 h-9 rounded-full bg-gradient-brand flex items-center justify-center text-white font-bold shrink-0">
+                        SA
+                    </div>
+                    <div class="flex flex-col flex-1 min-w-0 leading-tight text-left">
+                        <span class="text-white font-semibold truncate">Société ABC</span>
+                        <span class="text-light truncate">admin@abc.com</span>
+                    </div>
+                    <span
+                        class="p-1 flex items-center justify-center rounded-full border border-white/15 bg-white/5 backdrop-blur-lg">
+                        <ChevronDown :size="14" class="text-light shrink-0 transition-transform duration-150"
+                            :class="{ 'rotate-180': isProfileMenuOpen }" />
+                    </span>
+                </button>
+
+                <div v-if="isProfileMenuOpen"
+                    class="absolute bottom-full mb-2 left-0 w-full bg-sidebar border border-white/15 rounded-sm shadow-popup overflow-hidden divide-y divide-white/10 z-20">
+                    <button v-for="item in profile_menu_items" :key="item.label" type="button"
+                        @click="isProfileMenuOpen = false"
+                        class="flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-white/5 cursor-pointer"
+                        :class="item.danger ? 'text-error' : 'text-light hover:text-white'">
+                        <component :is="item.icon" :size="14" />
+                        <span>{{ item.label }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </aside>
 </template>
 
 <script setup lang="ts">
-import type { Component } from 'vue';
+import { ref, onMounted, onBeforeUnmount, type Component } from 'vue';
 import ButtonSidebar from '../common/buttons/ButtonSidebar.vue';
 import ApiIcon from '@iconify-vue/icon-park-outline/api';
-// import LucidIcon from '../common/icon/LucidIcon.vue';
+import { ChevronDown, LogOut, Building2, BookOpen } from 'lucide-vue-next';
+import CicsTransactionServerZosIcon from '@iconify-vue/carbon/cics-transaction-server-zos';
 
 interface MenuItem {
     label: string
@@ -36,6 +83,12 @@ interface MenuItem {
     actived?: boolean,
     notLucid?: boolean,
     anotherIcon?: Component
+}
+
+interface ProfileMenuItem {
+    label: string
+    icon: Component
+    danger?: boolean
 }
 
 const menu_items: MenuItem[] = [
@@ -52,10 +105,12 @@ const menu_items: MenuItem[] = [
     {
         label: "Transactions",
         path: "home",
-        icon: "ChartBarBig"
+        icon: "ChartBarBig",
+        notLucid:true,
+        anotherIcon:CicsTransactionServerZosIcon
     },
     {
-        label: "Applications marchandes",
+        label: "App marchandes",
         path: "home",
         icon: "ServerCog",
         actived: false
@@ -93,4 +148,22 @@ const menu_items: MenuItem[] = [
         actived: false
     }
 ]
+
+const profile_menu_items: ProfileMenuItem[] = [
+    { label: "Déconnexion", icon: LogOut, danger: true },
+    { label: "Workspace", icon: Building2 },
+    { label: "Docs", icon: BookOpen },
+]
+
+const isProfileMenuOpen = ref(false)
+const profileMenuRef = ref<HTMLElement | null>(null)
+
+function handleClickOutside(event: MouseEvent) {
+    if (profileMenuRef.value && !profileMenuRef.value.contains(event.target as Node)) {
+        isProfileMenuOpen.value = false
+    }
+}
+
+onMounted(() => document.addEventListener('click', handleClickOutside))
+onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 </script>

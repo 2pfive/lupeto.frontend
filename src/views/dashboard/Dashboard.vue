@@ -1,3 +1,10 @@
+<script setup lang="ts">
+import NavbarComponent from '../../components/base/dashboard/NavbarComponent.vue';
+
+</script>
+
 <template>
-    Dashboard
+    <div class="w-full h-ful">
+        <NavbarComponent></NavbarComponent>
+    </div>
 </template>

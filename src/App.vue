@@ -6,5 +6,4 @@
 </template>
 
 <script setup lang="ts">
-import ConstructionModal from './components/common/modals/ConstructionModal.vue';
 </script>

@@ -9,6 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@iconify-vue/dashicons": "^1.0.3",
+    "@iconify-vue/fluent": "^1.0.5",
+    "@iconify-vue/icon-park-outline": "^1.0.3",
     "@tailwindcss/vite": "^4.3.1",
     "apexcharts": "^5.15.2",
     "echarts": "^6.1.0",

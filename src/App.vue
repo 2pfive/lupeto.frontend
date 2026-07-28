@@ -1,7 +1,7 @@
 <template>
   <main class="min-h-screen bg-background">
     <RouterView></RouterView>
-    <ConstructionModal />
+    <!-- <ConstructionModal /> -->
   </main>
 </template>
 

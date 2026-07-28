@@ -1,0 +1,43 @@
+<template>
+  <component :is="icon" :stroke-width="strokeWidth" :style="{ width: size + 'px', height: size + 'px' }" />
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { HousePlug, User, Settings, Eye, Download, Trash2, Wallet, TrendingUpDown, ChartCandlestick, BanknoteX, LayoutDashboard, ArrowLeftRight, ChartBarBig, WalletMinimal, Undo2, ServerCog, Bolt 
+  ,NotepadTextDashed, Webhook
+} from 'lucide-vue-next';
+
+const icons = {
+  HousePlug,
+  User,
+  Settings,
+  Eye,
+  Download,
+  Trash2,
+  Wallet,
+  TrendingUpDown,
+  ChartCandlestick,
+  BanknoteX,
+  LayoutDashboard,
+  ArrowLeftRight,
+  ChartBarBig,
+  WalletMinimal,
+  Undo2,
+  ServerCog,
+  Bolt,
+  NotepadTextDashed,
+  Webhook
+};
+
+const props = withDefaults(defineProps<{
+  name: keyof typeof icons;
+  size?: number;
+  strokeWidth?: number;
+}>(), {
+  strokeWidth: 2,
+  size: 18,
+});
+
+const icon = computed(() => icons[props.name]);
+</script>

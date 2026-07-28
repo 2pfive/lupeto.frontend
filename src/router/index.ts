@@ -3,6 +3,8 @@ import Home from "../views/Home.vue";
 import About from "../views/About.vue";
 import Palette from "../views/Palette.vue";
 import App from "../App.vue";
+import Base from "../views/dashboard/Base.vue";
+import Dashboard from "../views/dashboard/Dashboard.vue";
 
 
 const routes: RouteRecordRaw[] = [
@@ -13,6 +15,7 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "",
                 component: Home,
+                name:"home"
             },
             {
                 path: "a-propos",
@@ -21,6 +24,17 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "palettes",
                 component: Palette,
+            },
+            {
+                path: "dashboard",
+                component: Base,
+                children: [
+                    {
+                        path: "",
+                        component: Dashboard,
+                        name:"dashboard"
+                    }
+                ]
             }
         ]
     }

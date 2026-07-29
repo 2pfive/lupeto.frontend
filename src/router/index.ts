@@ -7,6 +7,7 @@ import Dashboard from "../views/dashboard/Dashboard.vue";
 import Transactions from "../views/dashboard/Transactions.vue";
 import AppMarchandes from "../views/dashboard/AppMarchandes.vue";
 import Audit from "../views/dashboard/Audit.vue";
+import AppMarchandesDetails from "../views/dashboard/AppMarchandesDetails.vue";
 
 
 const routes: RouteRecordRaw[] = [
@@ -41,6 +42,11 @@ const routes: RouteRecordRaw[] = [
                 path:"app-marchandes",
                 component:AppMarchandes,
                 name:"app"
+            },
+            {
+                path:"app-marchandes/details/:id",
+                component:AppMarchandesDetails,
+                name:"app-details"
             },
             {
                 path:"audit",

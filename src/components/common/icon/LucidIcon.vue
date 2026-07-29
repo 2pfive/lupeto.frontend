@@ -6,7 +6,8 @@
 import { computed } from 'vue';
 import { HousePlug, User, Settings, Eye, Download, Trash2, Wallet, TrendingUpDown, ChartCandlestick, BanknoteX, LayoutDashboard, ArrowLeftRight, ChartBarBig, WalletMinimal, Undo2, ServerCog, Bolt
   ,NotepadTextDashed, Webhook, Search, Bell, ChevronDown, Calendar, RefreshCcw, SquarePlus, Plus, LayoutGrid, FlaskConical, Rocket, AlertTriangle, KeyRound,
-  Mail, MessageCircle, CircleCheck, CircleX, ChevronLeft, ChevronRight, SlidersHorizontal, MoreVertical
+  Mail, MessageCircle, CircleCheck, CircleX, ChevronLeft, ChevronRight, SlidersHorizontal, MoreVertical,
+  Copy, PauseCircle, Play, ArrowLeft
 } from 'lucide-vue-next';
 
 const icons = {
@@ -48,7 +49,11 @@ const icons = {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
-  MoreVertical
+  MoreVertical,
+  Copy,
+  PauseCircle,
+  Play,
+  ArrowLeft
 };
 
 const props = withDefaults(defineProps<{

@@ -91,7 +91,8 @@
         </div>
 
         <DataTableComponent title="Toutes les applications" search-placeholder="Rechercher une application..."
-            :columns="columns" :rows="filteredAppRows" row-key="id" :page-size="10">
+            :columns="columns" :rows="filteredAppRows" row-key="id" :page-size="10" rows-clickable
+            @row-click="goToDetails">
             <template #filters>
                 <TableFilterSelect v-model="filters.environnement" placeholder="Environnement" :options="[
                     { label: 'Production', value: 'PRODUCTION' },
@@ -122,8 +123,8 @@
             </template>
 
             <template #environnement="{ value }">
-                <TagComponent :color="value === 'PRODUCTION' ? 'primary' : 'blue'">
-                    {{ value === 'PRODUCTION' ? 'Production' : 'Sandbox' }}
+                <TagComponent :color="environnementTheme[value as AppRow['environnement']].color">
+                    {{ environnementTheme[value as AppRow['environnement']].label }}
                 </TagComponent>
             </template>
 
@@ -133,10 +134,8 @@
                 </TagComponent>
             </template>
 
-            <template #actions>
-                <button type="button" class="text-light hover:text-main cursor-pointer p-1">
-                    <LucidIcon name="MoreVertical" :size="16"></LucidIcon>
-                </button>
+            <template #actions="{ row }">
+                <ActionsMenu :items="rowActions(row)" />
             </template>
         </DataTableComponent>
 
@@ -145,6 +144,7 @@
 
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import SummaryCard from '../../components/common/cards/SummaryCard.vue';
@@ -152,7 +152,11 @@ import MiniAreaChart from '../../components/common/charts/MiniAreaChart.vue';
 import DataTableComponent from '../../components/common/tables/DataTableComponent.vue';
 import TableFilterSelect from '../../components/common/tables/TableFilterSelect.vue';
 import TagComponent from '../../components/common/tags/TagComponent.vue';
+import ActionsMenu, { type ActionMenuItem } from '../../components/common/menu/ActionsMenu.vue';
 import type { TableColumn } from '../../components/common/tables/TableComponent.vue';
+import { appRows, avatarGradients, initials, statutTheme, environnementTheme, type AppRow } from '../../data/merchantApps';
+
+const router = useRouter()
 
 const columns: TableColumn[] = [
     { key: 'nom', label: 'Application' },
@@ -163,41 +167,6 @@ const columns: TableColumn[] = [
     { key: 'actions', label: '' },
 ]
 
-interface AppRow {
-    id: number
-    nom: string
-    code: string
-    creePar: string
-    environnement: 'PRODUCTION' | 'SANDBOX'
-    statut: 'valide' | 'suspended' | 'disabled'
-    clesApi: number
-}
-
-const appRowsBase: Omit<AppRow, 'id'>[] = [
-    { nom: 'Congo Shop', code: 'APP_7K2M9XQ', creePar: 'Isaac AKEBE', environnement: 'PRODUCTION', statut: 'valide', clesApi: 2 },
-    { nom: 'Congo Shop Sandbox', code: 'APP_3T8L4RS', creePar: 'Isaac AKEBE', environnement: 'SANDBOX', statut: 'valide', clesApi: 2 },
-    { nom: 'TelCo Recharge', code: 'APP_9F1D2KP', creePar: 'Rigi ITOUA', environnement: 'PRODUCTION', statut: 'valide', clesApi: 3 },
-    { nom: 'Marché Digital CI', code: 'APP_5B7N3WY', creePar: 'Joseph MOUAYA', environnement: 'PRODUCTION', statut: 'suspended', clesApi: 1 },
-    { nom: 'Marché Digital CI Sandbox', code: 'APP_QW2E8UI', creePar: 'Joseph MOUAYA', environnement: 'SANDBOX', statut: 'valide', clesApi: 2 },
-    { nom: 'PayCollect API', code: 'APP_2M9K7XZ', creePar: 'Rigi ITOUA', environnement: 'PRODUCTION', statut: 'disabled', clesApi: 0 },
-    { nom: 'École en ligne EDU+', code: 'APP_H4T6VBN', creePar: 'Isaac AKEBE', environnement: 'SANDBOX', statut: 'valide', clesApi: 0 },
-    { nom: 'Fast Delivery App', code: 'APP_L8R1QAZ', creePar: 'Rigi ITOUA', environnement: 'PRODUCTION', statut: 'valide', clesApi: 4 },
-]
-
-const appRows: AppRow[] = appRowsBase.map((row, index) => ({ id: index, ...row }))
-
-const avatarGradients = ['bg-gradient-brand', 'bg-gradient-blue', 'bg-gradient-green', 'bg-gradient-kpi']
-
-function initials(name: string) {
-    return name.split(' ').slice(0, 2).map(part => part[0]).join('').toUpperCase()
-}
-
-const statutTheme: Record<AppRow['statut'], { color: 'success' | 'warning' | 'error'; label: string }> = {
-    valide: { color: 'success', label: 'Validée' },
-    suspended: { color: 'warning', label: 'Suspendue' },
-    disabled: { color: 'error', label: 'Désactivée' },
-}
-
 const filters = reactive({ environnement: '', statut: '' })
 
 const filteredAppRows = computed(() => appRows.filter(row => {
@@ -205,4 +174,32 @@ const filteredAppRows = computed(() => appRows.filter(row => {
     if (filters.statut && row.statut !== filters.statut) return false
     return true
 }))
+
+function goToDetails(row: Record<string, any>) {
+    router.push({ name: 'app-details', params: { id: row.id } })
+}
+
+function rowActions(row: AppRow): ActionMenuItem[] {
+    return [
+        {
+            label: 'Copier le code',
+            icon: 'Copy',
+            onSelect: () => { navigator.clipboard?.writeText(row.code) },
+        },
+        {
+            label: row.statut === 'suspended' ? "Réactiver l'application" : "Suspendre l'application",
+            icon: row.statut === 'suspended' ? 'Play' : 'PauseCircle',
+            onSelect: () => { row.statut = row.statut === 'suspended' ? 'valide' : 'suspended' },
+        },
+        {
+            label: "Supprimer l'application",
+            icon: 'Trash2',
+            danger: true,
+            onSelect: () => {
+                const index = appRows.findIndex(r => r.id === row.id)
+                if (index !== -1) appRows.splice(index, 1)
+            },
+        },
+    ]
+}
 </script>

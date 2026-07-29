@@ -34,7 +34,8 @@
                 </thead>
                 <tbody>
                     <tr v-for="(row, index) in paginatedRows" :key="rowKey ? row[rowKey] : index"
-                        class="border-b border-[var(--color-border-light)] last:border-b-0 hover:bg-[var(--color-surface-hover)] transition-colors">
+                        class="border-b border-[var(--color-border-light)] last:border-b-0 hover:bg-[var(--color-surface-hover)] transition-colors"
+                        :class="{ 'cursor-pointer': rowsClickable }" @click="handleRowClick(row, $event)">
                         <td v-for="col in columns" :key="col.key"
                             class="px-5 py-3 text-xs text-main font-semibold align-middle whitespace-nowrap">
                             <slot :name="col.key" :row="row" :value="row[col.key]" :index="index">{{ row[col.key] }}</slot>
@@ -91,13 +92,19 @@ const props = withDefaults(defineProps<{
     pageSize?: number
     pageSizeOptions?: number[]
     emptyText?: string
+    rowsClickable?: boolean
 }>(), {
     title: '',
     searchPlaceholder: 'Rechercher...',
     pageSize: 10,
     pageSizeOptions: () => [10, 20, 50],
     emptyText: 'Aucun résultat.',
+    rowsClickable: false,
 })
+
+const emit = defineEmits<{
+    'row-click': [row: Record<string, any>]
+}>()
 
 const searchQuery = ref('')
 const currentPage = ref(1)
@@ -136,6 +143,12 @@ function goTo(page: number | string) {
     const target = typeof page === 'number' ? page : Number(page)
     if (Number.isNaN(target)) return
     currentPage.value = Math.min(Math.max(target, 1), totalPages.value)
+}
+
+function handleRowClick(row: Record<string, any>, event: MouseEvent) {
+    if (!props.rowsClickable) return
+    if ((event.target as HTMLElement).closest('[data-no-row-click]')) return
+    emit('row-click', row)
 }
 </script>
 

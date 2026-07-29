@@ -9,6 +9,11 @@ import TransactionsAreaChart from '../../components/common/charts/TransactionsAr
 import OperatorDonutChart from '../../components/common/charts/OperatorDonutChart.vue';
 import TableComponent, { type TableColumn } from '../../components/common/tables/TableComponent.vue';
 import TagComponent from '../../components/common/tags/TagComponent.vue';
+import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
+import AirtelIcon from '@iconify-vue/simple-icons/airtel';
+import OrangeMoneyIcon from '@iconify-vue/arcticons/orange-money';
+import MtnMomoIcon from '@iconify-vue/arcticons/mtn-momo';
+// import MymtnNgIcon from '@iconify-vue/arcticons/mymtn-ng';
 
 interface TransactionRow {
     reference: string
@@ -36,11 +41,54 @@ const transactionRows: TransactionRow[] = [
     { reference: 'LP001257', client: 'Sophie Martin', montant: '7 500 FCFA', operateur: 'MTN MoMo', statut: 'succes', date: '18/06/2024 10:11' },
 ]
 
-const operatorColors: Record<string, string> = {
-    'MTN MoMo': '#FBBF24',
-    'Orange Money': '#F59E0B',
-    'Airtel Money': '#EF4444',
-    'Moov Money': '#22C55E',
+const WorkspaceColumns = [
+    { key: 'utilisateur', label: 'utilisateur' },
+    { key: 'mail', label: 'mail' },
+    { key: 'role', label: 'role' },
+    { key: 'statut', label: 'Statut' },
+    { key: 'date', label: 'Date d\'ajout' },
+]
+const WorkspaceRows = [
+    {
+        utilisateur: "Isaac AKEBE",
+        mail: "akebe.isaac@ayokai.com",
+        role: "Super admin",
+        statut: "Actif",
+        date: "21/07/2026"
+    },
+    {
+        utilisateur: "Rigi ITOUA",
+        mail: "rigi@gmail.com",
+        role: "admin",
+        statut: "Actif",
+        date: "21/07/2026"
+    },
+    {
+        utilisateur: "Joseph MOUAYA",
+        mail: "joseph@gmail.com",
+        role: "développeur",
+        statut: "Actif",
+        date: "21/07/2026"
+    }
+]
+const operatorColors: Record<string, any> = {
+    'MTN MoMo': {
+        color: '#FBBF24',
+        icon: MtnMomoIcon,
+        text: 'text-blue-300'
+    },
+    'Orange Money': {
+        color: '#F59E0B',
+        icon: OrangeMoneyIcon
+    },
+    'Airtel Money': {
+        color: '#EF4444',
+        icon: AirtelIcon
+    },
+    'Moov Money': {
+        color: '#22C55E',
+        icon: undefined
+    },
 }
 
 const avatarGradients = ['bg-gradient-brand', 'bg-gradient-blue', 'bg-gradient-green', 'bg-gradient-kpi']
@@ -58,11 +106,18 @@ function initials(name: string) {
                 <h4 class="text-lg font-semibold text-default">Bonjour, Rigi ITOUA !</h4>
                 <span class="text-light text-xs font-blod">Voici ce qui se passe aujourd'hui sur LupetoPay</span>
             </div>
-            <div
-                class="p-2 cursor-pointer flex text-xs justify-center gap-3 font-semibold items-center bg-white rounded-xs border border-[var(--color-border)]">
-                <span>12 juin 2026 - 21 juillet-2026</span>
-                <LucidIcon name="Calendar" class="text-light" :size="14"></LucidIcon>
+            <div class="flex gap-3 items-center">
+                <ButtonOutline>
+                    Rafraîchir
+                    <LucidIcon name="RefreshCcw" :size="14"></LucidIcon>
+                </ButtonOutline>
+                <div
+                    class="p-2 cursor-pointer flex text-xs justify-center gap-3 font-semibold items-center bg-white rounded-xs border border-[var(--color-border)]">
+                    <span>12 juin 2026 - 21 juillet-2026</span>
+                    <LucidIcon name="Calendar" class="text-light" :size="14"></LucidIcon>
+                </div>
             </div>
+
         </div>
 
         <div class="grid grid-cols-4 gap-5">
@@ -114,9 +169,7 @@ function initials(name: string) {
         <div class="bg-white w-full border border-[var(--color-border)] rounded-xs p-5 flex flex-col gap-4 h-[340px]">
             <div class="flex justify-between w-full items-center">
                 <span class="text-xs font-bold text-main">Dernières transactions</span>
-                <button
-                    class="text-xs font-semibold text-primary border flex items-center p-2 rounded-xs bg-black/2 hover:bg-black/4 cursor-pointer  border-(--color-border)">Voir
-                    tout</button>
+                <ButtonOutline>Voir tout</ButtonOutline>
             </div>
             <div class="flex-1 min-h-0 overflow-y-auto text-xs">
                 <TableComponent :columns="transactionColumns" :rows="transactionRows" row-key="reference">
@@ -132,9 +185,9 @@ function initials(name: string) {
 
                     <template #operateur="{ value }">
                         <div class="flex items-center gap-2">
-                            <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-                                :style="{ background: operatorColors[value] }">
-                                <LucidIcon name="Wallet" :size="12" class="text-white"></LucidIcon>
+                            <div :class="`w-6 h-6 rounded-full flex items-center justify-center ${operatorColors[value].text ?? 'text-white'} shrink-0 operator-badge`"
+                                :style="{ background: operatorColors[value].color }">
+                                <component :is="operatorColors[value].icon" width="18"></component>
                             </div>
                             <span class="text-main text-xs">{{ value }}</span>
                         </div>
@@ -154,5 +207,29 @@ function initials(name: string) {
                 </TableComponent>
             </div>
         </div>
+
+        <div class="bg-white w-full border border-[var(--color-border)] rounded-xs p-5 flex flex-col gap-4 h-[340px]">
+            <div class="flex justify-between w-full items-center">
+                <span class="text-xs font-bold text-main">Membres</span>
+                <ButtonOutline>Ajouter</ButtonOutline>
+            </div>
+            <TableComponent :columns="WorkspaceColumns" :rows="WorkspaceRows">
+                <template #utilisateur="{ row, index }">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
+                            :class="avatarGradients[index % avatarGradients.length]">
+                            {{ initials(row.utilisateur) }}
+                        </div>
+                        <span class="text-main text-xs font-medium">{{ row.utilisateur }}</span>
+                    </div>
+                </template>
+            </TableComponent>
+        </div>
     </main>
 </template>
+
+<style scoped>
+.operator-badge :deep(path) {
+    stroke-width: 3.5;
+}
+</style>

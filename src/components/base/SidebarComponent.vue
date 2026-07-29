@@ -104,16 +104,15 @@ const menu_items: MenuItem[] = [
     // },
     {
         label: "Transactions",
-        path: "home",
+        path: "transactions",
         icon: "ChartBarBig",
         notLucid:true,
         anotherIcon:CicsTransactionServerZosIcon
     },
     {
         label: "App marchandes",
-        path: "home",
+        path: "app",
         icon: "ServerCog",
-        actived: false
     },
     // {
     //     label: "Mon Profile",
@@ -123,9 +122,8 @@ const menu_items: MenuItem[] = [
     // },
     {
         label: "Logs & Événements",
-        path: "home",
+        path: "audit",
         icon: "NotepadTextDashed",
-        actived: false
     },
     {
         label: "Webhooks",

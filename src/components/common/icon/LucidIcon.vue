@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { HousePlug, User, Settings, Eye, Download, Trash2, Wallet, TrendingUpDown, ChartCandlestick, BanknoteX, LayoutDashboard, ArrowLeftRight, ChartBarBig, WalletMinimal, Undo2, ServerCog, Bolt 
-  ,NotepadTextDashed, Webhook, Search, Bell, ChevronDown, Calendar
+  ,NotepadTextDashed, Webhook, Search, Bell, ChevronDown, Calendar, RefreshCcw
 } from 'lucide-vue-next';
 
 const icons = {
@@ -31,7 +31,8 @@ const icons = {
   Webhook,
   Bell,
   ChevronDown,
-  Calendar
+  Calendar,
+  RefreshCcw
 };
 
 const props = withDefaults(defineProps<{

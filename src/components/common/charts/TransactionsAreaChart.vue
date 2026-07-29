@@ -22,7 +22,7 @@ const options = {
     dataLabels: { enabled: false },
     stroke: {
         curve: 'smooth',
-        width: 2.5,
+        width: 1.5,
     },
     fill: {
         type: 'gradient',

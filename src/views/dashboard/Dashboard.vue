@@ -53,21 +53,21 @@ const WorkspaceRows = [
         utilisateur: "Isaac AKEBE",
         mail: "akebe.isaac@ayokai.com",
         role: "Super admin",
-        statut: "Actif",
+        statut: "actif",
         date: "21/07/2026"
     },
     {
         utilisateur: "Rigi ITOUA",
         mail: "rigi@gmail.com",
         role: "admin",
-        statut: "Actif",
+        statut: "actif",
         date: "21/07/2026"
     },
     {
         utilisateur: "Joseph MOUAYA",
         mail: "joseph@gmail.com",
         role: "développeur",
-        statut: "Actif",
+        statut: "inactif",
         date: "21/07/2026"
     }
 ]
@@ -103,7 +103,7 @@ function initials(name: string) {
     <main class="p-5 w-full flex flex-col gap-8 flex-1 min-h-0 overflow-y-auto">
         <div class="flex items-center justify-between">
             <div class="flex flex-col gap-1">
-                <h4 class="text-lg font-semibold text-default">Bonjour, Rigi ITOUA !</h4>
+                <h4 class="text-[1rem] font-extrabold text-main">Bonjour, Rigi ITOUA !</h4>
                 <span class="text-light text-xs font-blod">Voici ce qui se passe aujourd'hui sur LupetoPay</span>
             </div>
             <div class="flex gap-3 items-center">
@@ -146,7 +146,7 @@ function initials(name: string) {
             <div
                 class="col-span-2 bg-white border border-[var(--color-border)] rounded-xs p-5 flex flex-col gap-4 h-[340px]">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-main">Évolution des transactions</span>
+                    <span class="text-xs font-extrabold text-main">Évolution des transactions</span>
                     <div
                         class="flex items-center gap-2 text-xs font-semibold text-muted border border-[var(--color-border)] rounded-xs px-3 py-1.5 cursor-pointer">
                         <span>7 derniers jours</span>
@@ -159,7 +159,7 @@ function initials(name: string) {
             </div>
 
             <div class="bg-white border border-[var(--color-border)] rounded-xs p-5 flex flex-col gap-4 h-[340px]">
-                <span class="text-xs font-bold text-main">Répartition par opérateur</span>
+                <span class="text-xs font-extrabold text-main">Répartition par opérateur</span>
                 <div class="flex-1 flex items-center">
                     <OperatorDonutChart />
                 </div>
@@ -168,11 +168,15 @@ function initials(name: string) {
         </div>
         <div class="bg-white w-full border border-[var(--color-border)] rounded-xs p-5 flex flex-col gap-4 h-[340px]">
             <div class="flex justify-between w-full items-center">
-                <span class="text-xs font-bold text-main">Dernières transactions</span>
+                <span class="text-xs font-extrabold text-main">Dernières transactions</span>
                 <ButtonOutline>Voir tout</ButtonOutline>
             </div>
             <div class="flex-1 min-h-0 overflow-y-auto text-xs">
                 <TableComponent :columns="transactionColumns" :rows="transactionRows" row-key="reference">
+                    <template #reference="{ row }">
+                        <span class="text-primary font-extrabold text-[10px]">{{ row.reference }}</span>
+                    </template>
+
                     <template #client="{ row, index }">
                         <div class="flex items-center gap-2">
                             <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
@@ -182,7 +186,9 @@ function initials(name: string) {
                             <span class="text-main text-xs font-medium">{{ row.client }}</span>
                         </div>
                     </template>
-
+                    <template #montant="{ row }">
+                        <span class="text-main font-extrabold ">{{ row.montant }}</span>
+                    </template>
                     <template #operateur="{ value }">
                         <div class="flex items-center gap-2">
                             <div :class="`w-6 h-6 rounded-full flex items-center justify-center ${operatorColors[value].text ?? 'text-white'} shrink-0 operator-badge`"
@@ -210,7 +216,7 @@ function initials(name: string) {
 
         <div class="bg-white w-full border border-[var(--color-border)] rounded-xs p-5 flex flex-col gap-4 h-[340px]">
             <div class="flex justify-between w-full items-center">
-                <span class="text-xs font-bold text-main">Membres</span>
+                <span class="text-xs font-extrabold text-main">Membres</span>
                 <ButtonOutline>Ajouter</ButtonOutline>
             </div>
             <TableComponent :columns="WorkspaceColumns" :rows="WorkspaceRows">
@@ -222,6 +228,11 @@ function initials(name: string) {
                         </div>
                         <span class="text-main text-xs font-medium">{{ row.utilisateur }}</span>
                     </div>
+                </template>
+                <template #statut="{ value }">
+                    <TagComponent :color="value === 'actif' ? 'primary' : 'error'">
+                        {{ value === 'actif' ? 'Actif' : 'Inactif' }}
+                    </TagComponent>
                 </template>
             </TableComponent>
         </div>

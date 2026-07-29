@@ -15,7 +15,7 @@
             <tbody>
                 <tr v-for="(row, index) in rows" :key="rowKey ? row[rowKey] : index"
                     class="border-b border-[var(--color-border-light)] last:border-b-0 hover:bg-[var(--color-surface-hover)] transition-colors">
-                    <td v-for="col in columns" :key="col.key" class="px-4 py-3 text-xs font-semibold align-middle whitespace-nowrap">
+                    <td v-for="col in columns" :key="col.key" class="px-4 py-3 text-xs text-main font-bold align-middle whitespace-nowrap">
                         <slot :name="col.key" :row="row" :value="row[col.key]" :index="index">
                             {{ row[col.key] }}
                         </slot>

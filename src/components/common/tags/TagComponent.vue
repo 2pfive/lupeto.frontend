@@ -1,5 +1,5 @@
 <template>
-    <span class="inline-flex items-center w-fit rounded-full px-2.5 py-1 text-xs font-semibold" :class="theme">
+    <span class="inline-flex items-center w-fit rounded-full px-2.5 py-1 text-[10px] font-semibold" :class="theme">
         <slot />
     </span>
 </template>
@@ -16,10 +16,10 @@ const props = withDefaults(defineProps<{
 })
 
 const themes: Record<TagColor, string> = {
-    success: 'bg-success-soft text-success',
+    success: 'bg-[var(--color-success-soft)] text-[var(--color-success-strong)]',
     error: 'bg-error-soft text-error',
     warning: 'bg-warning-soft text-warning',
-    primary: 'bg-surface-alt text-primary',
+    primary: 'bg-[var(--color-primary-soft)] text-primary',
     blue: 'bg-blue-soft text-blue',
     neutral: 'bg-[var(--color-border-light)] text-muted',
 }

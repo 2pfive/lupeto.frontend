@@ -68,7 +68,7 @@
   /* TEXT */
   /* ====================================================== */
 
-  --color-text: #0F172A;
+  --color-text: #4b4b4b;
   --color-text-secondary: #64748B;
   --color-text-light: #9da7b6;
   --color-text-white: #FFFFFF;
@@ -116,6 +116,20 @@
   --radius-md: 16px;
   --radius-lg: 20px;
   --radius-xl: 28px;
+
+   /* Soft backgrounds */
+   --color-primary-soft: #ddd3fd;
+   --color-blue-soft: #E8F1FF;
+   --color-success-soft: #daf1e3;
+   --color-warning-soft: #FFF6E6;
+   --color-error-soft: #FDECEC;
+ 
+   /* Texte des badges (plus foncé) */
+   --color-primary-strong: #564882;
+   --color-blue-strong: #1559E0;
+   --color-success-strong: #24623b;
+   --color-warning-strong: #B45309;
+   --color-error-strong: #DC2626;
 }
 
 /* ============================= */

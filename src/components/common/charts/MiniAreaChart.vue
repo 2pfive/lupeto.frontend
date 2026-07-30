@@ -6,10 +6,13 @@
 import { computed } from 'vue';
 import VueApexCharts from 'vue3-apexcharts';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     data: number[]
     color: string
-}>()
+    strokeWidth?: number
+}>(), {
+    strokeWidth: 2,
+})
 
 const series = computed(() => [{ name: 'value', data: props.data }])
 
@@ -21,7 +24,7 @@ const options = computed(() => ({
     },
     stroke: {
         curve: 'smooth',
-        width: 2,
+        width: props.strokeWidth,
     },
     fill: {
         type: 'gradient',

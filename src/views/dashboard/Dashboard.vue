@@ -100,7 +100,7 @@ function initials(name: string) {
 
 <template>
 
-    <main class="p-5 w-full flex flex-col gap-8 flex-1 min-h-0 overflow-y-auto">
+    <main class="p-5 w-full flex flex-col  gap-8 flex-1 min-h-0 overflow-y-auto">
         <div class="flex items-center justify-between">
             <div class="flex flex-col gap-1">
                 <h4 class="text-[1rem] font-extrabold text-main">Bonjour, Rigi ITOUA !</h4>

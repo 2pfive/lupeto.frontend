@@ -58,7 +58,7 @@
 
             <SummaryCard title="Production" value="5" icon="Rocket">
                 <div class="w-full h-10 -mx-1">
-                    <MiniAreaChart color="#22C55E" :data="[1, 1, 2, 2, 3, 3, 4, 4, 5, 5]" />
+                    <MiniAreaChart color="#22C55E" :stroke-width="0.7" :data="[1, 1, 2, 2, 3, 3, 1, 2, 3, 5, 3]" />
                 </div>
             </SummaryCard>
 
@@ -135,7 +135,10 @@
             </template>
 
             <template #actions="{ row }">
-                <ActionsMenu :items="rowActions(row)" />
+                <div class="flex items-center justify-center text-primary">
+                    <ActionsMenu :items="rowActions(row)" />
+                    <PulseMultipleIcon width="1rem"></PulseMultipleIcon>
+                </div>
             </template>
         </DataTableComponent>
 
@@ -155,7 +158,7 @@ import TagComponent from '../../components/common/tags/TagComponent.vue';
 import ActionsMenu, { type ActionMenuItem } from '../../components/common/menu/ActionsMenu.vue';
 import type { TableColumn } from '../../components/common/tables/TableComponent.vue';
 import { appRows, avatarGradients, initials, statutTheme, environnementTheme, type AppRow } from '../../data/merchantApps';
-
+import PulseMultipleIcon from '@iconify-vue/svg-spinners/pulse-multiple';
 const router = useRouter()
 
 const columns: TableColumn[] = [

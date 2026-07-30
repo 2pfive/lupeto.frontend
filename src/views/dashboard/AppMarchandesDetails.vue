@@ -203,6 +203,111 @@
                             toutes les IPs</button>
                     </template>
                 </DetailPanel>
+
+                <DetailPanel title="Sécurité">
+                    <template #action>
+                        <div class="w-11 h-11 rounded-full bg-gradient-kpi flex items-center justify-center shrink-0">
+                            <LucidIcon name="ShieldCheck" :size="20" class="text-white" />
+                        </div>
+                    </template>
+
+                    <ConfigRow label="HTTPS" value="Activé" />
+                    <ConfigRow label="Whitelist IP" :value="whitelistIps.length ? 'Activé' : 'Désactivé'" />
+                    <ConfigRow label="Webhook" :value="app.webhooksActifs > 0 ? 'Configuré' : 'Non configuré'" />
+                    <ConfigRow label="Environnement">
+                        <span class="flex items-center gap-1">
+                            <span class="text-main">{{ environnementTheme[app.environnement].label }}</span>
+                            <LucidIcon name="BadgeCheck" :size="14" class="text-success" />
+                        </span>
+                    </ConfigRow>
+                    <ConfigRow label="Statut">
+                        <span class="flex items-center gap-1" :class="`text-${statutTheme[app.statut].color}`">
+                            <span class="text-main">{{ statutTheme[app.statut].label }}</span>
+                            <LucidIcon :name="statutTheme[app.statut].icon as any" :size="14" />
+                        </span>
+                    </ConfigRow>
+                    <ConfigRow label="Dernière connexion API" :value="apiKeys[0]?.derniereUtilisation ?? '—'" />
+                </DetailPanel>
+
+                <DetailPanel title="Actions rapides">
+                    <div class="grid grid-cols-2 gap-2">
+                        <SoftActionButton icon="SquarePen" tone="primary">Modifier l'application</SoftActionButton>
+                        <SoftActionButton icon="RefreshCcw" tone="primary">Régénérer les clés API</SoftActionButton>
+                        <SoftActionButton icon="PauseCircle" tone="warning" @click="suspendApp">Suspendre
+                            l'application</SoftActionButton>
+                        <SoftActionButton icon="Power" tone="error" @click="disableApp">Désactiver
+                            l'application</SoftActionButton>
+                    </div>
+                    <SoftActionButton icon="Trash2" tone="error" class="w-full" @click="deleteApp">Supprimer
+                        l'application</SoftActionButton>
+                </DetailPanel>
+            </div>
+
+            <div class="grid grid-cols-[1fr_2fr] gap-4">
+                <DetailPanel title="Timeline d'activité">
+                    <ActivityTimeline :entries="activity" />
+
+                    <template #footer>
+                        <button type="button" class="text-primary font-semibold cursor-pointer hover:underline">Voir
+                            toute l'activité</button>
+                    </template>
+                </DetailPanel>
+
+                <DetailPanel title="Journal d'activité">
+                    <template #action>
+                        <div class="flex items-center gap-2">
+                            <button type="button"
+                                class="flex items-center gap-1.5 text-xs font-semibold text-muted border border-default rounded-xs px-2.5 py-1.5 bg-white cursor-pointer hover:border-[var(--color-primary)] transition-colors">
+                                <LucidIcon name="Calendar" :size="12" />
+                                7 derniers jours
+                            </button>
+                            <button type="button"
+                                class="flex items-center gap-1.5 text-xs font-semibold text-muted border border-default rounded-xs px-2.5 py-1.5 bg-white cursor-pointer hover:border-[var(--color-primary)] transition-colors">
+                                <LucidIcon name="Filter" :size="12" />
+                                Filtrer
+                            </button>
+                        </div>
+                    </template>
+
+                    <span v-if="!journal.length" class="text-light font-semibold text-center py-3">Aucune
+                        activité</span>
+                    <div v-else class="overflow-x-auto -mx-1">
+                        <table class="w-full text-xs">
+                            <thead>
+                                <tr class="bg-[var(--color-background)] border-y border-default">
+                                    <th class="text-left font-bold text-light px-2 py-2 whitespace-nowrap">DATE &
+                                        HEURE</th>
+                                    <th class="text-left font-bold text-light px-2 py-2 whitespace-nowrap">
+                                        UTILISATEUR</th>
+                                    <th class="text-left font-bold text-light px-2 py-2 whitespace-nowrap">ACTION</th>
+                                    <th class="text-left font-bold text-light px-2 py-2 whitespace-nowrap">TYPE</th>
+                                    <th class="text-left font-bold text-light px-2 py-2 whitespace-nowrap">IP
+                                        ADRESSE</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[var(--color-border-light)]">
+                                <tr v-for="entry in journal" :key="entry.id">
+                                    <td class="px-2 py-2 text-main font-semibold whitespace-nowrap">{{ entry.dateHeure
+                                        }}</td>
+                                    <td class="px-2 py-2 text-muted font-semibold whitespace-nowrap">{{
+                                        entry.utilisateur }}</td>
+                                    <td class="px-2 py-2 text-main font-semibold whitespace-nowrap">{{ entry.action }}
+                                    </td>
+                                    <td class="px-2 py-2 text-muted font-semibold whitespace-nowrap">{{ entry.type }}
+                                    </td>
+                                    <td class="px-2 py-2 text-muted font-semibold whitespace-nowrap">{{ entry.ip }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <template #footer>
+                        <button type="button"
+                            class="text-primary font-semibold cursor-pointer hover:underline">Voir tous les
+                            logs</button>
+                    </template>
+                </DetailPanel>
             </div>
         </template>
 
@@ -235,9 +340,11 @@ import ConfigRow from '../../components/common/appDetails/ConfigRow.vue';
 import ApiKeyCard from '../../components/common/appDetails/ApiKeyCard.vue';
 import RedirectUrlRow from '../../components/common/appDetails/RedirectUrlRow.vue';
 import WhitelistIpRow from '../../components/common/appDetails/WhitelistIpRow.vue';
+import ActivityTimeline from '../../components/common/appDetails/ActivityTimeline.vue';
+import SoftActionButton from '../../components/common/appDetails/SoftActionButton.vue';
 import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville';
 import { appRows, avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
-import { latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp } from '../../data/merchantAppDetails';
+import { latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp } from '../../data/merchantAppDetails';
 
 const route = useRoute();
 const router = useRouter();
@@ -247,12 +354,31 @@ const app = computed(() => appRows.find(row => row.id === Number(route.params.id
 const apiKeys = computed(() => app.value ? latestApiKeysFor(app.value.id) : [])
 const redirectUrls = computed(() => app.value ? redirectUrlsByApp[app.value.id] ?? [] : [])
 const whitelistIps = computed(() => app.value ? whitelistIpsByApp[app.value.id] ?? [] : [])
+const activity = computed(() => app.value ? activityByApp[app.value.id] ?? [] : [])
+const journal = computed(() => app.value ? journalByApp[app.value.id] ?? [] : [])
 
 function removeIp(ipId: number) {
     if (!app.value) return
     const list = whitelistIpsByApp[app.value.id]
     const index = list.findIndex(ip => ip.id === ipId)
     if (index !== -1) list.splice(index, 1)
+}
+
+function suspendApp() {
+    if (!app.value) return
+    app.value.statut = 'suspended'
+}
+
+function disableApp() {
+    if (!app.value) return
+    app.value.statut = 'disabled'
+}
+
+function deleteApp() {
+    if (!app.value) return
+    const index = appRows.findIndex(row => row.id === app.value!.id)
+    if (index !== -1) appRows.splice(index, 1)
+    router.push({ name: 'app' })
 }
 
 function sparkline(rising: boolean) {

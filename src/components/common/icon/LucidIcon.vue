@@ -26,7 +26,12 @@ import { HousePlug, User, Settings, Eye, Download, Trash2, Wallet, TrendingUpDow
   ShieldCheck,
   BadgeCheck,
   BadgeAlert,
-  EyeOff
+  EyeOff,
+  SquarePen,
+  Power,
+  Filter,
+  Link,
+  UserPlus
 } from 'lucide-vue-next';
 
 const icons = {
@@ -93,7 +98,12 @@ const icons = {
   ShieldCheck,
   BadgeCheck,
   BadgeAlert,
-  EyeOff
+  EyeOff,
+  SquarePen,
+  Power,
+  Filter,
+  Link,
+  UserPlus
 };
 
 const props = withDefaults(defineProps<{

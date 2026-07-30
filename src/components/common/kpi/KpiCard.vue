@@ -1,9 +1,9 @@
 <template>
-    <div class="bg-white h-full flex flex-col justify-between gap-2.5 p-3 text-xs rounded-xs border border-default">
+    <div class="bg-white h-full hover:shadow cursor-pointer flex flex-col justify-between gap-2.5 p-3 text-xs rounded-xs border border-default">
         <div class="flex flex-col gap-2">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 flex items-center justify-center rounded-full shrink-0" :class="theme.bg">
-                    <LucidIcon :name="icon as any" :size="14" :class="theme.text" />
+                    <LucidIcon :name="icon as any" :size="16" :class="theme.text" />
                 </div>
                 <span class="text-light font-medium truncate">{{ title }}</span>
             </div>
@@ -37,7 +37,7 @@ const themes: Record<KpiColor, { bg: string; text: string }> = {
     violet: { bg: 'bg-gradient-kpi', text: 'text-white' },
     blue: { bg: 'bg-gradient-blue', text: 'text-white' },
     success: { bg: 'bg-gradient-green', text: 'text-white' },
-    warning: { bg: 'bg-gradient-red', text: 'text-white' },
+    warning: { bg: 'bg-gradient-orange', text: 'text-white' },
 }
 
 const theme = computed(() => themes[props.color])

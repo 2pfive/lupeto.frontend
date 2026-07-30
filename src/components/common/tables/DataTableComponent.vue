@@ -163,6 +163,7 @@ function handleRowClick(row: Record<string, any>, event: MouseEvent) {
     font-size: 12px;
     font-weight: 600;
     color: var(--color-text-secondary);
+    cursor: pointer;
 }
 
 .pager-btn:hover:not(:disabled) {
@@ -180,6 +181,6 @@ function handleRowClick(row: Record<string, any>, event: MouseEvent) {
 }
 
 .pager-btn-active:hover {
-    background: var(--color-primary);
+    background: var(--color-primary) !important;
 }
 </style>

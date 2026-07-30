@@ -23,7 +23,10 @@ import { HousePlug, User, Settings, Eye, Download, Trash2, Wallet, TrendingUpDow
   TrendingDown,
   SquareCheckBig,
   Timer,
-  ShieldCheck
+  ShieldCheck,
+  BadgeCheck,
+  BadgeAlert,
+  EyeOff
 } from 'lucide-vue-next';
 
 const icons = {
@@ -87,7 +90,10 @@ const icons = {
   TrendingDown,
   SquareCheckBig,
   Timer,
-  ShieldCheck
+  ShieldCheck,
+  BadgeCheck,
+  BadgeAlert,
+  EyeOff
 };
 
 const props = withDefaults(defineProps<{

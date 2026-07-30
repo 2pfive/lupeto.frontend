@@ -347,6 +347,13 @@
       #F87171 100%);
 }
 
+.bg-gradient-orange {
+  background:
+    linear-gradient(135deg,
+      #e8690e 0%,
+      #f8c471 100%);
+}
+
 .bg-gradient-api {
   background:
     linear-gradient(135deg,

@@ -68,6 +68,7 @@
                 </div>
             </div>
 
+            <!-- Section des kpiCards -->
             <div class="grid grid-cols-6 gap-2">
                 <KpiCard title="Requêtes API" :value="app.requetesApi.toLocaleString('fr-FR')" icon="SquareCheckBig"
                     color="primary">
@@ -114,6 +115,95 @@
                         :tone="app.disponibiliteTrend >= 0 ? 'success' : 'error'" />
                 </KpiCard>
             </div>
+            <!-- Fin de la Section des kpiCards -->
+            <div class="grid grid-cols-3 gap-4">
+                <DetailPanel title="Configuration">
+                    <ConfigRow label="Environnement">
+                        <span class="flex items-center gap-1">
+                            <span class="text-main">{{ environnementTheme[app.environnement].label }}</span>
+                            <LucidIcon name="BadgeCheck" :size="14" class="text-success" />
+                        </span>
+                    </ConfigRow>
+                    <ConfigRow label="Statut">
+                        <span class="flex items-center gap-1" :class="`text-${statutTheme[app.statut].color}`">
+                            <span class="text-main">{{ statutTheme[app.statut].label }}</span>
+                            <LucidIcon :name="statutTheme[app.statut].icon as any" :size="14" />
+                        </span>
+                    </ConfigRow>
+                    <ConfigRow label="Description" :value="app.description" />
+                    <ConfigRow label="Callback URL">
+                        <a :href="`https://${app.domain}/callback`" target="_blank" rel="noopener"
+                            class="text-primary hover:underline">{{ app.domain }}/callback</a>
+                    </ConfigRow>
+                    <ConfigRow label="Webhook URL">
+                        <a :href="`https://${app.domain}/webhook`" target="_blank" rel="noopener"
+                            class="text-primary hover:underline">{{ app.domain }}/webhook</a>
+                    </ConfigRow>
+                    <ConfigRow label="Timeout" :value="`${app.timeoutSeconds} secondes`" />
+                    <ConfigRow label="Pays" :value="`${app.pays} (${app.paysCode})`" />
+                    <ConfigRow label="Devise" :value="app.devise" />
+                    <ConfigRow label="Code application" :value="app.code" />
+                    <ConfigRow label="Créée le" :value="app.creeLe" />
+                </DetailPanel>
+
+                <DetailPanel title="Clés API">
+                    <template #action>
+                        <ButtonOutline>
+                            <LucidIcon name="Plus" :size="14"></LucidIcon>
+                            Créer une clé
+                        </ButtonOutline>
+                    </template>
+
+                    <div v-if="apiKeys.length" class="flex flex-col divide-y divide-[var(--color-border-light)]">
+                        <ApiKeyCard v-for="key in apiKeys" :key="key.id" :api-key="key" />
+                    </div>
+                    <span v-else class="text-light font-semibold text-center py-3">Aucune clé API créée</span>
+
+                    <template #footer>
+                        <button type="button"
+                            class="text-primary text-xs font-semibold cursor-pointer hover:underline">voir
+                            toutes les clés</button>
+                    </template>
+                </DetailPanel>
+
+                <DetailPanel title="URLs de redirection">
+                    <template #action>
+                        <ButtonOutline>
+                            <LucidIcon name="Plus" :size="14"></LucidIcon>
+                            Ajouter une URL
+                        </ButtonOutline>
+                    </template>
+
+                    <div class="flex flex-col divide-y divide-[var(--color-border-light)]">
+                        <RedirectUrlRow v-for="url in redirectUrls" :key="url.id" :url="url" />
+                    </div>
+
+                    <template #footer>
+                        <button type="button" class="text-primary font-semibold cursor-pointer hover:underline">Voir
+                            toutes les URLs</button>
+                    </template>
+                </DetailPanel>
+
+                <DetailPanel title="IP autorisées (Whitelist)">
+                    <template #action>
+                        <ButtonOutline>
+                            <LucidIcon name="Plus" :size="14"></LucidIcon>
+                            <span class="text-xs">Ajouter une IP</span>
+                        </ButtonOutline>
+                    </template>
+
+                    <span v-if="!whitelistIps.length" class="text-light font-semibold text-center py-3">Aucune IP
+                        autorisée</span>
+                    <div v-else class="flex flex-col divide-y divide-[var(--color-border-light)]">
+                        <WhitelistIpRow v-for="ip in whitelistIps" :key="ip.id" :ip="ip" @remove="removeIp(ip.id)" />
+                    </div>
+
+                    <template #footer>
+                        <button type="button" class="text-primary font-semibold cursor-pointer hover:underline">Voir
+                            toutes les IPs</button>
+                    </template>
+                </DetailPanel>
+            </div>
         </template>
 
         <template v-else>
@@ -140,15 +230,32 @@ import TableFilterSelect from '../../components/common/tables/TableFilterSelect.
 import KpiCard from '../../components/common/kpi/KpiCard.vue';
 import TrendIndicator from '../../components/common/kpi/TrendIndicator.vue';
 import MiniAreaChart from '../../components/common/charts/MiniAreaChart.vue';
+import DetailPanel from '../../components/common/appDetails/DetailPanel.vue';
+import ConfigRow from '../../components/common/appDetails/ConfigRow.vue';
+import ApiKeyCard from '../../components/common/appDetails/ApiKeyCard.vue';
+import RedirectUrlRow from '../../components/common/appDetails/RedirectUrlRow.vue';
+import WhitelistIpRow from '../../components/common/appDetails/WhitelistIpRow.vue';
 import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville';
 import { appRows, avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
+import { latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp } from '../../data/merchantAppDetails';
 
 const route = useRoute();
 const router = useRouter();
 
 const app = computed(() => appRows.find(row => row.id === Number(route.params.id)));
 
+const apiKeys = computed(() => app.value ? latestApiKeysFor(app.value.id) : [])
+const redirectUrls = computed(() => app.value ? redirectUrlsByApp[app.value.id] ?? [] : [])
+const whitelistIps = computed(() => app.value ? whitelistIpsByApp[app.value.id] ?? [] : [])
+
+function removeIp(ipId: number) {
+    if (!app.value) return
+    const list = whitelistIpsByApp[app.value.id]
+    const index = list.findIndex(ip => ip.id === ipId)
+    if (index !== -1) list.splice(index, 1)
+}
+
 function sparkline(rising: boolean) {
-    return rising ? [2, 3, 3, 4, 10, 2, 5, 3, 6, 7] : [7, 6, 2, 5, 10, 4, 1, 3, 2, 8,2]
+    return rising ? [2, 3, 3, 4, 10, 2, 5, 3, 6, 7] : [7, 6, 2, 5, 10, 4, 1, 3, 2, 8, 2]
 }
 </script>

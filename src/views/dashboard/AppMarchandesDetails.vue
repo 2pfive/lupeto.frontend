@@ -154,7 +154,7 @@
 
                 <DetailPanel title="Clés API">
                     <template #action>
-                        <ButtonOutline>
+                        <ButtonOutline @click="openApiKeyForm">
                             <LucidIcon name="Plus" :size="14"></LucidIcon>
                             Créer une clé
                         </ButtonOutline>
@@ -352,9 +352,12 @@ import SoftActionButton from '../../components/common/appDetails/SoftActionButto
 import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville';
 import { appRows, avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
 import { latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp } from '../../data/merchantAppDetails';
+import useModalManager from '../../stores/useModalManager.ts';
+import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
 
 const route = useRoute();
 const router = useRouter();
+const modal=useModalManager()
 
 const app = computed(() => appRows.find(row => row.id === Number(route.params.id)));
 
@@ -390,5 +393,9 @@ function deleteApp() {
 
 function sparkline(rising: boolean) {
     return rising ? [2, 3, 3, 4, 10, 2, 5, 3, 6, 7] : [7, 6, 2, 5, 10, 4, 1, 3, 2, 8, 2]
+}
+
+function openApiKeyForm(){
+    modal.openFormModal(ApiKeyModal)
 }
 </script>

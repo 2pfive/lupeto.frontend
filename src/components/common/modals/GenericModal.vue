@@ -7,6 +7,14 @@
       <component v-if="modalStore.dynamicModal?.isOpen" :is="modalStore.dynamicModal.component"
         v-bind="modalStore.dynamicModal.props" />
 
+      <!-- Container Form Modal (side panel) -->
+
+      <Transition name="side-panel" appear>
+        <div v-if="modalStore.formModal?.isOpen" class="side-panel-container">
+          <component :is="modalStore.formModal.component" v-bind="modalStore.formModal.props" />
+        </div>
+      </Transition>
+
     </dialog>
   </Teleport>
 </template>
@@ -85,5 +93,25 @@ const closeAll = () => {
   /* thin, auto, none */
   scrollbar-color: #555 #1f1f1f;
   /* pouce | piste */
+}
+
+.side-panel-container {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 420px;
+  max-width: 92vw;
+  box-shadow: -12px 0 30px rgba(3, 6, 26, 0.12);
+}
+
+.side-panel-enter-active,
+.side-panel-leave-active {
+  transition: transform 0.25s ease;
+}
+
+.side-panel-enter-from,
+.side-panel-leave-to {
+  transform: translateX(100%);
 }
 </style>

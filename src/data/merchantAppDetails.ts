@@ -192,6 +192,20 @@ export const journalByApp: Record<number, JournalEntry[]> = {
     ],
 }
 
+function randomSegment(length: number): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+    let out = ''
+    for (let i = 0; i < length; i++) out += chars[Math.floor(Math.random() * chars.length)]
+    return out
+}
+
+export function generateSandboxKeyPair(): { publicKey: string; secretKey: string } {
+    return {
+        publicKey: `pk_test_${randomSegment(32)}`,
+        secretKey: `sk_test_${randomSegment(32)}`,
+    }
+}
+
 export const whitelistIpsByApp: Record<number, WhitelistIp[]> = reactive({
     0: [
         { id: 0, ip: '41.XXX.XX.15', label: 'Serveur Production' },

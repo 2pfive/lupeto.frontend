@@ -12,7 +12,7 @@
                     et configurez vos clés API.</span>
             </div>
             <div class="flex gap-3 items-center">
-                <ButtonOutline>
+                <ButtonOutline @click="modal.openDynamicModal(AppModale)">
                     Nouvelle Application
                     <LucidIcon name="Plus" :size="14"></LucidIcon>
                 </ButtonOutline>
@@ -159,8 +159,10 @@ import ActionsMenu, { type ActionMenuItem } from '../../components/common/menu/A
 import type { TableColumn } from '../../components/common/tables/TableComponent.vue';
 import { appRows, avatarGradients, initials, statutTheme, environnementTheme, type AppRow } from '../../data/merchantApps';
 import PulseMultipleIcon from '@iconify-vue/svg-spinners/pulse-multiple';
+import useModalManager from '../../stores/useModalManager.ts';
+import AppModale from '../../components/common/modals/app marchandes/AppModale.vue';
 const router = useRouter()
-
+const modal=useModalManager()
 const columns: TableColumn[] = [
     { key: 'nom', label: 'Application' },
     { key: 'creePar', label: 'Créée par' },

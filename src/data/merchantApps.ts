@@ -1,4 +1,9 @@
-import { reactive } from 'vue'
+import { reactive, type Component } from 'vue'
+import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville'
+import FlagForCoteDivoireIcon from '@iconify-vue/emojione/flag-for-cote-divoire'
+import FlagForCameroonIcon from '@iconify-vue/emojione/flag-for-cameroon'
+import FlagForGabonIcon from '@iconify-vue/emojione/flag-for-gabon'
+import FlagForSenegalIcon from '@iconify-vue/emojione/flag-for-senegal'
 
 export type Environnement = 'PRODUCTION' | 'SANDBOX'
 export type Statut = 'valide' | 'suspended' | 'disabled'
@@ -19,6 +24,8 @@ export interface AppRow {
     devise: string
     description: string
     domain: string
+    callbackUrl?: string
+    webhookUrl?: string
     timeoutSeconds: number
     requetesApi: number
     requetesApiTrend: number
@@ -60,3 +67,30 @@ export const environnementTheme: Record<Environnement, { color: 'primary' | 'blu
     PRODUCTION: { color: 'primary', label: 'Production', icon: 'Rocket' },
     SANDBOX: { color: 'blue', label: 'Sandbox', icon: 'FlaskConical' },
 }
+
+export function generateAppCode(): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+    let suffix = ''
+    for (let i = 0; i < 7; i++) suffix += chars[Math.floor(Math.random() * chars.length)]
+    return `APP_${suffix}`
+}
+
+export interface CountryOption {
+    label: string
+    value: string
+    devise: string
+    flag: Component
+}
+
+export const countryOptions: CountryOption[] = [
+    { label: 'Congo', value: 'CG', devise: 'XAF', flag: FlagForCongoBrazzavilleIcon },
+    { label: "Côte d'Ivoire", value: 'CI', devise: 'XOF', flag: FlagForCoteDivoireIcon },
+    { label: 'Cameroun', value: 'CM', devise: 'XAF', flag: FlagForCameroonIcon },
+    { label: 'Gabon', value: 'GA', devise: 'XAF', flag: FlagForGabonIcon },
+    { label: 'Sénégal', value: 'SN', devise: 'XOF', flag: FlagForSenegalIcon },
+]
+
+export const currencyOptions = [
+    { label: 'XAF - Franc CFA (CEMAC)', value: 'XAF' },
+    { label: 'XOF - Franc CFA (UEMOA)', value: 'XOF' },
+]

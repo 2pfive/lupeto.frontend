@@ -132,12 +132,18 @@
                     </ConfigRow>
                     <ConfigRow label="Description" :value="app.description" />
                     <ConfigRow label="Callback URL">
-                        <a :href="`https://${app.domain}/callback`" target="_blank" rel="noopener"
+                        <a v-if="app.callbackUrl" :href="app.callbackUrl" target="_blank" rel="noopener"
+                            class="text-primary hover:underline truncate">{{ app.callbackUrl }}</a>
+                        <a v-else-if="app.domain" :href="`https://${app.domain}/callback`" target="_blank" rel="noopener"
                             class="text-primary hover:underline">{{ app.domain }}/callback</a>
+                        <span v-else class="text-light">Non définie</span>
                     </ConfigRow>
                     <ConfigRow label="Webhook URL">
-                        <a :href="`https://${app.domain}/webhook`" target="_blank" rel="noopener"
+                        <a v-if="app.webhookUrl" :href="app.webhookUrl" target="_blank" rel="noopener"
+                            class="text-primary hover:underline truncate">{{ app.webhookUrl }}</a>
+                        <a v-else-if="app.domain" :href="`https://${app.domain}/webhook`" target="_blank" rel="noopener"
                             class="text-primary hover:underline">{{ app.domain }}/webhook</a>
+                        <span v-else class="text-light">Non définie</span>
                     </ConfigRow>
                     <ConfigRow label="Timeout" :value="`${app.timeoutSeconds} secondes`" />
                     <ConfigRow label="Pays" :value="`${app.pays} (${app.paysCode})`" />
@@ -253,6 +259,7 @@
                     </template>
                 </DetailPanel>
 
+                <!-- Journal d'activité -->
                 <DetailPanel title="Journal d'activité">
                     <template #action>
                         <div class="flex items-center gap-2">
@@ -274,7 +281,7 @@
                     <div v-else class="overflow-x-auto -mx-1">
                         <table class="w-full text-xs">
                             <thead>
-                                <tr class="bg-[var(--color-background)] border-y border-default">
+                                <tr class="bg-[var(--color-background)] border-y text-[10px] border-default">
                                     <th class="text-left font-bold text-light px-2 py-2 whitespace-nowrap">DATE &
                                         HEURE</th>
                                     <th class="text-left font-bold text-light px-2 py-2 whitespace-nowrap">

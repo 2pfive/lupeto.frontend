@@ -31,7 +31,10 @@ import { HousePlug, User, Settings, Eye, Download, Trash2, Wallet, TrendingUpDow
   Power,
   Filter,
   Link,
-  UserPlus
+  UserPlus,
+  X,
+  Info,
+  UploadCloud
 } from 'lucide-vue-next';
 
 const icons = {
@@ -103,7 +106,10 @@ const icons = {
   Power,
   Filter,
   Link,
-  UserPlus
+  UserPlus,
+  X,
+  Info,
+  UploadCloud
 };
 
 const props = withDefaults(defineProps<{

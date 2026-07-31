@@ -24,7 +24,7 @@
                             :options="countryOptions">
                             <template #option="{ option }">
                                 <component :is="option.flag" width="14" height="14" />
-                                <span class="truncate">{{ option.label }}</span>
+                                <span class="truncate">{{ option.label + ' - ' + option.value }}</span>
                             </template>
                         </SelectInput>
                     </FormField>
@@ -37,7 +37,7 @@
                 <FormField label="Environnement"
                     helper="Les nouvelles applications démarrent toujours en Sandbox. Vous pourrez passer en Production après validation.">
                     <div class="flex items-center gap-2 px-3 py-2.5 rounded-xs border border-default bg-[#e5e1fb8a]">
-                        <LucidIcon name="FlaskConical" :size="14" class="text-primary shrink-0" />
+                        <SandboxIcon height="1.5em" class="text-primary" />
                         <span class="flex-1 text-xs font-semibold text-muted">Sandbox</span>
                         <TagComponent color="primary">Verrouillé</TagComponent>
                     </div>
@@ -50,8 +50,8 @@
         </template>
 
         <template #configuration>
-            <div class="flex flex-col gap-4">
-                <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-4 divide-y divide-[var(--color-border-light)]">
+                <div class="grid grid-cols-2 gap-4 pb-5">
                     <FormField label="Timeout de requête (secondes)" required>
                         <TextInput v-model="form.timeoutSeconds" type="number" icon="Clock" />
                     </FormField>
@@ -59,17 +59,42 @@
                         <TextInput v-model="form.callbackUrl" icon="Link" placeholder="https://monsite.com/callback" />
                     </FormField>
                 </div>
+                <div class="w-full flex flex-col gap-2 p-4 pt-2 border rounded-xs border-default ">
+                    <div class="flex flex-col">
+                        <h3 class="text-xs font-bold text-primary flex gap-1 items-center">Webhooks <LucidIcon name="Webhook" :size="14"></LucidIcon></h3>
+                        <p class="text-[0.7rem] text-main mt-0.5">Spécifiez l'url qui récevra les événements de votre
+                            application</p>
+                    </div>
+                    <FormField label="URL de webhook"
+                        helper="Recevez les événements en temps réel (paiement, transaction, wallet).">
+                        <TextInput v-model="form.webhookUrl" icon="Webhook" placeholder="https://monsite.com/webhook" />
+                    </FormField>
+                    <div class="flex flex-col gap-2.5">
+                        <div>
+                            <span class="text-xs font-semibold text-main">Événements à envoyer</span>
+                            <p class="text-[11px] text-light mt-0.5">Sélectionnez les événements que vous souhaitez
+                                recevoir.</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-x-4 gap-y-2.5">
+                            <Checkbox v-for="event in webhookEventOptions" :key="event"
+                                :model-value="form.webhookEvents.includes(event)"
+                                @update:model-value="checked => toggleWebhookEvent(event, checked)" :label="event" />
+                        </div>
+                        <button type="button" @click="selectAllWebhookEvents"
+                            class="flex items-center gap-2 bg-[var(--color-primary-soft)] text-primary text-[11px] font-medium rounded-xs px-3 py-2.5 cursor-pointer hover:opacity-80 transition-opacity w-fit">
+                            <LucidIcon name="Info" :size="13" class="shrink-0" />
+                            Sélectionner tout
+                        </button>
+                    </div>
+                </div>
 
-                <FormField label="URL de webhook"
-                    helper="Recevez les événements en temps réel (paiement, transaction, wallet).">
-                    <TextInput v-model="form.webhookUrl" icon="Webhook" placeholder="https://monsite.com/webhook" />
-                </FormField>
             </div>
         </template>
 
         <template #securite>
-            <div class="flex flex-col gap-4">
-                <div class="flex items-start gap-2 bg-[var(--color-primary-soft)] text-primary rounded-xs px-3 py-2.5 text-[11px] font-medium">
+            <div class="flex flex-col gap-4 divide-y divide-[var(--color-border-light)]">
+                <div
+                    class="flex items-start gap-2 bg-[var(--color-primary-soft)] text-primary rounded-xs px-3 py-2.5 text-[11px] font-medium">
                     <LucidIcon name="Info" :size="14" class="shrink-0 mt-0.5" />
                     <span>Ces clés sont générées automatiquement en environnement <strong>Sandbox</strong>. Vous pourrez
                         générer des clés de Production une fois votre application validée.</span>
@@ -109,7 +134,8 @@
                 <div class="border border-default rounded-xs p-4 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
+                            <span
+                                class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
                                 <LucidIcon name="Info" :size="14" />
                             </span>
                             <span class="text-xs font-extrabold text-main truncate">Informations générales</span>
@@ -119,17 +145,21 @@
                     </div>
                     <div class="flex flex-col gap-2">
                         <ConfigRow label="Nom" :value="form.nom || '—'" />
-                        <ConfigRow label="Code"><span class="font-mono text-[11px] text-main font-semibold">{{ code }}</span></ConfigRow>
+                        <ConfigRow label="Code"><span class="font-mono text-[11px] text-main font-semibold">{{ code
+                                }}</span></ConfigRow>
                         <ConfigRow label="Pays" :value="countryLabel || '—'" />
                         <ConfigRow label="Devise" :value="form.devise || '—'" />
-                        <ConfigRow label="Environnement"><TagComponent color="blue">Sandbox</TagComponent></ConfigRow>
+                        <ConfigRow label="Environnement">
+                            <TagComponent color="blue">Sandbox</TagComponent>
+                        </ConfigRow>
                     </div>
                 </div>
 
                 <div class="border border-default rounded-xs p-4 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
+                            <span
+                                class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
                                 <LucidIcon name="Settings" :size="14" />
                             </span>
                             <span class="text-xs font-extrabold text-main truncate">Configuration</span>
@@ -147,7 +177,8 @@
                 <div class="border border-default rounded-xs p-4 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
+                            <span
+                                class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
                                 <LucidIcon name="LockKeyhole" :size="14" />
                             </span>
                             <span class="text-xs font-extrabold text-main truncate">Sécurité</span>
@@ -156,7 +187,8 @@
                             class="text-[11px] font-semibold text-primary hover:underline cursor-pointer shrink-0">Modifier</button>
                     </div>
                     <div class="flex flex-col gap-2">
-                        <ConfigRow label="Clé publique"><span class="font-mono text-[11px] text-main font-semibold">{{ sandboxKeys.publicKey.slice(0, 14) }}...</span></ConfigRow>
+                        <ConfigRow label="Clé publique"><span class="font-mono text-[11px] text-main font-semibold">{{
+                            sandboxKeys.publicKey.slice(0, 14) }}...</span></ConfigRow>
                         <ConfigRow label="IP Whitelist"
                             :value="form.whitelistIps.length ? `${form.whitelistIps.length} adresse(s)` : 'Aucune restriction'" />
                     </div>
@@ -165,7 +197,8 @@
                 <div class="border border-default rounded-xs p-4 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
+                            <span
+                                class="w-7 h-7 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
                                 <LucidIcon name="Link" :size="14" />
                             </span>
                             <span class="text-xs font-extrabold text-main truncate">Redirections</span>
@@ -187,6 +220,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import SandboxIcon from '@iconify-vue/eos-icons/sandbox';
 import WizardModal, { type WizardStep } from '../../wizard/WizardModal.vue';
 import FormField from '../../forms/FormField.vue';
 import TextInput from '../../forms/TextInput.vue';
@@ -196,6 +230,7 @@ import FileDropzone from '../../forms/FileDropzone.vue';
 import TagListInput from '../../forms/TagListInput.vue';
 import GeneratedSecretField from '../../forms/GeneratedSecretField.vue';
 import ReadonlyCopyField from '../../forms/ReadonlyCopyField.vue';
+import Checkbox from '../../forms/Checkbox.vue';
 import TagComponent from '../../tags/TagComponent.vue';
 import LucidIcon from '../../icon/LucidIcon.vue';
 import ConfigRow from '../../appDetails/ConfigRow.vue';
@@ -222,6 +257,12 @@ const currentStepKey = ref(steps[0].key)
 const code = generateAppCode()
 const sandboxKeys = generateSandboxKeyPair()
 
+const webhookEventOptions = [
+    'payment.created', 'transaction.created', 'wallet.debited',
+    'payment.completed', 'transaction.completed', 'wallet.credited',
+    'payment.failed', 'transaction.failed', 'refund.processed',
+]
+
 const form = reactive({
     nom: '',
     description: '',
@@ -230,11 +271,25 @@ const form = reactive({
     timeoutSeconds: 30 as number,
     callbackUrl: '',
     webhookUrl: '',
+    webhookEvents: [...webhookEventOptions] as string[],
     successUrls: [] as string[],
     failureUrls: [] as string[],
     whitelistIps: [] as string[],
     logo: null as File | null,
 })
+
+function toggleWebhookEvent(event: string, checked: boolean) {
+    if (checked) {
+        if (!form.webhookEvents.includes(event)) form.webhookEvents.push(event)
+    } else {
+        const index = form.webhookEvents.indexOf(event)
+        if (index !== -1) form.webhookEvents.splice(index, 1)
+    }
+}
+
+function selectAllWebhookEvents() {
+    form.webhookEvents = [...webhookEventOptions]
+}
 
 const countryLabel = computed(() => countryOptions.find(c => c.value === form.pays)?.label ?? '')
 

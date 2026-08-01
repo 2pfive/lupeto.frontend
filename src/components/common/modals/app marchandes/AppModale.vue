@@ -358,7 +358,7 @@ function createApp() {
 
     apiKeysByApp[newId] = [
         {
-            id: 0, environnement: 'SANDBOX', active: true,
+            id: 0, environnement: 'SANDBOX', status: 'active',
             maskedKey: `${sandboxKeys.publicKey.slice(0, 14)}...${sandboxKeys.publicKey.slice(-6)}`,
             fullKey: sandboxKeys.publicKey, creeLe: "Aujourd'hui", creeLeTs: Date.now(), derniereUtilisation: 'Jamais',
         },

@@ -3,7 +3,7 @@
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
                 <span class="text-xs font-bold text-main truncate">{{ apiKeyEnvLabel[apiKey.environnement] }}</span>
-                <TagComponent :color="apiKey.active ? 'success' : 'neutral'">{{ apiKey.active ? 'Active' : 'Inactive' }}
+                <TagComponent :color="apiKeyStatusTheme[apiKey.status].color">{{ apiKeyStatusTheme[apiKey.status].label }}
                 </TagComponent>
             </div>
             <ActionsMenu :items="menuItems" />
@@ -43,7 +43,7 @@ import { ref } from 'vue';
 import LucidIcon from '../icon/LucidIcon.vue';
 import TagComponent from '../tags/TagComponent.vue';
 import ActionsMenu, { type ActionMenuItem } from '../menu/ActionsMenu.vue';
-import { apiKeyEnvLabel, type ApiKey } from '../../../data/merchantAppDetails';
+import { apiKeyEnvLabel, apiKeyStatusTheme, type ApiKey } from '../../../data/merchantAppDetails';
 
 const props = defineProps<{
     apiKey: ApiKey

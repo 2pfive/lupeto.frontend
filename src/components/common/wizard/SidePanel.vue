@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import useModalManager from '../../../stores/useModalManager.ts';
 import LucidIcon from '../icon/LucidIcon.vue';
 
 defineProps<{

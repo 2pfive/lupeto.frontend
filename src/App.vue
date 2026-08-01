@@ -2,7 +2,7 @@
   <main class="min-h-screen bg-background">
     <RouterView></RouterView>
     <!-- <ConstructionModal /> -->
-     <GenericModal></GenericModal>
+    <GenericModal></GenericModal>
   </main>
 </template>
 

@@ -8,6 +8,7 @@ import Transactions from "../views/dashboard/Transactions.vue";
 import AppMarchandes from "../views/dashboard/AppMarchandes.vue";
 import Audit from "../views/dashboard/Audit.vue";
 import AppMarchandesDetails from "../views/dashboard/AppMarchandesDetails.vue";
+import ApiKeysView from "../views/dashboard/ApiKeysView.vue";
 
 
 const routes: RouteRecordRaw[] = [
@@ -53,6 +54,11 @@ const routes: RouteRecordRaw[] = [
                 component:Audit,
                 name:"audit"
             },
+            {
+                path:'api-keys/:id',
+                component:ApiKeysView,
+                name:"api-keys"
+            }
         ]
     }
 ]

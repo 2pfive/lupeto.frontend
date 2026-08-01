@@ -166,7 +166,7 @@
                     <span v-else class="text-light font-semibold text-center py-3">Aucune clé API créée</span>
 
                     <template #footer>
-                        <button type="button"
+                        <button type="button" @click="router.push({ name: 'api-keys', params: { id: app.id } })"
                             class="text-primary text-xs font-semibold cursor-pointer hover:underline">voir
                             toutes les clés</button>
                     </template>
@@ -174,7 +174,7 @@
 
                 <DetailPanel title="URLs de redirection">
                     <template #action>
-                        <ButtonOutline>
+                        <ButtonOutline @click="openRedirectUrlForm">
                             <LucidIcon name="Plus" :size="14"></LucidIcon>
                             Ajouter une URL
                         </ButtonOutline>
@@ -192,7 +192,7 @@
 
                 <DetailPanel title="IP autorisées (Whitelist)">
                     <template #action>
-                        <ButtonOutline>
+                        <ButtonOutline @click="openWhitelistIpForm">
                             <LucidIcon name="Plus" :size="14"></LucidIcon>
                             <span class="text-xs">Ajouter une IP</span>
                         </ButtonOutline>
@@ -354,6 +354,8 @@ import { appRows, avatarGradients, statutTheme, environnementTheme } from '../..
 import { latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp } from '../../data/merchantAppDetails';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
+import RedirectUrlModal from '../../components/common/modals/app marchandes/RedirectUrlModal.vue';
+import WhitelistIpModal from '../../components/common/modals/app marchandes/WhitelistIpModal.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -396,6 +398,17 @@ function sparkline(rising: boolean) {
 }
 
 function openApiKeyForm(){
-    modal.openFormModal(ApiKeyModal)
+    if (!app.value) return
+    modal.openFormModal(ApiKeyModal, { appId: app.value.id })
+}
+
+function openRedirectUrlForm(){
+    if (!app.value) return
+    modal.openFormModal(RedirectUrlModal, { appId: app.value.id })
+}
+
+function openWhitelistIpForm(){
+    if (!app.value) return
+    modal.openFormModal(WhitelistIpModal, { appId: app.value.id })
 }
 </script>

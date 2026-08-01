@@ -9,7 +9,8 @@
 
             <div class="flex items-center justify-between flex-wrap gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 text-primary flex items-center justify-center rounded-xs bg-[var(--color-primary-soft)] shrink-0">
+                    <div
+                        class="w-8 h-8 text-primary flex items-center justify-center rounded-xs bg-[var(--color-primary-soft)] shrink-0">
                         <LucidIcon name="NotepadTextDashed"></LucidIcon>
                     </div>
                     <div class="flex flex-col gap-1">
@@ -35,7 +36,8 @@
             </div>
 
             <DataTableComponent title="Toutes les clés API" search-placeholder="Rechercher une clé..."
-                :columns="columns" :rows="filteredKeys" row-key="id" :page-size="10"
+                :columns="columns" :rows="filteredKeys" row-key="id" :page-size="10" rows-clickable
+                @row-click="(row) => openApiKeyDetails(row as ApiKey)"
                 empty-text="Aucune clé API créée pour cette application">
                 <template #filters>
                     <TableFilterSelect v-model="filters.environnement" placeholder="Environnement"
@@ -103,6 +105,7 @@ import { appRows, type Environnement } from '../../data/merchantApps';
 import { apiKeysByApp, apiKeyEnvLabel, apiKeyStatusTheme, type ApiKey, type ApiKeyStatus } from '../../data/merchantAppDetails';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
+import ApiKeyDetailsModal from '../../components/common/modals/app marchandes/ApiKeysDetails.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -159,4 +162,8 @@ function openApiKeyForm() {
     if (!app.value) return
     modal.openFormModal(ApiKeyModal, { appId: app.value.id })
 }
+
+const openApiKeyDetails = (apiKey: ApiKey) => {
+    modal.openFormModal(ApiKeyDetailsModal, { apiKey: apiKey })
+}   
 </script>

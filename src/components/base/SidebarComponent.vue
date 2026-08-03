@@ -1,5 +1,5 @@
 <template>
-    <aside class="h-screen p-5 flex flex-col bg-sidebar text-light max-w-60">
+    <aside class="h-screen p-5 flex flex-col bg-sidebar text-light min-w-65 max-w-65">
         <div class="w-full flex flex-col text-white">
             <div class="flex w-full gap-3 items-center">
                 <img src="/favicon.svg" class="w-5 h-5" alt="">

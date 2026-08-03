@@ -185,7 +185,8 @@
                     </div>
 
                     <template #footer>
-                        <button type="button" class="text-primary font-semibold cursor-pointer hover:underline">Voir
+                        <button type="button" @click="router.push({ name: 'redirect-urls', params: { id: app.id } })"
+                            class="text-primary font-semibold cursor-pointer hover:underline">Voir
                             toutes les URLs</button>
                     </template>
                 </DetailPanel>
@@ -205,7 +206,8 @@
                     </div>
 
                     <template #footer>
-                        <button type="button" class="text-primary font-semibold cursor-pointer hover:underline">Voir
+                        <button type="button" @click="router.push({ name: 'whitelist-ips', params: { id: app.id } })"
+                            class="text-primary font-semibold cursor-pointer hover:underline">Voir
                             toutes les IPs</button>
                     </template>
                 </DetailPanel>
@@ -251,10 +253,11 @@
 
             <div class="grid grid-cols-[1fr_2fr] gap-4">
                 <DetailPanel title="Timeline d'activité">
-                    <ActivityTimeline :entries="activity" />
+                    <ActivityTimeline :entries="activity" :app-id="app.id" />
 
                     <template #footer>
-                        <button type="button" class="text-primary font-semibold cursor-pointer hover:underline">Voir
+                        <button type="button" @click="router.push({ name: 'activity', params: { id: app.id } })"
+                            class="text-primary font-semibold cursor-pointer hover:underline">Voir
                             toute l'activité</button>
                     </template>
                 </DetailPanel>
@@ -311,6 +314,7 @@
 
                     <template #footer>
                         <button type="button"
+                            @click="router.push({ name: 'activity', params: { id: app.id }, query: { tab: 'journal' } })"
                             class="text-primary font-semibold cursor-pointer hover:underline">Voir tous les
                             logs</button>
                     </template>

@@ -9,6 +9,10 @@ import AppMarchandes from "../views/dashboard/AppMarchandes.vue";
 import Audit from "../views/dashboard/Audit.vue";
 import AppMarchandesDetails from "../views/dashboard/AppMarchandesDetails.vue";
 import ApiKeysView from "../views/dashboard/ApiKeysView.vue";
+import RedirectUrlsView from "../views/dashboard/RedirectUrlsView.vue";
+import WhitelistIpsView from "../views/dashboard/WhitelistIpsView.vue";
+import ActivityView from "../views/dashboard/ActivityView.vue";
+import Login from "../views/Login.vue";
 
 
 const routes: RouteRecordRaw[] = [
@@ -26,6 +30,10 @@ const routes: RouteRecordRaw[] = [
         component: Palette,
     },
     {
+        path: "/login",
+        component: Login
+    },
+    {
         path: "/dashboard",
         component: Base,
         children: [
@@ -35,29 +43,44 @@ const routes: RouteRecordRaw[] = [
                 name: "dashboard"
             },
             {
-                path:"transactions",
-                component:Transactions,
-                name:"transactions"
+                path: "transactions",
+                component: Transactions,
+                name: "transactions"
             },
             {
-                path:"app-marchandes",
-                component:AppMarchandes,
-                name:"app"
+                path: "app-marchandes",
+                component: AppMarchandes,
+                name: "app"
             },
             {
-                path:"app-marchandes/details/:id",
-                component:AppMarchandesDetails,
-                name:"app-details"
+                path: "app-marchandes/details/:id",
+                component: AppMarchandesDetails,
+                name: "app-details"
             },
             {
-                path:"audit",
-                component:Audit,
-                name:"audit"
+                path: "audit",
+                component: Audit,
+                name: "audit"
             },
             {
-                path:'api-keys/:id',
-                component:ApiKeysView,
-                name:"api-keys"
+                path: 'api-keys/:id',
+                component: ApiKeysView,
+                name: "api-keys"
+            },
+            {
+                path: 'redirect-urls/:id',
+                component: RedirectUrlsView,
+                name: "redirect-urls"
+            },
+            {
+                path: 'whitelist-ips/:id',
+                component: WhitelistIpsView,
+                name: "whitelist-ips"
+            },
+            {
+                path: 'activity/:id',
+                component: ActivityView,
+                name: "activity"
             }
         ]
     }

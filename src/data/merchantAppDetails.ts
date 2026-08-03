@@ -201,6 +201,13 @@ export const journalByApp: Record<number, JournalEntry[]> = {
     ],
 }
 
+export function activityTargetRoute(text: string): { name: string } | null {
+    if (text.includes('Clé API')) return { name: 'api-keys' }
+    if (text.includes('URL de redirection')) return { name: 'redirect-urls' }
+    if (text.includes('IP autorisée')) return { name: 'whitelist-ips' }
+    return null
+}
+
 function randomSegment(length: number): string {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
     let out = ''

@@ -18,7 +18,7 @@
                         </div>
                     </div>
 
-                    <!-- <h1 class="text-2xl font-extrabold leading-snug mt-10 max-w-sm">
+                    <h1 class="text-2xl font-extrabold leading-snug mt-10 max-w-sm">
                         La plateforme de paiement des
                         <span class="text-[var(--color-primary-400)]">entreprises africaines</span>
                     </h1>
@@ -37,7 +37,7 @@
                                 <span class="text-[11px] text-white/60 font-medium">{{ feature.desc }}</span>
                             </div>
                         </div>
-                    </div> -->
+                    </div>
                 </div>
             </div>
 
@@ -159,7 +159,9 @@
                                         passe oublié ?</a>
                                 </div>
 
-                                <button type="submit" :disabled="!canSubmit"
+                                <p v-if="formError" class="text-xs font-medium text-error -mt-1.5">{{ formError }}</p>
+
+                                <button type="submit" :disabled="!canSubmit || formLoading"
                                     class="bg-gradient-brand flex items-center justify-center gap-2 text-white text-xs font-bold cursor-pointer py-3 px-4 rounded-xs transition-all duration-200 hover:scale-102 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
                                     {{ mode === 'login' ? 'Se connecter' : 'Créer mon compte' }}
                                     <LucidIcon name="ArrowRight" :size="14" />
@@ -172,21 +174,11 @@
                                 <span class="flex-1 h-px bg-[var(--color-border)]"></span>
                             </div>
 
+                            <p v-if="googleError" class="text-xs font-medium text-error -mt-1">{{ googleError }}</p>
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <button type="button"
-                                    class="flex items-center justify-center gap-2 text-xs font-semibold text-main border border-default rounded-xs py-2.5 hover:bg-[var(--color-background)] cursor-pointer">
-                                    <svg width="15" height="15" viewBox="0 0 48 48">
-                                        <path fill="#FFC107"
-                                            d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.5 29.5 4.5 24 4.5 13.2 4.5 4.5 13.2 4.5 24S13.2 43.5 24 43.5 43.5 34.8 43.5 24c0-1.2-.1-2.4-.4-3.5z" />
-                                        <path fill="#FF3D00"
-                                            d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 7 29.5 5 24 5 16.3 5 9.7 9.3 6.3 14.7z" />
-                                        <path fill="#4CAF50"
-                                            d="M24 43.5c5.4 0 10.3-1.8 14-5.6l-6.5-5.5c-2 1.5-4.6 2.6-7.5 2.6-5.2 0-9.6-3.3-11.3-7.9l-6.6 5.1C9.6 39.1 16.3 43.5 24 43.5z" />
-                                        <path fill="#1976D2"
-                                            d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.3-4.1 5.7l6.5 5.5C41.5 36.4 43.5 30.9 43.5 24c0-1.2-.1-2.4-.4-3.5z" />
-                                    </svg>
-                                    {{ mode === 'login' ? 'Se connecter avec Google' : "S'inscrire avec Google" }}
-                                </button>
+                                <ButtonGoogleSignIn :label="googleButtonLabel" :disabled="googleLoading"
+                                    @credential="handleGoogleCredential" @error="handleGoogleError" />
                                 <button type="button"
                                     class="flex items-center justify-center gap-2 text-xs font-semibold text-main border border-default rounded-xs py-2.5 hover:bg-[var(--color-background)] cursor-pointer">
                                     <svg width="14" height="14" viewBox="0 0 23 23">
@@ -236,8 +228,34 @@ import loginIllustration from '../assets/login.png';
 import LucidIcon from '../components/common/icon/LucidIcon.vue';
 import FormField from '../components/common/forms/FormField.vue';
 import TextInput from '../components/common/forms/TextInput.vue';
+import ButtonGoogleSignIn from '../components/common/buttons/ButtonGoogleSignIn.vue';
+import { useAuthStore } from '../stores/auth';
 
 const router = useRouter();
+const authStore = useAuthStore();
+
+const googleLoading = ref(false);
+const googleError = ref('');
+
+async function handleGoogleCredential(idToken: string) {
+    googleLoading.value = true;
+    googleError.value = '';
+    const session = await authStore.loginWithGoogle(idToken);
+    googleLoading.value = false;
+    if (session) {
+        router.push({ name: 'dashboard' });
+    } else {
+        googleError.value = authStore.error;
+    }
+}
+
+function handleGoogleError(message: string) {
+    googleError.value = message;
+}
+
+const googleButtonLabel = computed(() =>
+    mode.value === 'login' ? 'Se connecter avec Google' : "S'inscrire avec Google"
+);
 
 const mode = ref<'login' | 'register'>('login');
 
@@ -294,9 +312,28 @@ const canSubmit = computed(() => {
     );
 });
 
-function handleSubmit() {
+const formLoading = ref(false);
+const formError = ref('');
+
+async function handleSubmit() {
     if (!canSubmit.value) return;
-    router.push({ name: 'dashboard' });
+
+    if (mode.value === 'register') {
+        // inscription pas encore branchée au backend
+        router.push({ name: 'dashboard' });
+        return;
+    }
+
+    formLoading.value = true;
+    formError.value = '';
+    const session = await authStore.login(form.email, form.password);
+    formLoading.value = false;
+
+    if (session) {
+        router.push({ name: 'dashboard' });
+    } else {
+        formError.value = authStore.error;
+    }
 }
 </script>
 

@@ -13,6 +13,7 @@ import RedirectUrlsView from "../views/dashboard/RedirectUrlsView.vue";
 import WhitelistIpsView from "../views/dashboard/WhitelistIpsView.vue";
 import ActivityView from "../views/dashboard/ActivityView.vue";
 import Login from "../views/Login.vue";
+import WorkspaceConfiguration from "../views/WorkspaceConfiguration.vue";
 
 
 const routes: RouteRecordRaw[] = [
@@ -32,6 +33,11 @@ const routes: RouteRecordRaw[] = [
     {
         path: "/login",
         component: Login
+    },
+    {
+        path: "/workspace",
+        component: WorkspaceConfiguration,
+        name: "workspace-config"
     },
     {
         path: "/dashboard",

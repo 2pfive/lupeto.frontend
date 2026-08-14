@@ -53,4 +53,47 @@ export class AuthService {
             throw { message: "Une erreur inattendue est survenue", status: 500 };
         }
     }
+
+    static async verifyMe() {
+        try {
+            const response = await api.get("/auth/client/me")
+            return response.data;
+
+        } catch (error: any) {
+            if (error.response) {
+                throw {
+                    message: error.response.data?.message || "Échec lors du rafraichissement des données de sessions",
+                    status: error.response.status
+                };
+            }
+
+            if (error.request) {
+                throw { message: "Serveur inaccessible", status: 0 };
+            }
+
+            throw { message: "Une erreur inattendue est survenue", status: 500 };
+        }
+    }
+
+    static async refreshAccessToken(account_id:string) {
+        try {
+            const response = await api.post("auth/admin/refresh-access",{
+                account_id
+            })
+            return response.data
+        } catch (error: any) {
+            if (error.response) {
+                throw {
+                    message: error.response.data?.message || "Échec lors du rafraichissement du token",
+                    status: error.response.status
+                };
+            }
+
+            if (error.request) {
+                throw { message: "Serveur inaccessible", status: 0 };
+            }
+
+            throw { message: "Une erreur inattendue est survenue", status: 500 };
+        }
+    }
 }

@@ -1,3 +1,6 @@
+Exit code: 0
+Wall time: 0.8 seconds
+Output:
 <template>
     <main class="p-5 w-full flex flex-col gap-8 flex-1 min-h-0 overflow-y-auto">
         <div class="flex items-center justify-between">
@@ -26,72 +29,72 @@
 
         <!-- Summary Cards -->
         <div class="grid grid-cols-5 gap-5">
-            <SummaryCard title="Total applications" value="8" icon="ServerCog">
+            <SummaryCard title="Total applications" :value="summary.total.toString()" icon="ServerCog">
                 <div class="w-full h-10 -mx-1">
                     <div class="w-full grid grid-cols-2 gap-2">
                         <div
                             class="bg-gray-100 text-main flex flex-col justify-center items-center rounded-xs p-2 py-1">
                             <span class="font-semibold">Actives</span>
-                            <span class="text-black font-bold">6</span>
+                            <span class="text-black font-bold">{{ summary.active }}</span>
                         </div>
                         <div
                             class="bg-gray-100 text-main flex flex-col justify-center items-center rounded-xs p-2 py-1">
                             <span class="font-semibold">Inactives</span>
-                            <span class="text-black font-bold">2</span>
+                            <span class="text-black font-bold">{{ summary.inactive }}</span>
                         </div>
                     </div>
                 </div>
             </SummaryCard>
 
-            <SummaryCard title="Sandbox" value="3" icon="FlaskConical">
+            <SummaryCard title="Sandbox" :value="summary.sandbox.total.toString()" icon="FlaskConical">
                 <div class="w-full grid grid-cols-2 gap-2">
                     <div class="bg-gray-100 text-main flex flex-col justify-center items-center rounded-xs p-2 py-1">
                         <span class="font-semibold">Actives</span>
-                        <span class="text-black font-bold">2</span>
+                        <span class="text-black font-bold">{{ summary.sandbox.active }}</span>
                     </div>
                     <div class="bg-gray-100 text-main flex flex-col justify-center items-center rounded-xs p-2 py-1">
                         <span class="font-semibold">Inactives</span>
-                        <span class="text-black font-bold">1</span>
+                        <span class="text-black font-bold">{{ summary.sandbox.inactive }}</span>
                     </div>
                 </div>
             </SummaryCard>
 
-            <SummaryCard title="Production" value="5" icon="Rocket">
+            <SummaryCard title="Production" :value="summary.production.toString()" icon="Rocket">
                 <div class="w-full h-10 -mx-1">
                     <MiniAreaChart color="#22C55E" :stroke-width="0.7" :data="[1, 1, 2, 2, 3, 3, 1, 2, 3, 5, 3]" />
                 </div>
             </SummaryCard>
 
-            <SummaryCard title="Actions requises" value="2" icon="AlertTriangle">
+            <SummaryCard title="Actions requises" :value="summary.actionsRequired.toString()" icon="AlertTriangle">
                 <div class="w-full grid grid-cols-2 gap-2">
                     <div
                         class="bg-warning-soft text-warning flex flex-col justify-center items-center rounded-xs p-2 py-1">
                         <span class="font-semibold">Suspendues</span>
-                        <span class="font-bold">1</span>
+                        <span class="font-bold">{{ summary.suspended }}</span>
                     </div>
                     <div class="bg-error-soft text-error flex flex-col justify-center items-center rounded-xs p-2 py-1">
                         <span class="font-semibold">Désactivées</span>
-                        <span class="font-bold">1</span>
+                        <span class="font-bold">{{ summary.disabled }}</span>
                     </div>
                 </div>
             </SummaryCard>
 
-            <SummaryCard title="Clés API actives" value="14" icon="KeyRound">
+            <SummaryCard title="Clés API actives" :value="summary.apiKeysActive.toString()" icon="KeyRound">
                 <div class="w-full grid grid-cols-2 gap-2">
                     <div class="bg-gray-100 text-main flex flex-col justify-center items-center rounded-xs p-2 py-1">
                         <span class="font-semibold">Publiques</span>
-                        <span class="text-black font-bold">8</span>
+                        <span class="text-black font-bold">{{ summary.apiKeysPublic }}</span>
                     </div>
                     <div class="bg-gray-100 text-main flex flex-col justify-center items-center rounded-xs p-2 py-1">
                         <span class="font-semibold">Secrètes</span>
-                        <span class="text-black font-bold">6</span>
+                        <span class="text-black font-bold">{{ summary.apiKeysSecret }}</span>
                     </div>
                 </div>
             </SummaryCard>
         </div>
 
         <DataTableComponent title="Toutes les applications" search-placeholder="Rechercher une application..."
-            :columns="columns" :rows="filteredAppRows" row-key="id" :page-size="10" rows-clickable
+            :columns="columns" :rows="filteredAppRows" :loading="loading" row-key="id" :page-size="10" rows-clickable
             @row-click="goToDetails">
             <template #filters>
                 <TableFilterSelect v-model="filters.environnement" placeholder="Environnement" :options="[
@@ -108,7 +111,7 @@
             <template #nom="{ row }">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
-                        :class="avatarGradients[row.id % avatarGradients.length]">
+                        :class="avatarGradients[(row.avatarIndex ?? 0) % avatarGradients.length]">
                         {{ initials(row.nom) }}
                     </div>
                     <div class="flex flex-col">
@@ -146,7 +149,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
@@ -157,12 +160,20 @@ import TableFilterSelect from '../../components/common/tables/TableFilterSelect.
 import TagComponent from '../../components/common/tags/TagComponent.vue';
 import ActionsMenu, { type ActionMenuItem } from '../../components/common/menu/ActionsMenu.vue';
 import type { TableColumn } from '../../components/common/tables/TableComponent.vue';
-import { appRows, avatarGradients, initials, statutTheme, environnementTheme, type AppRow } from '../../data/merchantApps';
+import { avatarGradients, initials, statutTheme, environnementTheme, type AppRow } from '../../data/merchantApps';
 import PulseMultipleIcon from '@iconify-vue/svg-spinners/pulse-multiple';
 import useModalManager from '../../stores/useModalManager.ts';
 import AppModale from '../../components/common/modals/app marchandes/AppModale.vue';
+import { useAppStore } from '../../stores/app-merchant.ts';
+import { storeToRefs } from 'pinia';
+import useAuthStore from '../../stores/auth.ts';
 const router = useRouter()
-const modal=useModalManager()
+const modal = useModalManager()
+const appStore = useAppStore()
+const authStore = useAuthStore()
+const { appList, summary, loading } = storeToRefs(appStore)
+
+
 const columns: TableColumn[] = [
     { key: 'nom', label: 'Application' },
     { key: 'creePar', label: 'Créée par' },
@@ -174,7 +185,7 @@ const columns: TableColumn[] = [
 
 const filters = reactive({ environnement: '', statut: '' })
 
-const filteredAppRows = computed(() => appRows.filter(row => {
+const filteredAppRows = computed(() => appList.value.filter(row => {
     if (filters.environnement && row.environnement !== filters.environnement) return false
     if (filters.statut && row.statut !== filters.statut) return false
     return true
@@ -192,7 +203,7 @@ function rowActions(row: AppRow): ActionMenuItem[] {
             onSelect: () => { navigator.clipboard?.writeText(row.code) },
         },
         {
-            label: row.statut === 'suspended' ? "Réactiver l'application" : "Suspendre l'application",
+            label: row.statut === 'suspended' ? "RÃ©activer l'application" : "Suspendre l'application",
             icon: row.statut === 'suspended' ? 'Play' : 'PauseCircle',
             onSelect: () => { row.statut = row.statut === 'suspended' ? 'valide' : 'suspended' },
         },
@@ -201,10 +212,20 @@ function rowActions(row: AppRow): ActionMenuItem[] {
             icon: 'Trash2',
             danger: true,
             onSelect: () => {
-                const index = appRows.findIndex(r => r.id === row.id)
-                if (index !== -1) appRows.splice(index, 1)
+                const index = appList.value.findIndex(r => r.id === row.id)
+                if (index !== -1) appList.value.splice(index, 1)
             },
         },
     ]
 }
+
+watch(
+    () => authStore.workspace?.id,
+    async (workspaceId) => {
+        await appStore.fetchApp(workspaceId);
+    },
+    { immediate: true },
+)
+
+
 </script>

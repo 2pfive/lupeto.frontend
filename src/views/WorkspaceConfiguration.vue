@@ -131,23 +131,22 @@
                 </div>
             </div>
         </div>
-
-
-
     </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import loginIllustration from '../assets/login.png';
+import loginIllustration from '../assets/workspace.png';
 import LucidIcon from '../components/common/icon/LucidIcon.vue';
 import FormField from '../components/common/forms/FormField.vue';
 import TextInput from '../components/common/forms/TextInput.vue';
 import SelectInput from '../components/common/forms/SelectInput.vue';
 import TagComponent from '../components/common/tags/TagComponent.vue';
+import useWorkspaceStore from '../stores/workspace';
 
 const router = useRouter();
+const workspaceStore = useWorkspaceStore();
 
 const features = [
     { icon: 'ShieldCheck', title: 'Sécurisé', desc: 'Sécurité de niveau bancaire et conformité PCI DSS.' },
@@ -180,6 +179,7 @@ const form = reactive({
 const newMemberEmail = ref('');
 const newMemberRole = ref(roles[0].value);
 const memberError = ref('');
+const submitting = ref(false);
 
 const currentYear = new Date().getFullYear();
 
@@ -213,9 +213,21 @@ function removeMember(email: string) {
 
 const canSubmit = computed(() => !!form.name.trim());
 
-function handleSubmit() {
+async function handleSubmit() {
     if (!canSubmit.value) return;
-    // création du workspace pas encore branchée au backend
-    router.push({ name: 'dashboard' });
+    submitting.value = true;
+    memberError.value = '';
+
+    try {
+        await workspaceStore.createWorkspace({
+            name: form.name.trim(),
+            members: form.members,
+        });
+        await router.push({ name: 'dashboard' });
+    } catch (error: any) {
+        memberError.value = error?.message || 'Impossible de créer le workspace';
+    } finally {
+        submitting.value = false;
+    }
 }
 </script>

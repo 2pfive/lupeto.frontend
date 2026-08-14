@@ -41,11 +41,12 @@
                     class="border border-white/15 bg-white/5 backdrop-blur-lg p-3 w-full rounded-sm flex items-center gap-3 cursor-pointer">
                     <div
                         class="w-9 h-9 rounded-full bg-gradient-brand flex items-center justify-center text-white font-bold shrink-0">
-                        SA
+                        {{ userInitials }}
                     </div>
-                    <div class="flex flex-col flex-1 min-w-0 leading-tight text-left">
+                    <div class="flex flex-col flex-1 min-w-0 leading-tight text-left [&>span:first-child]:hidden">
                         <span class="text-white font-semibold truncate">Société ABC</span>
-                        <span class="text-light truncate">admin@abc.com</span>
+                        <span class="text-light truncate">{{ userEmail }}</span>
+                        <span class="text-white font-semibold truncate order-first">{{ workspaceName }}</span>
                     </div>
                     <span
                         class="p-1 flex items-center justify-center rounded-full border border-white/15 bg-white/5 backdrop-blur-lg">
@@ -70,11 +71,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, type Component } from 'vue';
+import { computed, ref, onMounted, onBeforeUnmount, type Component } from 'vue';
+import { storeToRefs } from 'pinia';
 import ButtonSidebar from '../common/buttons/ButtonSidebar.vue';
 import ApiIcon from '@iconify-vue/icon-park-outline/api';
 import { ChevronDown, LogOut, Building2, BookOpen } from 'lucide-vue-next';
 import CicsTransactionServerZosIcon from '@iconify-vue/carbon/cics-transaction-server-zos';
+import useAuthStore from '../../stores/auth';
 
 interface MenuItem {
     label: string
@@ -155,6 +158,17 @@ const profile_menu_items: ProfileMenuItem[] = [
 
 const isProfileMenuOpen = ref(false)
 const profileMenuRef = ref<HTMLElement | null>(null)
+const authStore = useAuthStore()
+const { user, workspace } = storeToRefs(authStore)
+
+const userInitials = computed(() => {
+    const firstname = user.value?.firstname?.trim().charAt(0) ?? ''
+    const lastname = user.value?.lastname?.trim().charAt(0) ?? ''
+    return `${firstname}${lastname}`.toUpperCase() || '??'
+})
+
+const workspaceName = computed(() => workspace.value?.name || 'Workspace')
+const userEmail = computed(() => user.value?.email || 'Utilisateur non connecté')
 
 function handleClickOutside(event: MouseEvent) {
     if (profileMenuRef.value && !profileMenuRef.value.contains(event.target as Node)) {

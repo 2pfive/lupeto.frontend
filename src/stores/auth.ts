@@ -10,19 +10,10 @@ export interface AuthUser {
     account_type: string;
 }
 
-export interface AuthPermission {
-    code: string;
-    description?: string | null;
-}
-
 interface LoginSessionPayload {
     user: AuthUser;
     roles: string[];
-    permissions: AuthPermission[];
-    tokens: {
-        access: string;
-        refresh: string;
-    };
+    workspace?: Workspace
 }
 
 interface ApiEnvelope<T> {
@@ -31,42 +22,51 @@ interface ApiEnvelope<T> {
     message: string;
 }
 
-const TOKEN_KEY = 'token';
-const USER_KEY = 'auth_user';
-
-function readStoredUser(): AuthUser | null {
-    const raw = localStorage.getItem(USER_KEY);
-    if (!raw) return null;
-    try {
-        return JSON.parse(raw) as AuthUser;
-    } catch {
-        return null;
+type roles = {
+    client: {
+        super_admin: string,
+        admin: string,
+        developper: string
     }
 }
 
+export const ClientMappedRoles: Record<keyof roles["client"], string> = {
+    super_admin: "Super Admin",
+    admin: "Administrateur",
+    developper: "Développeur"
+}
+
+export interface Workspace {
+    id: string;
+    name: string;
+    code: string;
+    owner_id?: string;
+    membership?: string
+}
+
 export const useAuthStore = defineStore('auth', () => {
-    const user = ref<AuthUser | null>(readStoredUser());
+    const user = ref<AuthUser | null>(null);
     const roles = ref<string[]>([]);
-    const permissions = ref<AuthPermission[]>([]);
+    const workspace = ref<Workspace | null>(null)
     const loading = ref(false);
     const error = ref('');
 
-    const isAuthenticated = computed(() => !!user.value);
-
     function setSession(payload: LoginSessionPayload) {
+        console.log("api response login", payload);
+
         user.value = payload.user;
         roles.value = payload.roles;
-        permissions.value = payload.permissions;
-        localStorage.setItem(TOKEN_KEY, payload.tokens.access);
-        localStorage.setItem(USER_KEY, JSON.stringify(payload.user));
+        workspace.value = payload.workspace ?? null
+        console.log("user", user);
+        console.log("roles", roles);
+        console.log("workspace", workspace);
+
     }
 
     function clearSession() {
         user.value = null;
         roles.value = [];
-        permissions.value = [];
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(USER_KEY);
+        workspace.value = null;
     }
 
     async function login(email: string, password: string) {
@@ -99,21 +99,44 @@ export const useAuthStore = defineStore('auth', () => {
         }
     }
 
+    async function fetchCurrentUser() {
+        error.value = '';
+        loading.value = true
+        try {
+            const apiResponse: ApiEnvelope<LoginSessionPayload> = await AuthService.verifyMe()
+            setSession(apiResponse.data)
+            return apiResponse.data
+
+        } catch (error: any) {
+            error.value = error.message || "Échec lors de la tentative d'authentification";
+            return null;
+        } finally {
+            loading.value = false
+        }
+    }
+
     function logout() {
         clearSession();
     }
 
+    const hasWorkspace = computed(() => Boolean(workspace.value?.id));
+
     return {
         user,
         roles,
-        permissions,
+        workspace,
+        hasWorkspace,
         loading,
         error,
-        isAuthenticated,
+        fetchCurrentUser,
         login,
         loginWithGoogle,
         logout,
     };
+}, {
+    persist: {
+        pick: ['user', 'roles']
+    }
 });
 
 export default useAuthStore;

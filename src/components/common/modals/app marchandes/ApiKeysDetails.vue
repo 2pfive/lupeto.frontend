@@ -5,10 +5,13 @@ import { type ApiKey } from '../../../../data/merchantAppDetails.ts';
 import LucidIcon from '../../icon/LucidIcon.vue';
 import { computed, ref } from 'vue';
 import GeneratedSecretField from '../../forms/GeneratedSecretField.vue';
+import useModalManager from '../../../../stores/useModalManager.ts';
 
 const props = defineProps<{
     apiKey: ApiKey;
 }>();
+
+const modal=useModalManager()
 
 const apikey = computed(() => props.apiKey ?? null);
 console.log(apikey.value);
@@ -16,7 +19,7 @@ console.log(apikey.value);
 </script>
 
 <template>
-    <SidePanel title="Détails de la clé API">
+    <SidePanel title="Détails de la clé API" @close="modal.closeFormModal">
         <div class="flex flex-col gap-4">
             <ConfigRow label="Environnement">
                 <span class="flex items-center gap-2">

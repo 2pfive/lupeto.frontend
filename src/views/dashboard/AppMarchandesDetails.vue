@@ -9,7 +9,7 @@
 
             <div class="flex bg-white border border-default p-5 py-3 rounded-xs items-start gap-4 flex-wrap w-full">
                 <AppAvatar :nom="app.nom" :icon="app.icon"
-                    :gradient="avatarGradients[app.id % avatarGradients.length]" />
+                    :gradient="avatarGradients[(app.avatarIndex ?? 0) % avatarGradients.length]" />
 
                 <div class="flex-1 flex justify-between gap-4">
                     <div class="flex flex-col gap-2">
@@ -253,7 +253,7 @@
 
             <div class="grid grid-cols-[1fr_2fr] gap-4">
                 <DetailPanel title="Timeline d'activité">
-                    <ActivityTimeline :entries="activity" :app-id="app.id" />
+                    <ActivityTimeline :entries="activity" :app-id="app.id as number" />
 
                     <template #footer>
                         <button type="button" @click="router.push({ name: 'activity', params: { id: app.id } })"
@@ -334,7 +334,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
@@ -354,28 +354,35 @@ import WhitelistIpRow from '../../components/common/appDetails/WhitelistIpRow.vu
 import ActivityTimeline from '../../components/common/appDetails/ActivityTimeline.vue';
 import SoftActionButton from '../../components/common/appDetails/SoftActionButton.vue';
 import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville';
-import { appRows, avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
+import { avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
 import { latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp } from '../../data/merchantAppDetails';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
 import RedirectUrlModal from '../../components/common/modals/app marchandes/RedirectUrlModal.vue';
 import WhitelistIpModal from '../../components/common/modals/app marchandes/WhitelistIpModal.vue';
+import { useAppStore } from '../../stores/app-merchant.ts';
+import useAuthStore from '../../stores/auth.ts';
+import { storeToRefs } from 'pinia';
 
 const route = useRoute();
 const router = useRouter();
-const modal=useModalManager()
+const modal = useModalManager()
+const appStore = useAppStore()
+const authStore = useAuthStore()
+const { appList } = storeToRefs(appStore)
 
-const app = computed(() => appRows.find(row => row.id === Number(route.params.id)));
+const app = computed(() => appList.value.find(row => row.id === route.params.id));
 
-const apiKeys = computed(() => app.value ? latestApiKeysFor(app.value.id) : [])
-const redirectUrls = computed(() => app.value ? redirectUrlsByApp[app.value.id] ?? [] : [])
-const whitelistIps = computed(() => app.value ? whitelistIpsByApp[app.value.id] ?? [] : [])
-const activity = computed(() => app.value ? activityByApp[app.value.id] ?? [] : [])
-const journal = computed(() => app.value ? journalByApp[app.value.id] ?? [] : [])
+const apiKeys = computed(() => app.value ? latestApiKeysFor(app.value.id as number) : [])
+const redirectUrls = computed(() => app.value ? redirectUrlsByApp[app.value.id as number] ?? [] : [])
+const whitelistIps = computed(() => app.value ? whitelistIpsByApp[app.value.id as number] ?? [] : [])
+const activity = computed(() => app.value ? activityByApp[app.value.id as number] ?? [] : [])
+const journal = computed(() => app.value ? journalByApp[app.value.id as number] ?? [] : [])
 
 function removeIp(ipId: number) {
     if (!app.value) return
-    const list = whitelistIpsByApp[app.value.id]
+    const list = whitelistIpsByApp[app.value.id as number]
+    if (!list) return
     const index = list.findIndex(ip => ip.id === ipId)
     if (index !== -1) list.splice(index, 1)
 }
@@ -392,8 +399,8 @@ function disableApp() {
 
 function deleteApp() {
     if (!app.value) return
-    const index = appRows.findIndex(row => row.id === app.value!.id)
-    if (index !== -1) appRows.splice(index, 1)
+    const index = appList.value.findIndex(row => row.id === app.value!.id)
+    if (index !== -1) appList.value.splice(index, 1)
     router.push({ name: 'app' })
 }
 
@@ -415,4 +422,16 @@ function openWhitelistIpForm(){
     if (!app.value) return
     modal.openFormModal(WhitelistIpModal, { appId: app.value.id })
 }
+
+async function ensureApp() {
+    if (!app.value && authStore.workspace?.id) {
+        await appStore.fetchApp(authStore.workspace.id)
+    }
+}
+
+watch(
+    () => route.params.id,
+    ensureApp,
+    { immediate: true },
+)
 </script>

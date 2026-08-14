@@ -23,7 +23,10 @@
         </div>
 
         <div class="w-full overflow-x-auto">
-            <table class="w-full text-sm border-collapse">
+            <div v-if="loading" class="min-h-60 w-full flex items-center justify-center">
+                <BlocksWave />
+            </div>
+            <table v-else class="w-full text-sm border-collapse">
                 <thead class="bg-[var(--color-background)] border-y border-default">
                     <tr>
                         <th v-for="col in columns" :key="col.key"
@@ -38,7 +41,8 @@
                         :class="{ 'cursor-pointer': rowsClickable }" @click="handleRowClick(row, $event)">
                         <td v-for="col in columns" :key="col.key"
                             class="px-5 py-3 text-xs text-main font-semibold align-middle whitespace-nowrap">
-                            <slot :name="col.key" :row="row" :value="row[col.key]" :index="index">{{ row[col.key] }}</slot>
+                            <slot :name="col.key" :row="row" :value="row[col.key]" :index="index">{{ row[col.key] }}
+                            </slot>
                         </td>
                     </tr>
                     <tr v-if="!paginatedRows.length">
@@ -57,12 +61,13 @@
                     <LucidIcon name="ChevronLeft" :size="14" />
                 </button>
                 <template v-for="(item, i) in pageItems" :key="i">
-                    <span v-if="item === '...'" class="w-7 h-7 flex items-center justify-center text-xs text-light">…</span>
+                    <span v-if="item === '...'"
+                        class="w-7 h-7 flex items-center justify-center text-xs text-light">…</span>
                     <button v-else type="button" class="pager-btn" :class="{ 'pager-btn-active': item === currentPage }"
                         @click="goTo(item)">{{ item }}</button>
                 </template>
-                <button type="button" class="pager-btn" :disabled="currentPage === totalPages" @click="goTo(currentPage + 1)"
-                    aria-label="Page suivante">
+                <button type="button" class="pager-btn" :disabled="currentPage === totalPages"
+                    @click="goTo(currentPage + 1)" aria-label="Page suivante">
                     <LucidIcon name="ChevronRight" :size="14" />
                 </button>
             </div>
@@ -81,6 +86,7 @@
 import { computed, ref, watch } from 'vue';
 import LucidIcon from '../icon/LucidIcon.vue';
 import type { TableColumn } from './TableComponent.vue';
+import BlocksWave from '../loaders/BlocksWave.vue';
 
 const props = withDefaults(defineProps<{
     columns: TableColumn[]
@@ -92,7 +98,8 @@ const props = withDefaults(defineProps<{
     pageSize?: number
     pageSizeOptions?: number[]
     emptyText?: string
-    rowsClickable?: boolean
+    rowsClickable?: boolean;
+    loading?: boolean
 }>(), {
     title: '',
     searchPlaceholder: 'Rechercher...',
@@ -100,6 +107,7 @@ const props = withDefaults(defineProps<{
     pageSizeOptions: () => [10, 20, 50],
     emptyText: 'Aucun résultat.',
     rowsClickable: false,
+    loading: false,
 })
 
 const emit = defineEmits<{

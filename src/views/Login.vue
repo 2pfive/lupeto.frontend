@@ -243,7 +243,7 @@ async function handleGoogleCredential(idToken: string) {
     const session = await authStore.loginWithGoogle(idToken);
     googleLoading.value = false;
     if (session) {
-        router.push({ name: 'dashboard' });
+        router.push({ name: session.workspace ? 'dashboard' : 'workspace-config' });
     } else {
         googleError.value = authStore.error;
     }
@@ -330,7 +330,7 @@ async function handleSubmit() {
     formLoading.value = false;
 
     if (session) {
-        router.push({ name: 'dashboard' });
+        router.push({ name: session.workspace ? 'dashboard' : 'workspace-config' });
     } else {
         formError.value = authStore.error;
     }

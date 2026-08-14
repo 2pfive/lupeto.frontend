@@ -14,6 +14,7 @@ import WhitelistIpsView from "../views/dashboard/WhitelistIpsView.vue";
 import ActivityView from "../views/dashboard/ActivityView.vue";
 import Login from "../views/Login.vue";
 import WorkspaceConfiguration from "../views/WorkspaceConfiguration.vue";
+import AccetpInvitation from "../views/AccetpInvitation.vue";
 
 
 const routes: RouteRecordRaw[] = [
@@ -32,12 +33,18 @@ const routes: RouteRecordRaw[] = [
     },
     {
         path: "/login",
-        component: Login
+        component: Login,
+        name: "login"
     },
     {
         path: "/workspace",
         component: WorkspaceConfiguration,
         name: "workspace-config"
+    },
+    {
+        path: "/accept-invitation",
+        component:AccetpInvitation,
+        name: "accept-invitation"
     },
     {
         path: "/dashboard",
@@ -46,47 +53,74 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "",
                 component: Dashboard,
-                name: "dashboard"
+                name: "dashboard",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: "transactions",
                 component: Transactions,
-                name: "transactions"
+                name: "transactions",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: "app-marchandes",
                 component: AppMarchandes,
-                name: "app"
+                name: "app",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: "app-marchandes/details/:id",
                 component: AppMarchandesDetails,
-                name: "app-details"
+                name: "app-details",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: "audit",
                 component: Audit,
-                name: "audit"
+                name: "audit",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: 'api-keys/:id',
                 component: ApiKeysView,
-                name: "api-keys"
+                name: "api-keys",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: 'redirect-urls/:id',
                 component: RedirectUrlsView,
-                name: "redirect-urls"
+                name: "redirect-urls",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: 'whitelist-ips/:id',
                 component: WhitelistIpsView,
-                name: "whitelist-ips"
+                name: "whitelist-ips",
+                meta: {
+                    requiresAuth: true
+                }
             },
             {
                 path: 'activity/:id',
                 component: ActivityView,
-                name: "activity"
+                name: "activity",
+                meta: {
+                    requiresAuth: true
+                }
             }
         ]
     }

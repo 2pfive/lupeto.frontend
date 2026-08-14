@@ -9,7 +9,7 @@ export type Environnement = 'PRODUCTION' | 'SANDBOX'
 export type Statut = 'valide' | 'suspended' | 'disabled'
 
 export interface AppRow {
-    id: number
+    id: string | number
     nom: string
     code: string
     creePar: string
@@ -36,6 +36,8 @@ export interface AppRow {
     tempsMoyenTrend: number
     disponibilite: number
     disponibiliteTrend: number
+    avatarIndex?: number
+    apiKeysActive?: number
 }
 
 const appRowsBase: Omit<AppRow, 'id'>[] = [

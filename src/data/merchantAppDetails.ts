@@ -4,7 +4,7 @@ import type { Environnement } from './merchantApps'
 export type ApiKeyStatus = 'active' | 'revoked' | 'expired'
 
 export interface ApiKey {
-    id: number
+    id: number | string
     environnement: Environnement
     status: ApiKeyStatus
     maskedKey: string
@@ -29,13 +29,13 @@ export const apiKeyStatusTheme: Record<ApiKeyStatus, { color: 'success' | 'error
 export type RedirectType = 'succes' | 'annulation' | 'echec'
 
 export interface RedirectUrl {
-    id: number
+    id: number | string
     url: string
     type: RedirectType
 }
 
 export interface WhitelistIp {
-    id: number
+    id: number | string
     ip: string
     label: string
 }
@@ -110,7 +110,7 @@ export const redirectUrlsByApp: Record<number, RedirectUrl[]> = reactive({
 })
 
 export interface ActivityEntry {
-    id: number
+    id: number | string
     group: string
     icon: string
     title: string
@@ -156,7 +156,7 @@ export const activityByApp: Record<number, ActivityEntry[]> = {
 }
 
 export interface JournalEntry {
-    id: number
+    id: number | string
     dateHeure: string
     utilisateur: string
     action: string

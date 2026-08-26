@@ -1,7 +1,8 @@
 <template>
     <WizardModal title="Créer une nouvelle application"
         subtitle="Remplissez les informations ci-dessous pour créer une nouvelle application." :steps="steps"
-        v-model:current-key="currentStepKey" :next-disabled="!canProceed" @close="close" @submit="createApp">
+        v-model:current-key="currentStepKey" :next-disabled="nextDisabled" :finish-label="finishLabel"
+        @close="close" @submit="createApp">
 
         <template #infos>
             <div class="flex flex-col gap-4">
@@ -36,7 +37,7 @@
 
                 <FormField label="Environnement"
                     helper="Les nouvelles applications démarrent toujours en Sandbox. Vous pourrez passer en Production après validation.">
-                    <div class="flex items-center gap-2 px-3 py-2.5 rounded-xs border border-default bg-[#e5e1fb8a]">
+                    <div class="flex items-center gap-2 px-3 py-2.5 rounded-xs border border-default bg-[var(--color-primary-soft)]">
                         <SandboxIcon height="1.5em" class="text-primary" />
                         <span class="flex-1 text-xs font-semibold text-muted">Sandbox</span>
                         <TagComponent color="primary">Verrouillé</TagComponent>
@@ -96,14 +97,38 @@
                 <div
                     class="flex items-start gap-2 bg-[var(--color-primary-soft)] text-primary rounded-xs px-3 py-2.5 text-[11px] font-medium">
                     <LucidIcon name="Info" :size="14" class="shrink-0 mt-0.5" />
-                    <span>Ces clés sont générées automatiquement en environnement <strong>Sandbox</strong>. Vous pourrez
-                        générer des clés de Production une fois votre application validée.</span>
+                    <span>Vos clés <strong>Sandbox</strong> sont générées automatiquement à cette étape et ne seront
+                        affichées qu'une seule fois : conservez-les dans un environnement sécurisé. Vous pourrez générer
+                        des clés de Production une fois votre application validée.</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <GeneratedSecretField label="Clé publique (Public Key)" :value="sandboxKeys.publicKey" />
-                    <GeneratedSecretField label="Clé secrète (Secret Key)" :value="sandboxKeys.secretKey" />
+                <div v-if="preparing" class="flex flex-col items-center justify-center gap-3 py-12">
+                    <ThreeDotsBounceIcon height="2.5em" class="text-primary" />
+                    <span class="text-xs font-semibold text-muted">Génération de vos clés Sandbox…</span>
                 </div>
+
+                <div v-else-if="prepareError" class="flex flex-col items-center justify-center gap-4 py-10">
+                    <div
+                        class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                        <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                        <span>{{ prepareError }}</span>
+                    </div>
+                    <button type="button" @click="prepareApplication"
+                        class="flex items-center gap-1.5 text-xs font-semibold text-white bg-primary rounded-xs px-4 py-2.5 cursor-pointer transition-opacity hover:opacity-90">
+                        <LucidIcon name="RefreshCcw" :size="14" />
+                        Réessayer
+                    </button>
+                </div>
+
+                <template v-else>
+                    <div class="flex flex-col gap-4">
+                        <FormField label="Base URL">
+                            <ReadonlyCopyField value="https://lupetopay/api/v1/sandbox" />
+                        </FormField>
+                        <GeneratedSecretField label="Clé publique (Public Key)" :value="generatedKeys.publicKey" />
+                        <GeneratedSecretField label="Clé secrète (Secret Key)" :value="generatedKeys.secretKey" />
+                    </div>
+                </template>
 
                 <FormField label="IP Whitelist (optionnel)"
                     helper="Restreignez l'accès à votre API à certaines adresses IP. Laissez vide pour autoriser toutes les IP.">
@@ -130,7 +155,14 @@
         </template>
 
         <template #resume>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-4">
+                <div v-if="createError"
+                    class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                    <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                    <span>{{ createError }}</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
                 <div class="border border-default rounded-xs p-4 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
@@ -187,8 +219,11 @@
                             class="text-[11px] font-semibold text-primary hover:underline cursor-pointer shrink-0">Modifier</button>
                     </div>
                     <div class="flex flex-col gap-2">
-                        <ConfigRow label="Clé publique"><span class="font-mono text-[11px] text-main font-semibold">{{
-                            sandboxKeys.publicKey.slice(0, 14) }}...</span></ConfigRow>
+                        <ConfigRow label="Clés API">
+                            <TagComponent :color="keysGenerated ? 'success' : 'warning'">
+                                {{ keysGenerated ? 'Générées' : 'Non générées' }}
+                            </TagComponent>
+                        </ConfigRow>
                         <ConfigRow label="IP Whitelist"
                             :value="form.whitelistIps.length ? `${form.whitelistIps.length} adresse(s)` : 'Aucune restriction'" />
                     </div>
@@ -213,14 +248,16 @@
                     </div>
                 </div>
             </div>
+            </div>
         </template>
     </WizardModal>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import SandboxIcon from '@iconify-vue/eos-icons/sandbox';
+import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import WizardModal, { type WizardStep } from '../../wizard/WizardModal.vue';
 import FormField from '../../forms/FormField.vue';
 import TextInput from '../../forms/TextInput.vue';
@@ -235,27 +272,39 @@ import TagComponent from '../../tags/TagComponent.vue';
 import LucidIcon from '../../icon/LucidIcon.vue';
 import ConfigRow from '../../appDetails/ConfigRow.vue';
 import useModalManager from '../../../../stores/useModalManager';
-import { appRows, generateAppCode, countryOptions, currencyOptions, type AppRow } from '../../../../data/merchantApps';
-import {
-    apiKeysByApp, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp,
-    generateSandboxKeyPair, type RedirectUrl,
-} from '../../../../data/merchantAppDetails';
+import { useAppStore } from '../../../../stores/app-merchant';
+import useAuthStore from '../../../../stores/auth';
+import { ApiKeyService } from '../../../../services/api-keys';
+import { MerchantAppService, type CreateRedirectUrlDTO } from '../../../../services/merchant-app';
+import { generateAppCode, countryOptions, currencyOptions } from '../../../../data/merchantApps';
 
 const modal = useModalManager()
 const router = useRouter()
+const appStore = useAppStore()
+const authStore = useAuthStore()
 
 const steps: WizardStep[] = [
     { key: 'infos', label: 'Informations générales', icon: 'Info', description: 'Renseignez les informations de base de votre application.' },
     { key: 'configuration', label: 'Configuration', icon: 'Settings', description: 'Paramètres techniques de votre application.' },
-    { key: 'securite', label: 'Sécurité', icon: 'LockKeyhole', description: 'Clés API générées et adresses IP autorisées.' },
     { key: 'redirections', label: 'Redirections', icon: 'Link', description: "Configurez les URLs autorisées pour les redirections après paiement." },
-    { key: 'resume', label: 'Résumé', icon: 'SquareCheckBig', description: 'Vérifiez attentivement toutes les informations avant de créer l’application.' },
+    { key: 'securite', label: 'Sécurité', icon: 'LockKeyhole', description: 'Vos clés Sandbox sont générées automatiquement. Configurez les adresses IP autorisées.' },
+    { key: 'resume', label: 'Résumé', icon: 'SquareCheckBig', description: 'Vérifiez attentivement toutes les informations avant de terminer.' },
 ]
 
 const currentStepKey = ref(steps[0].key)
 
 const code = generateAppCode()
-const sandboxKeys = generateSandboxKeyPair()
+
+const creating = ref(false)
+const createError = ref('')
+const preparing = ref(false)
+const prepareError = ref('')
+const createdApp = ref<{ id: string; code: string } | null>(null)
+const redirectUrlsSaved = ref(false)
+const addedWhitelistIps = ref<string[]>([])
+const generatedKeys = ref({ publicKey: '', secretKey: '' })
+
+const keysGenerated = computed(() => !!generatedKeys.value.publicKey)
 
 const webhookEventOptions = [
     'payment.created', 'transaction.created', 'wallet.debited',
@@ -311,75 +360,113 @@ const canProceed = computed(() => {
     switch (currentStepKey.value) {
         case 'infos': return hasBasics
         case 'redirections': return form.successUrls.length > 0
-        case 'resume': return hasBasics && form.successUrls.length > 0
+        case 'securite': return !preparing.value && keysGenerated.value
+        case 'resume': return hasBasics && form.successUrls.length > 0 && keysGenerated.value
         default: return true
     }
 })
+
+const nextDisabled = computed(() => preparing.value || creating.value || !canProceed.value)
+
+const finishLabel = "Voir l'application"
 
 function close() {
     modal.closeDynamicModal()
 }
 
-function createApp() {
-    if (!canProceed.value) return
+/**
+ * Crée l'application, enregistre ses URLs de redirection puis génère ses clés.
+ * Chaque étape est mémorisée : si l'une d'elles échoue, un nouvel appel
+ * (bouton « Réessayer » ou retour sur l'étape) reprend où l'on s'est arrêté
+ * au lieu de recréer une application orpheline.
+ */
+async function prepareApplication() {
+    if (preparing.value || keysGenerated.value) return
+    preparing.value = true
+    prepareError.value = ''
+    try {
+        let app = createdApp.value
 
-    const newId = appRows.length ? Math.max(...appRows.map(r => r.id)) + 1 : 0
+        if (!app) {
+            const workspaceId = authStore.workspace?.id
+            if (!workspaceId) throw new Error("Aucun workspace associé à votre compte.")
 
-    const newRow: AppRow = {
-        id: newId,
-        nom: form.nom.trim(),
-        code,
-        creePar: 'Admin ABC',
-        environnement: 'SANDBOX',
-        statut: 'valide',
-        clesApi: 1,
-        icon: 'Store',
-        creeLe: "Aujourd'hui",
-        derniereModification: "Aujourd'hui",
-        pays: countryLabel.value,
-        paysCode: form.pays,
-        devise: form.devise,
-        description: form.description.trim(),
-        domain: '',
-        callbackUrl: form.callbackUrl.trim() || undefined,
-        webhookUrl: form.webhookUrl.trim() || undefined,
-        timeoutSeconds: Number(form.timeoutSeconds),
-        requetesApi: 0,
-        requetesApiTrend: 0,
-        transactions: 0,
-        transactionsTrend: 0,
-        webhooksActifs: form.webhookUrl ? 1 : 0,
-        tempsMoyenMs: 0,
-        tempsMoyenTrend: 0,
-        disponibilite: 100,
-        disponibiliteTrend: 0,
+            const created = await appStore.createApp({
+                workspace_id: workspaceId,
+                name: form.nom.trim(),
+                description: form.description.trim() || undefined,
+                callback_url: form.callbackUrl.trim() || undefined,
+                webhook_url: form.webhookUrl.trim() || undefined,
+                timeout_seconds: Number(form.timeoutSeconds),
+                country_code: form.pays,
+                currency: form.devise,
+            })
+            app = { id: created.id, code: created.code }
+            createdApp.value = app
+        }
+
+        if (!redirectUrlsSaved.value) {
+            const redirectUrls: CreateRedirectUrlDTO[] = [
+                ...form.successUrls.map((url) => ({ url, type: 'succes' })),
+                ...form.failureUrls.map((url) => ({ url, type: 'echec' })),
+            ]
+            if (redirectUrls.length) {
+                await MerchantAppService.updateRedirectUrls(app.id, redirectUrls)
+            }
+            redirectUrlsSaved.value = true
+        }
+
+        const keyResponse = await ApiKeyService.create({
+            application_id: app.id,
+            environnement: 'SANDBOX',
+            credentials_name: 'Clé principale',
+            expires_in_days: 0,
+        })
+        generatedKeys.value = {
+            publicKey: keyResponse.data.public_key,
+            secretKey: keyResponse.data.secret,
+        }
+    } catch (err: any) {
+        prepareError.value = err?.message || "Une erreur est survenue lors de la génération de vos clés."
+    } finally {
+        preparing.value = false
     }
-    appRows.push(newRow)
+}
 
-    apiKeysByApp[newId] = [
-        {
-            id: 0, environnement: 'SANDBOX', status: 'active',
-            maskedKey: `${sandboxKeys.publicKey.slice(0, 14)}...${sandboxKeys.publicKey.slice(-6)}`,
-            fullKey: sandboxKeys.publicKey, creeLe: "Aujourd'hui", creeLeTs: Date.now(), derniereUtilisation: 'Jamais',
-        },
-    ]
+watch(currentStepKey, (key) => {
+    if (key === 'securite') prepareApplication()
+})
 
-    redirectUrlsByApp[newId] = [
-        ...form.successUrls.map((url, i): RedirectUrl => ({ id: i, url, type: 'succes' })),
-        ...form.failureUrls.map((url, i): RedirectUrl => ({ id: form.successUrls.length + i, url, type: 'echec' })),
-    ]
+async function createApp() {
+    if (creating.value) return
 
-    whitelistIpsByApp[newId] = form.whitelistIps.map((ip, i) => ({ id: i, ip, label: '' }))
+    if (!keysGenerated.value) {
+        await prepareApplication()
+        // Toujours pas de clés : on renvoie l'utilisateur sur l'étape fautive
+        // plutôt que de fermer le wizard sur une application incomplète.
+        if (!keysGenerated.value) {
+            currentStepKey.value = 'securite'
+            return
+        }
+    }
 
-    activityByApp[newId] = [
-        { id: 0, group: "Aujourd'hui", icon: 'SquarePlus', title: 'Application créée', time: 'À présent', author: 'Admin ABC', role: 'Admin' },
-    ]
+    const app = createdApp.value
+    if (!app) return
 
-    journalByApp[newId] = [
-        { id: 0, dateHeure: new Date().toLocaleString('fr-FR'), utilisateur: 'Admin ABC', action: 'Application créée', type: 'ADMIN', ip: '—' },
-    ]
-
-    close()
-    router.push({ name: 'app-details', params: { id: newId } })
+    creating.value = true
+    createError.value = ''
+    try {
+        for (const ip of form.whitelistIps) {
+            if (addedWhitelistIps.value.includes(ip)) continue
+            await MerchantAppService.addWhitelistIp(app.id, { ip_address: ip, label: '' })
+            addedWhitelistIps.value.push(ip)
+        }
+        close()
+        router.push({ name: 'app-details', params: { id: app.id } })
+    } catch (err: any) {
+        createError.value = err?.message || "Une erreur est survenue lors de la configuration de l'application."
+    } finally {
+        creating.value = false
+    }
 }
 </script>

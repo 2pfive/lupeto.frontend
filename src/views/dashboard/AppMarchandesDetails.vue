@@ -161,7 +161,7 @@
                     </template>
 
                     <div v-if="apiKeys.length" class="flex flex-col divide-y divide-[var(--color-border-light)]">
-                        <ApiKeyCard v-for="key in apiKeys" :key="key.id" :api-key="key" />
+                        <ApiKeyCard v-for="key in apiKeys" :key="key.id" :api-key="key" @revoke="revokeKey" />
                     </div>
                     <span v-else class="text-light font-semibold text-center py-3">Aucune clé API créée</span>
 
@@ -253,7 +253,7 @@
 
             <div class="grid grid-cols-[1fr_2fr] gap-4">
                 <DetailPanel title="Timeline d'activité">
-                    <ActivityTimeline :entries="activity" :app-id="app.id as number" />
+                    <ActivityTimeline :entries="activity" :app-id="app.id" />
 
                     <template #footer>
                         <button type="button" @click="router.push({ name: 'activity', params: { id: app.id } })"
@@ -334,7 +334,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
@@ -355,7 +355,9 @@ import ActivityTimeline from '../../components/common/appDetails/ActivityTimelin
 import SoftActionButton from '../../components/common/appDetails/SoftActionButton.vue';
 import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville';
 import { avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
-import { latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp } from '../../data/merchantAppDetails';
+import {
+    apiKeysByApp, latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp,
+} from '../../data/merchantAppDetails';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
 import RedirectUrlModal from '../../components/common/modals/app marchandes/RedirectUrlModal.vue';
@@ -363,6 +365,13 @@ import WhitelistIpModal from '../../components/common/modals/app marchandes/Whit
 import { useAppStore } from '../../stores/app-merchant.ts';
 import useAuthStore from '../../stores/auth.ts';
 import { storeToRefs } from 'pinia';
+import { MerchantAppService, type MerchantAppDTO } from '../../services/merchant-app';
+import { ApiKeyService } from '../../services/api-keys';
+import {
+    adaptApiKeysToUi, adaptRedirectUrlsToUi, adaptWhitelistIpsToUi,
+    adaptAuditLogsToActivity, adaptAuditLogsToJournal,
+    type BackendRedirectUrl, type BackendWhitelistIp, type BackendAuditLog,
+} from '../../adapters/app-detail.adapter';
 
 const route = useRoute();
 const router = useRouter();
@@ -373,14 +382,123 @@ const { appList } = storeToRefs(appStore)
 
 const app = computed(() => appList.value.find(row => row.id === route.params.id));
 
-const apiKeys = computed(() => app.value ? latestApiKeysFor(app.value.id as number) : [])
-const redirectUrls = computed(() => app.value ? redirectUrlsByApp[app.value.id as number] ?? [] : [])
-const whitelistIps = computed(() => app.value ? whitelistIpsByApp[app.value.id as number] ?? [] : [])
-const activity = computed(() => app.value ? activityByApp[app.value.id as number] ?? [] : [])
-const journal = computed(() => app.value ? journalByApp[app.value.id as number] ?? [] : [])
+const isRealApp = computed(() => {
+    const id = app.value?.id
+    return typeof id === 'string' && !/^\d+$/.test(id)
+})
 
-function removeIp(ipId: number) {
+const detail = ref<MerchantAppDTO | null>(null)
+const detailLoading = ref(false)
+const detailError = ref('')
+
+const mockApiKeys = computed(() => app.value ? latestApiKeysFor(app.value.id as number) : [])
+const mockRedirectUrls = computed(() => app.value ? redirectUrlsByApp[app.value.id as number] ?? [] : [])
+const mockWhitelistIps = computed(() => app.value ? whitelistIpsByApp[app.value.id as number] ?? [] : [])
+const mockActivity = computed(() => app.value ? activityByApp[app.value.id as number] ?? [] : [])
+const mockJournal = computed(() => app.value ? journalByApp[app.value.id as number] ?? [] : [])
+
+const apiKeys = computed(() => isRealApp.value
+    ? adaptApiKeysToUi(detail.value?.apiKeys ?? detail.value?.apiKey ?? [])
+    : mockApiKeys.value)
+
+const redirectUrls = computed(() => isRealApp.value
+    ? adaptRedirectUrlsToUi((detail.value?.redirectUrls ?? []) as BackendRedirectUrl[])
+    : mockRedirectUrls.value)
+
+const whitelistIps = computed(() => isRealApp.value
+    ? adaptWhitelistIpsToUi((detail.value?.whitelist ?? []) as BackendWhitelistIp[])
+    : mockWhitelistIps.value)
+
+const auditLogs = computed(() => (detail.value?.audit_logs ?? []) as BackendAuditLog[])
+
+const activity = computed(() => isRealApp.value
+    ? adaptAuditLogsToActivity(auditLogs.value)
+    : mockActivity.value)
+
+const journal = computed(() => isRealApp.value
+    ? adaptAuditLogsToJournal(auditLogs.value)
+    : mockJournal.value)
+
+async function loadDetails() {
+    const current = app.value
+    if (!current || !isRealApp.value) return
+    detailLoading.value = true
+    detailError.value = ''
+    try {
+        const response = await MerchantAppService.getById(String(current.id))
+        const payload = (response?.data && typeof response.data === 'object') ? response.data : response
+        detail.value = payload ?? null
+    } catch (err: any) {
+        detailError.value = err?.message || "Échec du chargement des détails de l'application"
+    } finally {
+        detailLoading.value = false
+    }
+}
+
+async function ensureApp() {
+    if (!app.value && authStore.workspace?.id) {
+        await appStore.fetchApp(authStore.workspace.id)
+    }
+    await loadDetails()
+}
+
+watch(
+    () => route.params.id,
+    ensureApp,
+    { immediate: true },
+)
+
+let modalWasOpen = modal.formModal.isOpen
+watch(() => modal.formModal.isOpen, (open) => {
+    if (modalWasOpen && !open) {
+        loadDetails()
+    }
+    modalWasOpen = open
+})
+
+function openApiKeyForm() {
     if (!app.value) return
+    modal.openFormModal(ApiKeyModal, { appId: String(app.value.id) })
+}
+
+function openRedirectUrlForm() {
+    if (!app.value) return
+    modal.openFormModal(RedirectUrlModal, { appId: String(app.value.id), currentUrls: redirectUrls.value })
+}
+
+function openWhitelistIpForm() {
+    if (!app.value) return
+    modal.openFormModal(WhitelistIpModal, { appId: String(app.value.id) })
+}
+
+async function revokeKey(keyId: number | string) {
+    if (!app.value) return
+    if (isRealApp.value) {
+        try {
+            await ApiKeyService.revoke(String(keyId))
+            await loadDetails()
+        } catch (err: any) {
+            console.error(err?.message)
+        }
+        return
+    }
+    const list = apiKeysByApp[app.value.id as number]
+    if (!list) return
+    const key = list.find(k => k.id === keyId)
+    if (key) key.status = 'revoked'
+}
+
+async function removeIp(ipId: number | string) {
+    if (!app.value) return
+    if (isRealApp.value) {
+        try {
+            await MerchantAppService.removeWhitelistIp(String(app.value.id), ipId)
+            await loadDetails()
+        } catch (err: any) {
+            console.error(err?.message)
+        }
+        return
+    }
     const list = whitelistIpsByApp[app.value.id as number]
     if (!list) return
     const index = list.findIndex(ip => ip.id === ipId)
@@ -407,31 +525,4 @@ function deleteApp() {
 function sparkline(rising: boolean) {
     return rising ? [2, 3, 3, 4, 10, 2, 5, 3, 6, 7] : [7, 6, 2, 5, 10, 4, 1, 3, 2, 8, 2]
 }
-
-function openApiKeyForm(){
-    if (!app.value) return
-    modal.openFormModal(ApiKeyModal, { appId: app.value.id })
-}
-
-function openRedirectUrlForm(){
-    if (!app.value) return
-    modal.openFormModal(RedirectUrlModal, { appId: app.value.id })
-}
-
-function openWhitelistIpForm(){
-    if (!app.value) return
-    modal.openFormModal(WhitelistIpModal, { appId: app.value.id })
-}
-
-async function ensureApp() {
-    if (!app.value && authStore.workspace?.id) {
-        await appStore.fetchApp(authStore.workspace.id)
-    }
-}
-
-watch(
-    () => route.params.id,
-    ensureApp,
-    { immediate: true },
-)
 </script>

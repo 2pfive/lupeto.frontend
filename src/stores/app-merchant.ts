@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
-import { MerchantAppService } from "../services/merchant-app";
-import { adaptMerchantAppsToRows } from "../adapters/merchant-app.adapter";
+import { MerchantAppService, type CreateMerchantAppDTO } from "../services/merchant-app";
+import { adaptMerchantAppsToRows, adaptMerchantAppToRow } from "../adapters/merchant-app.adapter";
 import type { AppRow } from "../data/merchantApps";
 
 
@@ -10,6 +10,8 @@ export const useAppStore = defineStore('app-merchant', () => {
     const appList = ref<AppRow[]>([])
     const loading = ref(false);
     const error = ref('');
+    const creating = ref(false);
+    const createError = ref('');
     const selectedApp = ref<AppRow>()
     const summary = computed(() => {
         const total = appList.value.length;
@@ -64,14 +66,34 @@ export const useAppStore = defineStore('app-merchant', () => {
         }
     }
 
+    async function createApp(dto: CreateMerchantAppDTO) {
+        creating.value = true
+        createError.value = ''
+        try {
+            const apiResponse = await MerchantAppService.create(dto)
+            if (!apiResponse.data?.id) throw new Error("L'application créée n'a pas été retournée par le serveur")
+            const row = adaptMerchantAppToRow(apiResponse.data)
+            appList.value.unshift(row)
+            return apiResponse.data
+        } catch (err: any) {
+            createError.value = err.message || "Échec de la création de l'application marchande";
+            throw err;
+        } finally {
+            creating.value = false
+        }
+    }
+
 
     return {
         appList,
         loading,
         error,
+        creating,
+        createError,
         selectedApp,
         summary,
         fetchApp,
+        createApp,
     }
 
 })

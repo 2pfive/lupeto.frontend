@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import LucidIcon from '../icon/LucidIcon.vue';
 import TagComponent from '../tags/TagComponent.vue';
 import ActionsMenu, { type ActionMenuItem } from '../menu/ActionsMenu.vue';
@@ -47,6 +47,10 @@ import { apiKeyEnvLabel, apiKeyStatusTheme, type ApiKey } from '../../../data/me
 
 const props = defineProps<{
     apiKey: ApiKey
+}>()
+
+const emit = defineEmits<{
+    revoke: [keyId: number | string]
 }>()
 
 const revealed = ref(false)
@@ -58,8 +62,18 @@ async function copy() {
     setTimeout(() => copied.value = false, 1500)
 }
 
-const menuItems: ActionMenuItem[] = [
-    { label: 'Copier la clé', icon: 'Copy', onSelect: copy },
-    { label: 'Révoquer la clé', icon: 'Trash2', danger: true },
-]
+const menuItems = computed<ActionMenuItem[]>(() => {
+    const items: ActionMenuItem[] = [
+        { label: 'Copier la clé', icon: 'Copy', onSelect: copy },
+    ]
+    if (props.apiKey.status !== 'revoked') {
+        items.push({
+            label: 'Révoquer la clé',
+            icon: 'Trash2',
+            danger: true,
+            onSelect: () => emit('revoke', props.apiKey.id),
+        })
+    }
+    return items
+})
 </script>

@@ -1,6 +1,11 @@
 <template>
     <SidePanel title="Ajouter une adresse IP" @close="modal.closeFormModal()">
         <form class="w-full flex flex-col gap-5" @submit.prevent="submit">
+            <div v-if="error"
+                class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                <span>{{ error }}</span>
+            </div>
             <FormField label="Adresse IP" required>
                 <TextInput v-model="ip" placeholder="Ex: 197.XXX.XX.10"></TextInput>
             </FormField>
@@ -13,7 +18,10 @@
             <div class="w-full px-20 flex items-center justify-center">
                 <button type="button" :disabled="!canSubmit" @click="submit"
                     class="flex items-center justify-center w-full gap-1.5 text-xs font-semibold text-white bg-primary rounded-xs px-4 py-2.5 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
-                    Ajouter l'IP
+                    <ThreeDotsBounceIcon v-if="loading" height="1.5em" />
+                    <template v-else>
+                        Ajouter l'IP
+                    </template>
                 </button>
             </div>
         </template>
@@ -25,23 +33,36 @@ import { computed, ref } from 'vue';
 import FormField from '../../forms/FormField.vue';
 import TextInput from '../../forms/TextInput.vue';
 import SidePanel from '../../wizard/SidePanel.vue';
+import LucidIcon from '../../icon/LucidIcon.vue';
+import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import useModalManager from '../../../../stores/useModalManager.ts';
-import { whitelistIpsByApp } from '../../../../data/merchantAppDetails';
+import { MerchantAppService } from '../../../../services/merchant-app';
 
-const props = defineProps<{ appId: number }>()
+const props = defineProps<{ appId: string }>()
 
 const modal = useModalManager()
 
 const ip = ref('')
 const label = ref('')
+const loading = ref(false)
+const error = ref('')
 
-const canSubmit = computed(() => ip.value.trim().length > 0 && label.value.trim().length > 0)
+const canSubmit = computed(() => ip.value.trim().length > 0 && label.value.trim().length > 0 && !loading.value)
 
-function submit() {
+async function submit() {
     if (!canSubmit.value) return
-    const list = whitelistIpsByApp[props.appId]
-    const nextId = list.length ? Math.max(...list.map(i => i.id)) + 1 : 0
-    list.push({ id: nextId, ip: ip.value.trim(), label: label.value.trim() })
-    modal.closeFormModal()
+    loading.value = true
+    error.value = ''
+    try {
+        await MerchantAppService.addWhitelistIp(props.appId, {
+            ip_address: ip.value.trim(),
+            label: label.value.trim(),
+        })
+        modal.closeFormModal()
+    } catch (err: any) {
+        error.value = err?.message || "Une erreur est survenue lors de l'ajout de l'adresse IP"
+    } finally {
+        loading.value = false
+    }
 }
 </script>

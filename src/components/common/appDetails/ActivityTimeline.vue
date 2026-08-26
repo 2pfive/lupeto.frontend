@@ -34,7 +34,7 @@ import { activityTargetRoute, type ActivityEntry } from '../../../data/merchantA
 
 const props = defineProps<{
     entries: ActivityEntry[]
-    appId: number
+    appId: number | string
 }>()
 
 const router = useRouter()

@@ -6,18 +6,15 @@ import TextInput from '../../forms/TextInput.vue';
 import SidePanel from '../../wizard/SidePanel.vue';
 import RadioButton from '../../forms/RadioButton.vue';
 import SelectInput from '../../forms/SelectInput.vue';
-// import ButtonOutline from '../../buttons/ButtonOutline.vue';
 import LucidIcon from '../../icon/LucidIcon.vue';
-import { apiKeysByApp, generateSandboxKeyPair } from '../../../../data/merchantAppDetails.ts';
-import type { Environnement } from '../../../../data/merchantApps.ts';
 import GeneratedSecretField from '../../forms/GeneratedSecretField.vue';
-import GooeyBalls1Icon from '@iconify-vue/svg-spinners/gooey-balls-1';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import useModalManager from '../../../../stores/useModalManager.ts';
+import { ApiKeyService, type ApiKeyEnvironment } from '../../../../services/api-keys';
 
-const props = defineProps<{ appId: number }>()
+const props = defineProps<{ appId: string }>()
 
-const modal=useModalManager()
+const modal = useModalManager()
 
 const expirationOptions = [
     {
@@ -45,38 +42,34 @@ const form = reactive({
 })
 
 const viewmode = ref('form')
+const loading = ref(false)
+const error = ref('')
 const generatedKeys = ref({ publicKey: '', secretKey: '' })
 
-const canSubmit = computed(() => form.credentialName.trim().length > 0)
+const canSubmit = computed(() => form.credentialName.trim().length > 0 && !loading.value)
 
-function computeExpireLe(days: string): string | undefined {
-    const n = Number(days)
-    if (!n) return undefined
-    const date = new Date()
-    date.setDate(date.getDate() + n)
-    return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
-function handlePrimaryAction() {
+async function handlePrimaryAction() {
     if (viewmode.value === 'form') {
         if (!canSubmit.value) return
-        generatedKeys.value = generateSandboxKeyPair()
-
-        const list = apiKeysByApp[props.appId] ?? (apiKeysByApp[props.appId] = [])
-        const nextId = list.length ? Math.max(...list.map(k => k.id)) + 1 : 0
-        list.push({
-            id: nextId,
-            environnement: form.environnement.toUpperCase() as Environnement,
-            status: 'active',
-            maskedKey: `${generatedKeys.value.publicKey.slice(0, 14)}...${generatedKeys.value.publicKey.slice(-6)}`,
-            fullKey: generatedKeys.value.publicKey,
-            creeLe: "Aujourd'hui",
-            creeLeTs: Date.now(),
-            derniereUtilisation: 'Jamais',
-            expireLe: computeExpireLe(form.expiration),
-        })
-
-        viewmode.value = 'form2'
+        loading.value = true
+        error.value = ''
+        try {
+            const response = await ApiKeyService.create({
+                application_id: props.appId,
+                environnement: form.environnement.toUpperCase() as ApiKeyEnvironment,
+                credentials_name: form.credentialName.trim(),
+                expires_in_days: Number(form.expiration),
+            })
+            generatedKeys.value = {
+                publicKey: response.data.public_key,
+                secretKey: response.data.secret,
+            }
+            viewmode.value = 'form2'
+        } catch (err: any) {
+            error.value = err?.message || "Une erreur est survenue lors de la génération de la clé API"
+        } finally {
+            loading.value = false
+        }
     }
 }
 </script>
@@ -88,6 +81,11 @@ function handlePrimaryAction() {
                 <FormField label="Base Url">
                     <ReadonlyCopyField value="https://lupetopay/api/v1/sandbox"></ReadonlyCopyField>
                 </FormField>
+                <div v-if="error"
+                    class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                    <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                    <span>{{ error }}</span>
+                </div>
                 <FormField label="Credential name" required>
                     <TextInput v-model="form.credentialName" placeholder="Ex: api test"></TextInput>
                 </FormField>
@@ -126,15 +124,18 @@ function handlePrimaryAction() {
         </Transition>
         <template #footer>
             <div class="w-full px-20 flex items-center justify-center">
-                <button type="button" @click="handlePrimaryAction" :disabled="viewmode === 'form' && !canSubmit"
+                <button type="button" v-if="viewmode === 'form'" :disabled="!canSubmit" @click="handlePrimaryAction"
                     class="flex items-center justify-center w-full gap-1.5 text-xs font-semibold text-white bg-primary rounded-xs px-4 py-2.5 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
-                    <!-- {{ viewmode === 'form' ? 'Générer la clé API' : 'Télécharger' }} -->
-                    <!-- <GooeyBalls1Icon height="1.5em" /> -->
-                    <ThreeDotsBounceIcon height="1.5em" />
+                    <ThreeDotsBounceIcon v-if="loading" height="1.5em" />
+                    <template v-else>
+                        Générer la clé API
+                        <LucidIcon name="KeyRound" :size="14" />
+                    </template>
                 </button>
-                <!-- <ButtonOutline class="w-full flex justify-center items-center">
-                    Générer la clé API
-                </ButtonOutline> -->
+                <button v-else type="button" @click="modal.closeFormModal"
+                    class="flex items-center justify-center w-full gap-1.5 text-xs font-semibold text-white bg-primary rounded-xs px-4 py-2.5 cursor-pointer transition-opacity hover:opacity-90">
+                    Fermer
+                </button>
             </div>
         </template>
     </SidePanel>

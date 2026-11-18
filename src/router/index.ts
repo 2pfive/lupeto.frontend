@@ -15,6 +15,7 @@ import ActivityView from "../views/dashboard/ActivityView.vue";
 import WorkspaceSettingsView from "../views/dashboard/WorkspaceSettingsView.vue";
 import ProfileView from "../views/dashboard/ProfileView.vue";
 import OnboardingView from "../views/dashboard/OnboardingView.vue";
+import ApiDocsView from "../views/dashboard/ApiDocsView.vue";
 import Login from "../views/Login.vue";
 import WorkspaceConfiguration from "../views/WorkspaceConfiguration.vue";
 import AccetpInvitation from "../views/AccetpInvitation.vue";
@@ -128,6 +129,11 @@ const routes: RouteRecordRaw[] = [
                 path: 'profil',
                 component: ProfileView,
                 name: "profile"
+            },
+            {
+                path: 'documentation',
+                component: ApiDocsView,
+                name: "api-docs"
             },
             {
                 // point d'entrée : carte « Vérification KYC » de la page profil

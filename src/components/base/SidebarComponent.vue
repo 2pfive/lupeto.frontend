@@ -30,7 +30,7 @@
                     <span class="text-white font-bold">Besoin d'aide ?</span>
                     <span class="text-white font-semibold">Consultez notre documentation</span>
                 </div>
-                <button type="button"
+                <button type="button" @click="router.push({ name: 'api-docs' })"
                     class="relative z-10 bg-white text-primary text-xs font-semibold rounded-xs px-3 py-1.5 w-fit cursor-pointer">
                     Voir la doc
                 </button>
@@ -139,10 +139,9 @@ const menu_items: MenuItem[] = [
     },
     {
         label: "API & Doc",
-        path: "home",
+        path: "api-docs",
         icon: "Bolt",
         notLucid: true,
-        actived: false,
         anotherIcon: ApiIcon
     },
     {

@@ -1,11 +1,22 @@
 <template>
     <main class="p-5 w-full flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto">
-        <template v-if="app">
+        <div v-if="loading && !app" class="flex flex-col items-center justify-center gap-3 py-24">
+            <ThreeDotsBounceIcon height="2.5em" class="text-primary" />
+            <span class="text-xs font-semibold text-muted">Chargement de l'application…</span>
+        </div>
+
+        <template v-else-if="app">
             <button type="button" @click="router.push({ name: 'app' })"
                 class="flex items-center gap-2 text-xs font-semibold text-muted hover:text-primary cursor-pointer w-fit">
                 <LucidIcon name="ArrowLeft" :size="14"></LucidIcon>
                 Retour aux applications
             </button>
+
+            <div v-if="error"
+                class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                <span>{{ error }}</span>
+            </div>
 
             <div class="flex bg-white border border-default p-5 py-3 rounded-xs items-start gap-4 flex-wrap w-full">
                 <AppAvatar :nom="app.nom" :icon="app.icon"
@@ -160,8 +171,8 @@
                         </ButtonOutline>
                     </template>
 
-                    <div v-if="apiKeys.length" class="flex flex-col divide-y divide-[var(--color-border-light)]">
-                        <ApiKeyCard v-for="key in apiKeys" :key="key.id" :api-key="key" @revoke="revokeKey" />
+                    <div v-if="previewApiKeys.length" class="flex flex-col divide-y divide-[var(--color-border-light)]">
+                        <ApiKeyCard v-for="key in previewApiKeys" :key="key.id" :api-key="key" @revoke="revokeKey" />
                     </div>
                     <span v-else class="text-light font-semibold text-center py-3">Aucune clé API créée</span>
 
@@ -181,7 +192,8 @@
                     </template>
 
                     <div class="flex flex-col divide-y divide-[var(--color-border-light)]">
-                        <RedirectUrlRow v-for="url in redirectUrls" :key="url.id" :url="url" />
+                        <RedirectUrlRow v-for="url in redirectUrls" :key="url.id" :url="url"
+                            @remove="removeRedirectUrl(url.id)" />
                     </div>
 
                     <template #footer>
@@ -202,7 +214,8 @@
                     <span v-if="!whitelistIps.length" class="text-light font-semibold text-center py-3">Aucune IP
                         autorisée</span>
                     <div v-else class="flex flex-col divide-y divide-[var(--color-border-light)]">
-                        <WhitelistIpRow v-for="ip in whitelistIps" :key="ip.id" :ip="ip" @remove="removeIp(ip.id)" />
+                        <WhitelistIpRow v-for="ip in whitelistIps" :key="ip.id" :ip="ip"
+                            @edit="openWhitelistIpForm(ip)" @remove="removeIp(ip.id)" />
                     </div>
 
                     <template #footer>
@@ -239,15 +252,34 @@
 
                 <DetailPanel title="Actions rapides">
                     <div class="grid grid-cols-2 gap-2">
-                        <SoftActionButton icon="SquarePen" tone="primary">Modifier l'application</SoftActionButton>
-                        <SoftActionButton icon="RefreshCcw" tone="primary">Régénérer les clés API</SoftActionButton>
-                        <SoftActionButton icon="PauseCircle" tone="warning" @click="suspendApp">Suspendre
-                            l'application</SoftActionButton>
-                        <SoftActionButton icon="Power" tone="error" @click="disableApp">Désactiver
-                            l'application</SoftActionButton>
+                        <SoftActionButton icon="SquarePen" tone="primary" :disabled="isDisabled || acting"
+                            @click="openEditForm">Modifier l'application</SoftActionButton>
+                        <SoftActionButton icon="KeyRound" tone="primary" :disabled="isDisabled || acting"
+                            @click="openApiKeyForm">Générer une clé API</SoftActionButton>
+                        <SoftActionButton v-if="app.statut === 'suspended'" icon="Play" tone="success"
+                            :disabled="acting" @click="askActivate">Réactiver l'application</SoftActionButton>
+                        <SoftActionButton v-else icon="PauseCircle" tone="warning" :disabled="isDisabled || acting"
+                            @click="askSuspend">Suspendre l'application</SoftActionButton>
+                        <SoftActionButton icon="Power" tone="error" :disabled="isDisabled || acting"
+                            @click="askDisable">Désactiver l'application</SoftActionButton>
                     </div>
-                    <SoftActionButton icon="Trash2" tone="error" class="w-full" @click="deleteApp">Supprimer
-                        l'application</SoftActionButton>
+
+                    <div v-if="configStatus && !configStatus.ready && !isDisabled"
+                        class="flex items-start gap-2 bg-warning-soft text-warning rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                        <LucidIcon name="AlertTriangle" :size="14" class="shrink-0 mt-0.5" />
+                        <span>Configuration incomplète pour la production :
+                            {{ configStatus.errors.join(', ') }}.</span>
+                    </div>
+
+                    <SoftActionButton v-if="app.environnement === 'SANDBOX'" icon="Rocket" tone="primary"
+                        class="w-full" :disabled="isDisabled || acting || !configStatus?.ready"
+                        @click="askSwitchProduction">Passer en Production</SoftActionButton>
+                    <SoftActionButton v-else icon="FlaskConical" tone="warning" class="w-full"
+                        :disabled="isDisabled || acting" @click="askSwitchSandbox">Repasser en Sandbox
+                    </SoftActionButton>
+
+                    <SoftActionButton icon="Trash2" tone="error" class="w-full" :disabled="acting"
+                        @click="askDelete">Supprimer l'application</SoftActionButton>
                 </DetailPanel>
             </div>
 
@@ -330,6 +362,10 @@
                 <ButtonOutline @click="router.push({ name: 'app' })">Retour aux applications</ButtonOutline>
             </div>
         </template>
+
+        <ConfirmModal v-if="confirmRequest" :title="confirmRequest.title" :message="confirmRequest.message"
+            :confirm-label="confirmRequest.confirmLabel" :danger="confirmRequest.danger" :loading="acting"
+            :error="confirmError" @confirm="runConfirm" @cancel="dismissConfirm" />
     </main>
 </template>
 
@@ -353,112 +389,45 @@ import RedirectUrlRow from '../../components/common/appDetails/RedirectUrlRow.vu
 import WhitelistIpRow from '../../components/common/appDetails/WhitelistIpRow.vue';
 import ActivityTimeline from '../../components/common/appDetails/ActivityTimeline.vue';
 import SoftActionButton from '../../components/common/appDetails/SoftActionButton.vue';
+import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville';
 import { avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
-import {
-    apiKeysByApp, latestApiKeysFor, redirectUrlsByApp, whitelistIpsByApp, activityByApp, journalByApp,
-} from '../../data/merchantAppDetails';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
+import AppEditModal from '../../components/common/modals/app marchandes/AppEditModal.vue';
+import ConfirmModal from '../../components/common/modals/ConfirmModal.vue';
 import RedirectUrlModal from '../../components/common/modals/app marchandes/RedirectUrlModal.vue';
 import WhitelistIpModal from '../../components/common/modals/app marchandes/WhitelistIpModal.vue';
 import { useAppStore } from '../../stores/app-merchant.ts';
-import useAuthStore from '../../stores/auth.ts';
-import { storeToRefs } from 'pinia';
-import { MerchantAppService, type MerchantAppDTO } from '../../services/merchant-app';
+import { MerchantAppService } from '../../services/merchant-app';
 import { ApiKeyService } from '../../services/api-keys';
-import {
-    adaptApiKeysToUi, adaptRedirectUrlsToUi, adaptWhitelistIpsToUi,
-    adaptAuditLogsToActivity, adaptAuditLogsToJournal,
-    type BackendRedirectUrl, type BackendWhitelistIp, type BackendAuditLog,
-} from '../../adapters/app-detail.adapter';
+import { useAppDetail } from '../../composables/useAppDetail';
+import type { ConfigurationStatusDTO } from '../../services/merchant-app';
+import type { WhitelistIp } from '../../data/merchantAppDetails';
 
 const route = useRoute();
 const router = useRouter();
 const modal = useModalManager()
 const appStore = useAppStore()
-const authStore = useAuthStore()
-const { appList } = storeToRefs(appStore)
 
-const app = computed(() => appList.value.find(row => row.id === route.params.id));
+const {
+    app, detail, loading, error,
+    apiKeys, redirectUrls, whitelistIps, activity, journal,
+    reload,
+} = useAppDetail()
 
-const isRealApp = computed(() => {
-    const id = app.value?.id
-    return typeof id === 'string' && !/^\d+$/.test(id)
-})
-
-const detail = ref<MerchantAppDTO | null>(null)
-const detailLoading = ref(false)
-const detailError = ref('')
-
-const mockApiKeys = computed(() => app.value ? latestApiKeysFor(app.value.id as number) : [])
-const mockRedirectUrls = computed(() => app.value ? redirectUrlsByApp[app.value.id as number] ?? [] : [])
-const mockWhitelistIps = computed(() => app.value ? whitelistIpsByApp[app.value.id as number] ?? [] : [])
-const mockActivity = computed(() => app.value ? activityByApp[app.value.id as number] ?? [] : [])
-const mockJournal = computed(() => app.value ? journalByApp[app.value.id as number] ?? [] : [])
-
-const apiKeys = computed(() => isRealApp.value
-    ? adaptApiKeysToUi(detail.value?.apiKeys ?? detail.value?.apiKey ?? [])
-    : mockApiKeys.value)
-
-const redirectUrls = computed(() => isRealApp.value
-    ? adaptRedirectUrlsToUi((detail.value?.redirectUrls ?? []) as BackendRedirectUrl[])
-    : mockRedirectUrls.value)
-
-const whitelistIps = computed(() => isRealApp.value
-    ? adaptWhitelistIpsToUi((detail.value?.whitelist ?? []) as BackendWhitelistIp[])
-    : mockWhitelistIps.value)
-
-const auditLogs = computed(() => (detail.value?.audit_logs ?? []) as BackendAuditLog[])
-
-const activity = computed(() => isRealApp.value
-    ? adaptAuditLogsToActivity(auditLogs.value)
-    : mockActivity.value)
-
-const journal = computed(() => isRealApp.value
-    ? adaptAuditLogsToJournal(auditLogs.value)
-    : mockJournal.value)
-
-async function loadDetails() {
-    const current = app.value
-    if (!current || !isRealApp.value) return
-    detailLoading.value = true
-    detailError.value = ''
-    try {
-        const response = await MerchantAppService.getById(String(current.id))
-        const payload = (response?.data && typeof response.data === 'object') ? response.data : response
-        detail.value = payload ?? null
-    } catch (err: any) {
-        detailError.value = err?.message || "Échec du chargement des détails de l'application"
-    } finally {
-        detailLoading.value = false
-    }
-}
-
-async function ensureApp() {
-    if (!app.value && authStore.workspace?.id) {
-        await appStore.fetchApp(authStore.workspace.id)
-    }
-    await loadDetails()
-}
-
-watch(
-    () => route.params.id,
-    ensureApp,
-    { immediate: true },
-)
-
-let modalWasOpen = modal.formModal.isOpen
-watch(() => modal.formModal.isOpen, (open) => {
-    if (modalWasOpen && !open) {
-        loadDetails()
-    }
-    modalWasOpen = open
-})
+// L'aperçu ne montre que les 2 clés les plus récentes ; la liste complète
+// reste accessible via « voir toutes les clés ».
+const PREVIEW_API_KEYS = 2
+const previewApiKeys = computed(() => apiKeys.value.slice(0, PREVIEW_API_KEYS))
 
 function openApiKeyForm() {
     if (!app.value) return
-    modal.openFormModal(ApiKeyModal, { appId: String(app.value.id) })
+    modal.openFormModal(ApiKeyModal, {
+        appId: String(app.value.id),
+        appName: app.value.nom,
+        appCode: app.value.code,
+    })
 }
 
 function openRedirectUrlForm() {
@@ -466,60 +435,209 @@ function openRedirectUrlForm() {
     modal.openFormModal(RedirectUrlModal, { appId: String(app.value.id), currentUrls: redirectUrls.value })
 }
 
-function openWhitelistIpForm() {
+function openWhitelistIpForm(entry?: WhitelistIp) {
     if (!app.value) return
-    modal.openFormModal(WhitelistIpModal, { appId: String(app.value.id) })
+    modal.openFormModal(WhitelistIpModal, {
+        appId: String(app.value.id),
+        ...(entry ? { entry } : {}),
+    })
 }
 
 async function revokeKey(keyId: number | string) {
     if (!app.value) return
-    if (isRealApp.value) {
-        try {
-            await ApiKeyService.revoke(String(keyId))
-            await loadDetails()
-        } catch (err: any) {
-            console.error(err?.message)
-        }
-        return
+    try {
+        await ApiKeyService.revoke(String(keyId))
+        await reload()
+    } catch (err: any) {
+        error.value = err?.message || "Échec de la révocation de la clé API"
     }
-    const list = apiKeysByApp[app.value.id as number]
-    if (!list) return
-    const key = list.find(k => k.id === keyId)
-    if (key) key.status = 'revoked'
+}
+
+/**
+ * Le backend n'expose que le remplacement complet de la liste
+ * (PUT /:id/redirect-urls) : on renvoie donc toutes les URLs sauf celle-ci.
+ */
+async function removeRedirectUrl(urlId: number | string) {
+    if (!app.value) return
+    try {
+        const remaining = redirectUrls.value
+            .filter(entry => entry.id !== urlId)
+            .map(entry => ({ url: entry.url, type: entry.type }))
+
+        await MerchantAppService.updateRedirectUrls(String(app.value.id), remaining)
+        await reload()
+    } catch (err: any) {
+        error.value = err?.message || "Échec du retrait de l'URL de redirection"
+    }
 }
 
 async function removeIp(ipId: number | string) {
     if (!app.value) return
-    if (isRealApp.value) {
-        try {
-            await MerchantAppService.removeWhitelistIp(String(app.value.id), ipId)
-            await loadDetails()
-        } catch (err: any) {
-            console.error(err?.message)
-        }
-        return
+    try {
+        await MerchantAppService.removeWhitelistIp(String(app.value.id), ipId)
+        await reload()
+    } catch (err: any) {
+        error.value = err?.message || "Échec du retrait de l'adresse IP"
     }
-    const list = whitelistIpsByApp[app.value.id as number]
-    if (!list) return
-    const index = list.findIndex(ip => ip.id === ipId)
-    if (index !== -1) list.splice(index, 1)
 }
 
-function suspendApp() {
+function openEditForm() {
     if (!app.value) return
-    app.value.statut = 'suspended'
+    modal.openFormModal(AppEditModal, { app: app.value })
 }
 
-function disableApp() {
+// ---------------------------------------------------------------------
+// Etat de configuration : prerequis techniques du passage en production
+// ---------------------------------------------------------------------
+
+const configStatus = ref<ConfigurationStatusDTO | null>(null)
+
+async function loadConfigStatus() {
     if (!app.value) return
-    app.value.statut = 'disabled'
+    try {
+        const response: any = await MerchantAppService.getConfigurationStatus(String(app.value.id))
+        configStatus.value = (response?.data ?? response) as ConfigurationStatusDTO
+    } catch {
+        // Information d'appoint : son echec ne doit pas polluer la page.
+        configStatus.value = null
+    }
 }
 
-function deleteApp() {
+watch(() => app.value?.id, loadConfigStatus, { immediate: true })
+watch(() => detail.value?.updated_at, loadConfigStatus)
+
+// ---------------------------------------------------------------------
+// Actions de cycle de vie, toutes derriere une confirmation
+// ---------------------------------------------------------------------
+
+interface ConfirmRequest {
+    title: string
+    message: string
+    confirmLabel: string
+    danger: boolean
+    run: () => Promise<void>
+}
+
+const confirmRequest = ref<ConfirmRequest | null>(null)
+const confirmError = ref('')
+const acting = ref(false)
+
+const isDisabled = computed(() => app.value?.statut === 'disabled')
+const appLabel = computed(() => app.value?.nom || app.value?.code || "l'application")
+
+function ask(request: ConfirmRequest) {
+    confirmError.value = ''
+    confirmRequest.value = request
+}
+
+function dismissConfirm() {
+    if (acting.value) return
+    confirmRequest.value = null
+}
+
+async function runConfirm() {
+    const request = confirmRequest.value
+    if (!request || acting.value) return
+
+    acting.value = true
+    confirmError.value = ''
+    try {
+        await request.run()
+        confirmRequest.value = null
+    } catch (err: any) {
+        confirmError.value = err?.message || "L'opération a échoué."
+    } finally {
+        acting.value = false
+    }
+}
+
+function askSuspend() {
     if (!app.value) return
-    const index = appList.value.findIndex(row => row.id === app.value!.id)
-    if (index !== -1) appList.value.splice(index, 1)
-    router.push({ name: 'app' })
+    ask({
+        title: "Suspendre l'application ?",
+        message: `Les appels API de « ${appLabel.value} » seront refusés tant qu'elle reste suspendue. `
+            + "Vous pourrez la réactiver à tout moment.",
+        confirmLabel: 'Suspendre',
+        danger: false,
+        run: async () => {
+            await appStore.suspendApp(String(app.value!.id))
+            await reload()
+        },
+    })
+}
+
+function askActivate() {
+    if (!app.value) return
+    ask({
+        title: "Réactiver l'application ?",
+        message: `« ${appLabel.value} » acceptera de nouveau les appels API.`,
+        confirmLabel: 'Réactiver',
+        danger: false,
+        run: async () => {
+            await appStore.activateApp(String(app.value!.id))
+            await reload()
+        },
+    })
+}
+
+function askDisable() {
+    if (!app.value) return
+    ask({
+        title: "Désactiver l'application ?",
+        message: `« ${appLabel.value} » sera définitivement désactivée. `
+            + "Le backend refuse toute réactivation d'une application désactivée : "
+            + "préférez la suspension si vous souhaitez pouvoir revenir en arrière.",
+        confirmLabel: 'Désactiver',
+        danger: true,
+        run: async () => {
+            await appStore.disableApp(String(app.value!.id))
+            await reload()
+        },
+    })
+}
+
+function askSwitchProduction() {
+    if (!app.value) return
+    ask({
+        title: 'Passer en Production ?',
+        message: `« ${appLabel.value} » traitera des paiements réels. `
+            + "Le passage exige une configuration complète et un workspace dont le KYC est validé.",
+        confirmLabel: 'Passer en Production',
+        danger: false,
+        run: async () => {
+            await appStore.switchEnvironment(String(app.value!.id), 'PRODUCTION')
+            await reload()
+        },
+    })
+}
+
+function askSwitchSandbox() {
+    if (!app.value) return
+    ask({
+        title: 'Repasser en Sandbox ?',
+        message: `« ${appLabel.value} » cessera de traiter des paiements réels et repassera en environnement de test.`,
+        confirmLabel: 'Repasser en Sandbox',
+        danger: true,
+        run: async () => {
+            await appStore.switchEnvironment(String(app.value!.id), 'SANDBOX')
+            await reload()
+        },
+    })
+}
+
+function askDelete() {
+    if (!app.value) return
+    ask({
+        title: "Supprimer l'application ?",
+        message: `« ${appLabel.value} » sera supprimée définitivement, ainsi que ses clés API, `
+            + "ses URLs de redirection et ses IPs autorisées. Cette action est irréversible.",
+        confirmLabel: 'Supprimer définitivement',
+        danger: true,
+        run: async () => {
+            await appStore.purgeApp(String(app.value!.id))
+            router.push({ name: 'app' })
+        },
+    })
 }
 
 function sparkline(rising: boolean) {

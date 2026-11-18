@@ -58,7 +58,7 @@
                 <div v-if="isProfileMenuOpen"
                     class="absolute bottom-full mb-2 left-0 w-full bg-sidebar border border-white/15 rounded-sm shadow-popup overflow-hidden divide-y divide-white/10 z-20">
                     <button v-for="item in profile_menu_items" :key="item.label" type="button"
-                        @click="isProfileMenuOpen = false"
+                        @click="runProfileAction(item)"
                         class="flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-white/5 cursor-pointer"
                         :class="item.danger ? 'text-error' : 'text-light hover:text-white'">
                         <component :is="item.icon" :size="14" />
@@ -75,9 +75,11 @@ import { computed, ref, onMounted, onBeforeUnmount, type Component } from 'vue';
 import { storeToRefs } from 'pinia';
 import ButtonSidebar from '../common/buttons/ButtonSidebar.vue';
 import ApiIcon from '@iconify-vue/icon-park-outline/api';
-import { ChevronDown, LogOut, Building2, BookOpen } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { ChevronDown, LogOut, Building2, CircleUser } from 'lucide-vue-next';
 import CicsTransactionServerZosIcon from '@iconify-vue/carbon/cics-transaction-server-zos';
 import useAuthStore from '../../stores/auth';
+import useWorkspaceStore from '../../stores/workspace';
 
 interface MenuItem {
     label: string
@@ -92,6 +94,7 @@ interface ProfileMenuItem {
     label: string
     icon: Component
     danger?: boolean
+    action: () => unknown
 }
 
 const menu_items: MenuItem[] = [
@@ -144,21 +147,33 @@ const menu_items: MenuItem[] = [
     },
     {
         label: "Paramètres",
-        path: "home",
-        icon: "Bolt",
-        actived: false
+        path: "settings-workspace",
+        icon: "Settings"
     }
 ]
 
 const profile_menu_items: ProfileMenuItem[] = [
-    { label: "Déconnexion", icon: LogOut, danger: true },
-    { label: "Workspace", icon: Building2 },
-    { label: "Docs", icon: BookOpen },
+    { label: "Mon profil", icon: CircleUser, action: () => router.push({ name: 'profile' }) },
+    { label: "Workspace", icon: Building2, action: () => router.push({ name: 'settings-workspace' }) },
+    { label: "Déconnexion", icon: LogOut, danger: true, action: signOut },
 ]
+
+async function signOut() {
+    await authStore.logout()
+    workspaceStore.clearWorkspace()
+    await router.replace({ name: 'login' })
+}
+
+function runProfileAction(item: ProfileMenuItem) {
+    isProfileMenuOpen.value = false
+    item.action()
+}
 
 const isProfileMenuOpen = ref(false)
 const profileMenuRef = ref<HTMLElement | null>(null)
+const router = useRouter()
 const authStore = useAuthStore()
+const workspaceStore = useWorkspaceStore()
 const { user, workspace } = storeToRefs(authStore)
 
 const userInitials = computed(() => {

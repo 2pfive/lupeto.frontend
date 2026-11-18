@@ -5,10 +5,16 @@
             <span class="font-mono text-main font-semibold shrink-0">{{ ip.ip }}</span>
             <span class="text-light font-medium truncate">{{ ip.label }}</span>
         </div>
-        <button type="button" @click="$emit('remove')"
-            class="text-light hover:text-error p-1 rounded-xs cursor-pointer shrink-0">
-            <LucidIcon name="Trash2" :size="14" />
-        </button>
+        <div class="flex items-center gap-1 shrink-0">
+            <button type="button" @click="$emit('edit')" title="Modifier"
+                class="text-light hover:text-primary p-1 rounded-xs cursor-pointer">
+                <LucidIcon name="SquarePen" :size="14" />
+            </button>
+            <button type="button" @click="$emit('remove')" title="Retirer"
+                class="text-light hover:text-error p-1 rounded-xs cursor-pointer">
+                <LucidIcon name="Trash2" :size="14" />
+            </button>
+        </div>
     </div>
 </template>
 
@@ -21,6 +27,7 @@ defineProps<{
 }>()
 
 defineEmits<{
+    edit: []
     remove: []
 }>()
 </script>

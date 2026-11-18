@@ -1,0 +1,81 @@
+import api from "../api";
+import { request } from "../api/request";
+
+export type PaymentStatus = 'PENDING' | 'PROCESSING' | 'SUCCESSFUL' | 'FAILED' | 'EXPIRED'
+export type PaymentEnvironment = 'SANDBOX' | 'PRODUCTION'
+
+export interface Payment {
+    id: string;
+    merchant_reference: string;
+    status: PaymentStatus;
+    amount: string;
+    currency: string;
+    payer: { msisdn: string };
+    operator: string | null;
+    description: string | null;
+    metadata: Record<string, unknown> | null;
+    environment: PaymentEnvironment;
+    failure: { code: string; reason: string | null } | null;
+    operator_transaction_id: string | null;
+    application_id: string;
+    created_at: string;
+    completed_at: string | null;
+}
+
+export interface PaymentHistoryEntry {
+    from_status: PaymentStatus | null;
+    to_status: PaymentStatus;
+    /** API | OPERATOR_EVENT | RECONCILIATION */
+    source: string;
+    reason: string | null;
+    created_at: string;
+}
+
+export interface PaymentDetail extends Payment {
+    dispatch_attempts: number;
+    history: PaymentHistoryEntry[];
+}
+
+export interface PaymentSummary {
+    total: number;
+    counts: Record<PaymentStatus, number>;
+    in_progress: number;
+    /** Montant encaissé (paiements réussis) par devise */
+    successful_amount: Record<string, string>;
+    /** En %, calculé sur les paiements terminés ; null si aucun */
+    success_rate: number | null;
+}
+
+export interface WorkspacePaymentsResponse {
+    items: Payment[];
+    total: number;
+    /** Vrai si plus de lignes correspondent que celles renvoyées (500 max). */
+    truncated: boolean;
+    summary: PaymentSummary;
+}
+
+export interface PaymentFilters {
+    status?: string;
+    environment?: string;
+    application_id?: string;
+    from?: string;
+}
+
+/** Lecture des paiements pour le dashboard (session utilisateur). */
+export class PaymentDashboardService {
+
+    static async listForWorkspace(workspaceId: string, filters: PaymentFilters = {}) {
+        const params = Object.fromEntries(Object.entries(filters).filter(([, value]) => value))
+        return request<WorkspacePaymentsResponse>(
+            "Impossible de récupérer les transactions",
+            () => api.get(`/payment/dashboard/workspaces/${workspaceId}/payments`, { params })
+        )
+    }
+
+    static async get(workspaceId: string, paymentId: string) {
+        return request<PaymentDetail>(
+            "Impossible de récupérer la transaction",
+            () => api.get(`/payment/dashboard/workspaces/${workspaceId}/payments/${paymentId}`)
+        )
+    }
+}

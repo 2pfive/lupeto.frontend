@@ -22,10 +22,14 @@ const props = defineProps<{
     url: RedirectUrl
 }>()
 
+const emit = defineEmits<{
+    remove: []
+}>()
+
 const theme = computed(() => redirectTypeTheme[props.url.type])
 
 const menuItems: ActionMenuItem[] = [
     { label: "Copier l'URL", icon: 'Copy', onSelect: () => { navigator.clipboard?.writeText(props.url.url) } },
-    { label: 'Supprimer', icon: 'Trash2', danger: true },
+    { label: 'Supprimer', icon: 'Trash2', danger: true, onSelect: () => emit('remove') },
 ]
 </script>

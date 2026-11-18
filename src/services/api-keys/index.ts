@@ -33,68 +33,65 @@ export interface ApiKeyRecord {
     last_usage?: string | null;
 }
 
+/**
+ * Exécute un appel API et normalise les erreurs en `{ message, status }`,
+ * la forme attendue par les vues et les stores.
+ */
+async function request(fallbackMessage: string, call: () => Promise<{ data: any }>): Promise<any> {
+    try {
+        const response = await call()
+        return response.data
+    } catch (error: any) {
+        if (error.response) {
+            throw {
+                message: error.response.data?.message || fallbackMessage,
+                status: error.response.status
+            };
+        }
+
+        if (error.request) {
+            throw { message: "Serveur inaccessible", status: 0 };
+        }
+
+        throw error;
+    }
+}
+
 export class ApiKeyService {
 
     static async create(dto: CreateApiKeyDTO) {
-        try {
-            if (!dto.application_id) throw new Error("Id de l'application absent")
-            const response = await api.post(`/auth/api-keys`, dto)
-            return response.data
-        } catch (error: any) {
-            if (error.response) {
-                throw {
-                    message: error.response.data?.message || "Échec lors de la génération de la clé API",
-                    status: error.response.status
-                };
-            }
-
-            if (error.request) {
-                throw { message: "Serveur inaccessible", status: 0 };
-            }
-
-            throw error;
-        }
+        if (!dto.application_id) throw new Error("Id de l'application absent")
+        return request(
+            "Échec lors de la génération de la clé API",
+            () => api.post(`/auth/api-keys`, dto)
+        )
     }
 
     static async revoke(id: string) {
-        try {
-            if (!id) throw new Error("Id de la clé API absent")
-            const response = await api.patch(`/auth/api-keys/${id}/revoke`)
-            return response.data
-        } catch (error: any) {
-            if (error.response) {
-                throw {
-                    message: error.response.data?.message || "Échec lors de la révocation de la clé API",
-                    status: error.response.status
-                };
-            }
+        if (!id) throw new Error("Id de la clé API absent")
+        return request(
+            "Échec lors de la révocation de la clé API",
+            () => api.patch(`/auth/api-keys/${id}/revoke`)
+        )
+    }
 
-            if (error.request) {
-                throw { message: "Serveur inaccessible", status: 0 };
-            }
-
-            throw error;
-        }
+    /**
+     * Suppression définitive d'une clé. Le backend la refuse (400) tant que la
+     * clé est active : il faut la révoquer, ou attendre son expiration.
+     */
+    static async remove(id: string) {
+        if (!id) throw new Error("Id de la clé API absent")
+        return request(
+            "Échec lors de la suppression de la clé API",
+            () => api.delete(`/auth/api-keys/${id}`)
+        )
     }
 
     static async listByApplication(application_id: string) {
-        try {
-            if (!application_id) throw new Error("Id de l'application absent")
-            const response = await api.get(`/auth/api-keys/app/${application_id}`)
-            return response.data
-        } catch (error: any) {
-            if (error.response) {
-                throw {
-                    message: error.response.data?.message || "Échec lors de la récupération des clés API",
-                    status: error.response.status
-                };
-            }
-
-            if (error.request) {
-                throw { message: "Serveur inaccessible", status: 0 };
-            }
-
-            throw error;
-        }
+        if (!application_id) throw new Error("Id de l'application absent")
+        return request(
+            "Échec lors de la récupération des clés API",
+            () => api.get(`/auth/api-keys/app/${application_id}`)
+        )
     }
 }

@@ -1,11 +1,22 @@
 <template>
     <main class="p-5 w-full flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto">
-        <template v-if="app">
+        <div v-if="loading && !app" class="flex flex-col items-center justify-center gap-3 py-24">
+            <ThreeDotsBounceIcon height="2.5em" class="text-primary" />
+            <span class="text-xs font-semibold text-muted">Chargement de l'application…</span>
+        </div>
+
+        <template v-else-if="app">
             <button type="button" @click="router.push({ name: 'app-details', params: { id: app.id } })"
                 class="flex items-center gap-2 text-xs font-semibold text-muted hover:text-primary cursor-pointer w-fit">
                 <LucidIcon name="ArrowLeft" :size="14"></LucidIcon>
                 Retour à l'application
             </button>
+
+            <div v-if="error"
+                class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                <span>{{ error }}</span>
+            </div>
 
             <div class="flex items-center justify-between flex-wrap gap-4">
                 <div class="flex items-center gap-3">
@@ -74,8 +85,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import CodeChip from '../../components/common/tags/CodeChip.vue';
@@ -83,16 +95,13 @@ import DetailPanel from '../../components/common/appDetails/DetailPanel.vue';
 import ActivityTimeline from '../../components/common/appDetails/ActivityTimeline.vue';
 import DataTableComponent from '../../components/common/tables/DataTableComponent.vue';
 import type { TableColumn } from '../../components/common/tables/TableComponent.vue';
-import { appRows } from '../../data/merchantApps';
-import { activityByApp, journalByApp, activityTargetRoute } from '../../data/merchantAppDetails';
+import { activityTargetRoute } from '../../data/merchantAppDetails';
+import { useAppDetail } from '../../composables/useAppDetail';
 
 const route = useRoute();
 const router = useRouter();
 
-const app = computed(() => appRows.find(row => row.id === Number(route.params.id)));
-
-const activity = computed(() => app.value ? activityByApp[app.value.id] ?? [] : [])
-const journal = computed(() => app.value ? journalByApp[app.value.id] ?? [] : [])
+const { app, activity, journal, loading, error } = useAppDetail()
 
 const activeTab = ref<'timeline' | 'journal'>(route.query.tab === 'journal' ? 'journal' : 'timeline')
 

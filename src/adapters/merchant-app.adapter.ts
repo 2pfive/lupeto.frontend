@@ -1,11 +1,11 @@
 import type { AppRow, Environnement, Statut } from '../data/merchantApps';
 import type { MerchantAppDTO } from '../services/merchant-app';
 
-function mapEnvironment(environment?: string | null): Environnement {
+export function mapEnvironment(environment?: string | null): Environnement {
     return environment?.toUpperCase() === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX';
 }
 
-function mapStatus(status?: string | null): Statut {
+export function mapStatus(status?: string | null): Statut {
     switch (status?.toUpperCase()) {
         case 'SUSPENDED':
             return 'suspended';
@@ -45,7 +45,7 @@ function getAvatarIndex(id: string): number {
 
 function countActiveApiKeys(app: MerchantAppDTO): number {
     const now = Date.now();
-    const apiKeys = app.apiKeys ?? app.apiKey ?? [];
+    const apiKeys = app.apiKeys ?? [];
 
     return apiKeys.filter((apiKey) => {
         if (apiKey.revoked_at) return false;
@@ -61,7 +61,7 @@ export function adaptMerchantAppToRow(app: MerchantAppDTO): AppRow {
         creePar: app.created_by || '—',
         environnement: mapEnvironment(app.environment),
         statut: mapStatus(app.status),
-        clesApi: app.apiKeys?.length ?? app.apiKey?.length ?? 0,
+        clesApi: app.apiKeys?.length ?? 0,
         apiKeysActive: countActiveApiKeys(app),
         icon: 'ServerCog',
         creeLe: formatDate(app.created_at),

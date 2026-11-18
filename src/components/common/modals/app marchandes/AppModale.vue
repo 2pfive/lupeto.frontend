@@ -2,7 +2,7 @@
     <WizardModal title="Créer une nouvelle application"
         subtitle="Remplissez les informations ci-dessous pour créer une nouvelle application." :steps="steps"
         v-model:current-key="currentStepKey" :next-disabled="nextDisabled" :finish-label="finishLabel"
-        @close="close" @submit="createApp">
+        @close="requestClose" @submit="createApp">
 
         <template #infos>
             <div class="flex flex-col gap-4">
@@ -10,8 +10,14 @@
                     <FormField label="Nom de l'application" required>
                         <TextInput v-model="form.nom" placeholder="Ex: Mon application" />
                     </FormField>
-                    <FormField label="Code de l'application" helper="Généré automatiquement, non modifiable.">
-                        <ReadonlyCopyField :value="code" />
+                    <FormField label="Code de l'application"
+                        helper="Attribué par le serveur au moment de la création.">
+                        <ReadonlyCopyField v-if="code" :value="code" />
+                        <div v-else
+                            class="flex items-center gap-2 px-3 py-2.5 rounded-xs border border-default bg-[var(--color-background)]">
+                            <LucidIcon name="Info" :size="14" class="text-light shrink-0" />
+                            <span class="text-xs text-light">Attribué automatiquement après la création</span>
+                        </div>
                     </FormField>
                 </div>
 
@@ -102,8 +108,8 @@
                         des clés de Production une fois votre application validée.</span>
                 </div>
 
-                <div v-if="preparing" class="flex flex-col items-center justify-center gap-3 py-12">
-                    <ThreeDotsBounceIcon height="2.5em" class="text-primary" />
+                <div v-if="preparing" class="flex flex-col items-center justify-center gap-2 py-8">
+                    <ThreeDotsBounceIcon height="1.5em" class="text-primary" />
                     <span class="text-xs font-semibold text-muted">Génération de vos clés Sandbox…</span>
                 </div>
 
@@ -123,10 +129,11 @@
                 <template v-else>
                     <div class="flex flex-col gap-4">
                         <FormField label="Base URL">
-                            <ReadonlyCopyField value="https://lupetopay/api/v1/sandbox" />
+                            <ReadonlyCopyField :value="baseUrl" />
                         </FormField>
                         <GeneratedSecretField label="Clé publique (Public Key)" :value="generatedKeys.publicKey" />
                         <GeneratedSecretField label="Clé secrète (Secret Key)" :value="generatedKeys.secretKey" />
+                        <DownloadCredentialsButton :credentials="credentials" />
                     </div>
                 </template>
 
@@ -178,7 +185,7 @@
                     <div class="flex flex-col gap-2">
                         <ConfigRow label="Nom" :value="form.nom || '—'" />
                         <ConfigRow label="Code"><span class="font-mono text-[11px] text-main font-semibold">{{ code
-                                }}</span></ConfigRow>
+                                || '—' }}</span></ConfigRow>
                         <ConfigRow label="Pays" :value="countryLabel || '—'" />
                         <ConfigRow label="Devise" :value="form.devise || '—'" />
                         <ConfigRow label="Environnement">
@@ -251,10 +258,15 @@
             </div>
         </template>
     </WizardModal>
+
+    <ConfirmModal v-if="confirmingCancel" :title="cancelTitle" :message="cancelMessage"
+        :confirm-label="createdApp ? 'Supprimer et quitter' : 'Abandonner'" cancel-label="Continuer l'édition"
+        :danger="!!createdApp" :loading="cancelling" :error="cancelError" @confirm="confirmCancel"
+        @cancel="dismissCancel" />
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import SandboxIcon from '@iconify-vue/eos-icons/sandbox';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
@@ -266,17 +278,20 @@ import TextareaInput from '../../forms/TextareaInput.vue';
 import FileDropzone from '../../forms/FileDropzone.vue';
 import TagListInput from '../../forms/TagListInput.vue';
 import GeneratedSecretField from '../../forms/GeneratedSecretField.vue';
+import DownloadCredentialsButton from '../../buttons/DownloadCredentialsButton.vue';
 import ReadonlyCopyField from '../../forms/ReadonlyCopyField.vue';
 import Checkbox from '../../forms/Checkbox.vue';
 import TagComponent from '../../tags/TagComponent.vue';
 import LucidIcon from '../../icon/LucidIcon.vue';
 import ConfigRow from '../../appDetails/ConfigRow.vue';
+import ConfirmModal from '../ConfirmModal.vue';
 import useModalManager from '../../../../stores/useModalManager';
 import { useAppStore } from '../../../../stores/app-merchant';
 import useAuthStore from '../../../../stores/auth';
 import { ApiKeyService } from '../../../../services/api-keys';
 import { MerchantAppService, type CreateRedirectUrlDTO } from '../../../../services/merchant-app';
-import { generateAppCode, countryOptions, currencyOptions } from '../../../../data/merchantApps';
+import { countryOptions, currencyOptions } from '../../../../data/merchantApps';
+import type { ApiKeyCredentials } from '../../../../utils/credentials';
 
 const modal = useModalManager()
 const router = useRouter()
@@ -293,7 +308,8 @@ const steps: WizardStep[] = [
 
 const currentStepKey = ref(steps[0].key)
 
-const code = generateAppCode()
+// Le code est genere cote serveur : inconnu tant que l'application n'existe pas.
+const code = computed(() => createdApp.value?.code ?? '')
 
 const creating = ref(false)
 const createError = ref('')
@@ -303,8 +319,23 @@ const createdApp = ref<{ id: string; code: string } | null>(null)
 const redirectUrlsSaved = ref(false)
 const addedWhitelistIps = ref<string[]>([])
 const generatedKeys = ref({ publicKey: '', secretKey: '' })
+const keyExpiresAt = ref<string | null>(null)
 
 const keysGenerated = computed(() => !!generatedKeys.value.publicKey)
+
+const baseUrl = 'https://lupetopay/api/v1/sandbox'
+const apiKeyName = 'Clé principale'
+
+const credentials = computed<ApiKeyCredentials>(() => ({
+    applicationName: form.nom.trim(),
+    applicationCode: createdApp.value?.code,
+    credentialName: apiKeyName,
+    environment: 'SANDBOX',
+    baseUrl,
+    publicKey: generatedKeys.value.publicKey,
+    secretKey: generatedKeys.value.secretKey,
+    expiresAt: keyExpiresAt.value,
+}))
 
 const webhookEventOptions = [
     'payment.created', 'transaction.created', 'wallet.debited',
@@ -374,6 +405,92 @@ function close() {
     modal.closeDynamicModal()
 }
 
+// ---------------------------------------------------------------------
+// Annulation
+// ---------------------------------------------------------------------
+
+const confirmingCancel = ref(false)
+const cancelling = ref(false)
+const cancelError = ref('')
+
+/** Vrai dès que l'utilisateur a saisi quelque chose qu'il perdrait en fermant. */
+const hasFormInput = computed(() =>
+    form.nom.trim() !== ''
+    || form.description.trim() !== ''
+    || !!form.pays
+    || !!form.devise
+    || form.callbackUrl.trim() !== ''
+    || form.webhookUrl.trim() !== ''
+    || form.successUrls.length > 0
+    || form.failureUrls.length > 0
+    || form.whitelistIps.length > 0
+    || !!form.logo
+)
+
+const cancelTitle = computed(() => createdApp.value
+    ? "Supprimer l'application ?"
+    : "Abandonner la création ?")
+
+const cancelMessage = computed(() => createdApp.value
+    ? `L'application « ${form.nom.trim() || createdApp.value.code} » a déjà été créée sur le serveur. `
+    + "L'annulation la supprimera définitivement, ainsi que ses clés API, ses URLs de "
+    + "redirection et ses IPs autorisées. Cette action est irréversible."
+    : "Les informations saisies seront perdues.")
+
+/** Point d'entrée unique de la fermeture : croix, bouton Annuler et touche Échap. */
+function requestClose() {
+    if (cancelling.value) return
+    if (createdApp.value || hasFormInput.value) {
+        cancelError.value = ''
+        confirmingCancel.value = true
+        return
+    }
+    close()
+}
+
+function dismissCancel() {
+    if (cancelling.value) return
+    confirmingCancel.value = false
+}
+
+async function confirmCancel() {
+    if (cancelling.value) return
+    cancelling.value = true
+    cancelError.value = ''
+    try {
+        if (createdApp.value) {
+            await appStore.purgeApp(createdApp.value.id)
+            createdApp.value = null
+        }
+        close()
+    } catch (err: any) {
+        cancelError.value = err?.message || "Échec de la suppression de l'application."
+    } finally {
+        cancelling.value = false
+    }
+}
+
+function handleEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    if (confirmingCancel.value) {
+        dismissCancel()
+        return
+    }
+    requestClose()
+}
+
+onMounted(() => {
+    // La modale gère sa propre sortie : pas de fermeture par Échap ni par
+    // l'overlay tant que l'utilisateur n'a pas confirmé.
+    modal.setDynamicDismissible(false)
+    document.addEventListener('keydown', handleEscape)
+})
+
+onBeforeUnmount(() => {
+    document.removeEventListener('keydown', handleEscape)
+    modal.setDynamicDismissible(true)
+})
+
 /**
  * Crée l'application, enregistre ses URLs de redirection puis génère ses clés.
  * Chaque étape est mémorisée : si l'une d'elles échoue, un nouvel appel
@@ -419,9 +536,10 @@ async function prepareApplication() {
         const keyResponse = await ApiKeyService.create({
             application_id: app.id,
             environnement: 'SANDBOX',
-            credentials_name: 'Clé principale',
+            credentials_name: apiKeyName,
             expires_in_days: 0,
         })
+        keyExpiresAt.value = keyResponse.data.expires_at ?? null
         generatedKeys.value = {
             publicKey: keyResponse.data.public_key,
             secretKey: keyResponse.data.secret,

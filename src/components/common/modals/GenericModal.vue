@@ -44,9 +44,14 @@ onUnmounted(()=>{
   document.removeEventListener('keydown',closeAll)
 })
 
+// Echap et clic sur l'overlay : une modale verrouillee gere sa propre sortie.
 const closeAll = () => {
-  if (modalStore.formModal?.isOpen) modalStore.closeFormModal?.()
-  if (modalStore.dynamicModal?.isOpen) modalStore.closeDynamicModal?.()
+  if (modalStore.formModal?.isOpen && modalStore.formModal.dismissible !== false) {
+    modalStore.closeFormModal?.()
+  }
+  if (modalStore.dynamicModal?.isOpen && modalStore.dynamicModal.dismissible !== false) {
+    modalStore.closeDynamicModal?.()
+  }
 }
 
 </script>

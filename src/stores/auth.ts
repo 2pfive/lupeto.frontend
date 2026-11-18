@@ -8,12 +8,19 @@ export interface AuthUser {
     firstname: string;
     lastname: string;
     account_type: string;
+    telephone?: string;
+    status?: string;
+    created_at?: string;
+    /** Mot de passe attribué à la création du compte : changement obligatoire. */
+    is_temporary_password?: boolean;
+    /** Faux pour un compte créé uniquement via Google (renvoyé par /client/me). */
+    has_password?: boolean;
 }
 
 interface LoginSessionPayload {
     user: AuthUser;
     roles: string[];
-    workspace?: Workspace
+    workspace?: Workspace | null
 }
 
 interface ApiEnvelope<T> {
@@ -52,15 +59,9 @@ export const useAuthStore = defineStore('auth', () => {
     const error = ref('');
 
     function setSession(payload: LoginSessionPayload) {
-        console.log("api response login", payload);
-
         user.value = payload.user;
         roles.value = payload.roles;
         workspace.value = payload.workspace ?? null
-        console.log("user", user);
-        console.log("roles", roles);
-        console.log("workspace", workspace);
-
     }
 
     function clearSession() {
@@ -107,31 +108,49 @@ export const useAuthStore = defineStore('auth', () => {
             setSession(apiResponse.data)
             return apiResponse.data
 
-        } catch (error: any) {
-            error.value = error.message || "Échec lors de la tentative d'authentification";
+        } catch (err: any) {
+            error.value = err.message || "Échec lors de la tentative d'authentification";
+            // Session expirée : l'utilisateur persisté n'est plus valide.
+            if (err.status === 401) clearSession();
             return null;
         } finally {
             loading.value = false
         }
     }
 
-    function logout() {
-        clearSession();
+    async function logout() {
+        try {
+            await AuthService.logout();
+        } catch {
+            // Même si le serveur est injoignable, la session locale doit disparaître.
+        } finally {
+            clearSession();
+        }
     }
 
+    function markPasswordChanged() {
+        if (user.value) user.value = { ...user.value, is_temporary_password: false };
+    }
+
+    const isAuthenticated = computed(() => Boolean(user.value?.id));
     const hasWorkspace = computed(() => Boolean(workspace.value?.id));
+    const isWorkspaceOwner = computed(() => workspace.value?.membership === 'owner');
 
     return {
         user,
         roles,
         workspace,
+        isAuthenticated,
         hasWorkspace,
+        isWorkspaceOwner,
         loading,
         error,
         fetchCurrentUser,
         login,
         loginWithGoogle,
         logout,
+        clearSession,
+        markPasswordChanged,
     };
 }, {
     persist: {

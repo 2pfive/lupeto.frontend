@@ -1,4 +1,5 @@
 import api from "../api";
+import { request } from "../api/request";
 
 export interface CreateWorkspaceDTO {
     name: string,
@@ -50,9 +51,26 @@ export interface WorkspaceInvitationsResponse {
     invitations: WorkspaceInvitation[];
 }
 
-export interface InvitationPaylaod {
+export interface WorkspaceAccount {
+    id: string;
     email: string;
-    inviter_id: string;
+    firstname: string;
+    lastname: string;
+    role?: string;
+}
+
+/** Réponse de GET /client/workspace/:id (propriétaire + membres). */
+export interface WorkspaceDetails {
+    id: string;
+    name: string;
+    code: string;
+    owner: WorkspaceAccount;
+    members: { account: WorkspaceAccount }[];
+}
+
+/** L'inviteur est déduit de la session côté backend. */
+export interface InvitationPayload {
+    email: string;
     workspace_id: string;
     role: string
 }
@@ -60,87 +78,51 @@ export interface InvitationPaylaod {
 export class WorkspaceService {
 
     static async CreateWorkspaceWithMember(payload: CreateWorkspaceDTO) {
-        try {
-            const response = await api.post<{ success: boolean; data: CreateWorkspaceResponse ;message:string}>(
-                '/auth/client/workspace/with-members',
-                payload,
-            )
-            return response.data
-        } catch (error: any) {
-            if (error.response) {
-                throw {
-                    message: error.response.data?.message || "Échec lors de la création du worskpace",
-                    status: error.response.status
-                };
-            }
-
-            if (error.request) {
-                throw { message: "Serveur inaccessible", status: 0 };
-            }
-
-            throw { message: "Une erreur inattendue est survenue", status: 500 };
-        }
+        return request<CreateWorkspaceResponse>(
+            "Échec lors de la création du worskpace",
+            () => api.post('/auth/client/workspace/with-members', payload)
+        )
     }
 
     static async getWorkspaceForOwner(owner_id: string) {
-        try {
-            const response = await api.get(`/auth/client/workspace/owner/${owner_id}`)
-            return response.data
-        } catch (error: any) {
-            if (error.response) {
-                throw {
-                    message: error.response.data?.message || "Échec lors de la récupération du workspace",
-                    status: error.response.status
-                };
-            }
+        return request<Workspace>(
+            "Échec lors de la récupération du workspace",
+            () => api.get(`/auth/client/workspace/owner/${owner_id}`)
+        )
+    }
 
-            if (error.request) {
-                throw { message: "Serveur inaccessible", status: 0 };
-            }
-
-            throw { message: "Une erreur inattendue est survenue", status: 500 };
-        }
+    static async getWorkspaceById(workspace_id: string) {
+        return request<WorkspaceDetails>(
+            "Échec lors de la récupération du workspace",
+            () => api.get(`/auth/client/workspace/${workspace_id}`)
+        )
     }
 
     static async getWorkspaceInvitations(workspace_id: string) {
-        try {
-            const response = await api.get<{ success: boolean; data: WorkspaceInvitationsResponse }>(
-                `/auth/client/workspace/${workspace_id}/invitations`,
-            )
-            return response.data
-        } catch (error: any) {
-            if (error.response) {
-                throw {
-                    message: error.response.data?.message || "Échec lors de la récupération des invitations",
-                    status: error.response.status
-                };
-            }
-
-            if (error.request) {
-                throw { message: "Serveur inaccessible", status: 0 };
-            }
-
-            throw { message: "Une erreur inattendue est survenue", status: 500 };
-        }
+        return request<WorkspaceInvitationsResponse>(
+            "Échec lors de la récupération des invitations",
+            () => api.get(`/auth/client/workspace/${workspace_id}/invitations`)
+        )
     }
 
-    static async inviteMembers(invitation: InvitationPaylaod) {
-        try {
-            const response = await api.post(`/auth/client/workspace/invitation`, invitation)
-            return response.data
-        } catch (error: any) {
-            if (error.response) {
-                throw {
-                    message: error.response.data?.message || "Échec lors de la création de l'invitation",
-                    status: error.response.status
-                };
-            }
+    static async inviteMembers(invitation: InvitationPayload) {
+        return request<{ invitation: WorkspaceInvitation }>(
+            "Échec lors de la création de l'invitation",
+            () => api.post(`/auth/client/workspace/invitation`, invitation)
+        )
+    }
 
-            if (error.request) {
-                throw { message: "Serveur inaccessible", status: 0 };
-            }
+    static async cancelInvitation(workspace_id: string, invitation_id: string) {
+        return request<{ id: string; status: string }>(
+            "Échec lors de l'annulation de l'invitation",
+            () => api.delete(`/auth/client/workspace/${workspace_id}/invitations/${invitation_id}`)
+        )
+    }
 
-            throw { message: "Une erreur inattendue est survenue", status: 500 };
-        }
+    static async removeMember(workspace_id: string, account_id: string) {
+        return request<unknown>(
+            "Échec lors du retrait du membre",
+            () => api.delete(`/auth/client/workspace/${workspace_id}/member/${account_id}`)
+        )
     }
 }

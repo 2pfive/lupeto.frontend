@@ -1,11 +1,22 @@
 <template>
     <main class="p-5 w-full flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto">
-        <template v-if="app">
+        <div v-if="loading && !app" class="flex flex-col items-center justify-center gap-3 py-24">
+            <ThreeDotsBounceIcon height="2.5em" class="text-primary" />
+            <span class="text-xs font-semibold text-muted">Chargement de l'application…</span>
+        </div>
+
+        <template v-else-if="app">
             <button type="button" @click="router.push({ name: 'app-details', params: { id: app.id } })"
                 class="flex items-center gap-2 text-xs font-semibold text-muted hover:text-primary cursor-pointer w-fit">
                 <LucidIcon name="ArrowLeft" :size="14"></LucidIcon>
                 Retour à l'application
             </button>
+
+            <div v-if="error"
+                class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                <span>{{ error }}</span>
+            </div>
 
             <div class="flex items-center justify-between flex-wrap gap-4">
                 <div class="flex items-center gap-3">
@@ -42,7 +53,7 @@
 
                 <div v-if="urls.length" class="grid grid-cols-2 gap-3">
                     <div v-for="url in urls" :key="url.id" class="border border-default rounded-xs px-3">
-                        <RedirectUrlRow :url="url" />
+                        <RedirectUrlRow :url="url" @remove="removeRedirectUrl(url.id)" />
                     </div>
                 </div>
                 <span v-else class="text-light font-semibold text-center py-6">Aucune URL de redirection configurée
@@ -64,14 +75,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import CodeChip from '../../components/common/tags/CodeChip.vue';
 import KpiCard from '../../components/common/kpi/KpiCard.vue';
 import DetailPanel from '../../components/common/appDetails/DetailPanel.vue';
 import RedirectUrlRow from '../../components/common/appDetails/RedirectUrlRow.vue';
-import { appRows } from '../../data/merchantApps';
-import { redirectUrlsByApp } from '../../data/merchantAppDetails';
+import { useAppDetail } from '../../composables/useAppDetail';
+import { MerchantAppService } from '../../services/merchant-app';
 import useModalManager from '../../stores/useModalManager.ts';
 import RedirectUrlModal from '../../components/common/modals/app marchandes/RedirectUrlModal.vue';
 
@@ -79,9 +91,25 @@ const route = useRoute();
 const router = useRouter();
 const modal = useModalManager()
 
-const app = computed(() => appRows.find(row => row.id === Number(route.params.id)));
+const { app, redirectUrls: urls, loading, error, reload } = useAppDetail()
 
-const urls = computed(() => app.value ? redirectUrlsByApp[app.value.id] ?? [] : [])
+/**
+ * Le backend n'expose que le remplacement complet de la liste
+ * (PUT /:id/redirect-urls) : on renvoie donc toutes les URLs sauf celle-ci.
+ */
+async function removeRedirectUrl(urlId: number | string) {
+    if (!app.value) return
+    try {
+        const remaining = urls.value
+            .filter(entry => entry.id !== urlId)
+            .map(entry => ({ url: entry.url, type: entry.type }))
+
+        await MerchantAppService.updateRedirectUrls(String(app.value.id), remaining)
+        await reload()
+    } catch (err: any) {
+        error.value = err?.message || "Échec du retrait de l'URL de redirection"
+    }
+}
 
 const counts = computed(() => ({
     succes: urls.value.filter(u => u.type === 'succes').length,
@@ -91,6 +119,9 @@ const counts = computed(() => ({
 
 function openRedirectUrlForm() {
     if (!app.value) return
-    modal.openFormModal(RedirectUrlModal, { appId: app.value.id })
+    modal.openFormModal(RedirectUrlModal, {
+        appId: String(app.value.id),
+        currentUrls: urls.value,
+    })
 }
 </script>

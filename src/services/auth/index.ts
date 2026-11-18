@@ -1,6 +1,30 @@
 import api from "../api";
+import { request } from "../api/request";
 
 export class AuthService {
+
+    /** Révoque le refresh token et efface les cookies httpOnly côté serveur. */
+    static async logout() {
+        return request<null>(
+            "Échec de la déconnexion",
+            () => api.post("/auth/client/logout")
+        )
+    }
+
+    static async changePassword(oldPassword: string, newPassword: string) {
+        return request<unknown>(
+            "Échec du changement de mot de passe",
+            () => api.patch("/auth/change-password", { oldPassword, newPassword })
+        )
+    }
+
+    /** Remplacement du mot de passe temporaire attribué à la création du compte. */
+    static async forceChangePassword(newPassword: string) {
+        return request<unknown>(
+            "Échec du changement de mot de passe",
+            () => api.patch("/auth/force-change-password", { newPassword })
+        )
+    }
 
     static async Login(email: string, password: string) {
         if (!email || !password) {

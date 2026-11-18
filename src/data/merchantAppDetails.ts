@@ -12,6 +12,8 @@ export interface ApiKey {
     creeLe: string
     creeLeTs: number
     derniereUtilisation: string
+    /** Horodatage de la dernière utilisation, 0 si jamais utilisée. */
+    derniereUtilisationTs?: number
     expireLe?: string
 }
 

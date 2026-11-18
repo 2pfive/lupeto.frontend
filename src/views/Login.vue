@@ -223,7 +223,7 @@
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import loginIllustration from '../assets/login.png';
 import LucidIcon from '../components/common/icon/LucidIcon.vue';
 import FormField from '../components/common/forms/FormField.vue';
@@ -232,7 +232,24 @@ import ButtonGoogleSignIn from '../components/common/buttons/ButtonGoogleSignIn.
 import { useAuthStore } from '../stores/auth';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
+
+/**
+ * Après connexion : mot de passe temporaire > absence de workspace >
+ * page demandée avant la redirection vers /login (?redirect=) > dashboard.
+ */
+function goAfterLogin(hasWorkspace: boolean, mustChangePassword: boolean) {
+    if (mustChangePassword) return router.push({ name: 'force-password' });
+    if (!hasWorkspace) return router.push({ name: 'workspace-config' });
+
+    const redirect = route.query.redirect;
+    // uniquement un chemin interne, jamais une URL externe
+    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+        return router.push(redirect);
+    }
+    return router.push({ name: 'dashboard' });
+}
 
 const googleLoading = ref(false);
 const googleError = ref('');
@@ -243,7 +260,7 @@ async function handleGoogleCredential(idToken: string) {
     const session = await authStore.loginWithGoogle(idToken);
     googleLoading.value = false;
     if (session) {
-        router.push({ name: session.workspace ? 'dashboard' : 'workspace-config' });
+        goAfterLogin(Boolean(session.workspace), false);
     } else {
         googleError.value = authStore.error;
     }
@@ -269,7 +286,8 @@ const features = [
 const form = reactive({
     prenom: '',
     nom: '',
-    email: '',
+    // pré-rempli après l'acceptation d'une invitation (?email=)
+    email: typeof route.query.email === 'string' ? route.query.email : '',
     entreprise: '',
     password: '',
     confirmPassword: '',
@@ -330,7 +348,7 @@ async function handleSubmit() {
     formLoading.value = false;
 
     if (session) {
-        router.push({ name: session.workspace ? 'dashboard' : 'workspace-config' });
+        goAfterLogin(Boolean(session.workspace), session.user.is_temporary_password === true);
     } else {
         formError.value = authStore.error;
     }

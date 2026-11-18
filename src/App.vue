@@ -17,11 +17,15 @@ const router = useRouter()
 
 onMounted(async () => {
   const session = await authUser.fetchCurrentUser()
-  if (session && !authUser.hasWorkspace && router.currentRoute.value.name !== 'workspace-config') {
+  await router.isReady()
+  const current = router.currentRoute.value
+  const requiresAuth = current.matched.some((r) => r.meta.requiresAuth)
+
+  // Les pages publiques (ex: acceptation d'invitation) ne sont pas concernées.
+  if (session && requiresAuth && !authUser.hasWorkspace && !authUser.user?.is_temporary_password
+    && current.name !== 'workspace-config') {
     await router.replace({ name: 'workspace-config' })
   }
-  console.log("utisateur",authUser.user);
-  
 })
 
 </script>

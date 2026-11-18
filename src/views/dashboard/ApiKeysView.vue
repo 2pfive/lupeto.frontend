@@ -1,11 +1,22 @@
 <template>
     <main class="p-5 w-full flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto">
-        <template v-if="app">
+        <div v-if="loading && !app" class="flex flex-col items-center justify-center gap-3 py-24">
+            <ThreeDotsBounceIcon height="2.5em" class="text-primary" />
+            <span class="text-xs font-semibold text-muted">Chargement de l'application…</span>
+        </div>
+
+        <template v-else-if="app">
             <button type="button" @click="router.push({ name: 'app-details', params: { id: app.id } })"
                 class="flex items-center gap-2 text-xs font-semibold text-muted hover:text-primary cursor-pointer w-fit">
                 <LucidIcon name="ArrowLeft" :size="14"></LucidIcon>
                 Retour à l'application
             </button>
+
+            <div v-if="error"
+                class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
+                <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
+                <span>{{ error }}</span>
+            </div>
 
             <div class="flex items-center justify-between flex-wrap gap-4">
                 <div class="flex items-center gap-3">
@@ -71,8 +82,8 @@
                     <span class="text-muted">{{ value ?? '—' }}</span>
                 </template>
 
-                <template #actions>
-                    <ActionsMenu :items="revokeMenuItems" />
+                <template #actions="{ row }">
+                    <ActionsMenu :items="menuItemsFor(row as ApiKey)" />
                 </template>
             </DataTableComponent>
         </template>
@@ -91,6 +102,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import CodeChip from '../../components/common/tags/CodeChip.vue';
@@ -101,8 +113,10 @@ import TableFilterSelect from '../../components/common/tables/TableFilterSelect.
 import type { TableColumn } from '../../components/common/tables/TableComponent.vue';
 import ActionsMenu, { type ActionMenuItem } from '../../components/common/menu/ActionsMenu.vue';
 import ApiKeyRevealCell from '../../components/common/appDetails/ApiKeyRevealCell.vue';
-import { appRows, type Environnement } from '../../data/merchantApps';
-import { apiKeysByApp, apiKeyEnvLabel, apiKeyStatusTheme, type ApiKey, type ApiKeyStatus } from '../../data/merchantAppDetails';
+import type { Environnement } from '../../data/merchantApps';
+import { apiKeyEnvLabel, apiKeyStatusTheme, type ApiKey, type ApiKeyStatus } from '../../data/merchantAppDetails';
+import { useAppDetail } from '../../composables/useAppDetail';
+import { ApiKeyService } from '../../services/api-keys';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
 import ApiKeyDetailsModal from '../../components/common/modals/app marchandes/ApiKeysDetails.vue';
@@ -111,12 +125,9 @@ const route = useRoute();
 const router = useRouter();
 const modal = useModalManager()
 
-const app = computed(() => appRows.find(row => row.id === Number(route.params.id)));
+const { app, apiKeys, loading, error, reload } = useAppDetail()
 
-const keys = computed(() => {
-    if (!app.value) return []
-    return [...(apiKeysByApp[app.value.id] ?? [])].sort((a, b) => b.creeLeTs - a.creeLeTs)
-})
+const keys = apiKeys
 
 const counts = computed(() => ({
     sandbox: keys.value.filter(k => k.environnement === 'SANDBOX').length,
@@ -154,13 +165,43 @@ const columns: TableColumn[] = [
     { key: 'actions', label: 'Actions' },
 ]
 
-const revokeMenuItems: ActionMenuItem[] = [
-    { label: 'Révoquer la clé', icon: 'Trash2', danger: true },
-]
+async function revokeKey(key: ApiKey) {
+    try {
+        await ApiKeyService.revoke(String(key.id))
+        await reload()
+    } catch (err: any) {
+        error.value = err?.message || "Échec de la révocation de la clé API"
+    }
+}
+
+async function deleteKey(key: ApiKey) {
+    try {
+        await ApiKeyService.remove(String(key.id))
+        await reload()
+    } catch (err: any) {
+        error.value = err?.message || "Échec de la suppression de la clé API"
+    }
+}
+
+/**
+ * Le backend n'autorise la suppression definitive que d'une cle revoquee
+ * ou expiree ; une cle active doit d'abord etre revoquee.
+ */
+function menuItemsFor(key: ApiKey): ActionMenuItem[] {
+    if (key.status === 'active') {
+        return [{ label: 'Révoquer la clé', icon: 'Trash2', danger: true, onSelect: () => revokeKey(key) }]
+    }
+
+    return [{ label: 'Supprimer définitivement', icon: 'Trash2', danger: true, onSelect: () => deleteKey(key) }]
+}
 
 function openApiKeyForm() {
     if (!app.value) return
-    modal.openFormModal(ApiKeyModal, { appId: app.value.id })
+    modal.openFormModal(ApiKeyModal, {
+        appId: String(app.value.id),
+        appName: app.value.nom,
+        appCode: app.value.code,
+    })
 }
 
 const openApiKeyDetails = (apiKey: ApiKey) => {

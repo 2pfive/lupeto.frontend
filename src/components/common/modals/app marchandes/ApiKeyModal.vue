@@ -8,13 +8,21 @@ import RadioButton from '../../forms/RadioButton.vue';
 import SelectInput from '../../forms/SelectInput.vue';
 import LucidIcon from '../../icon/LucidIcon.vue';
 import GeneratedSecretField from '../../forms/GeneratedSecretField.vue';
+import DownloadCredentialsButton from '../../buttons/DownloadCredentialsButton.vue';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import useModalManager from '../../../../stores/useModalManager.ts';
 import { ApiKeyService, type ApiKeyEnvironment } from '../../../../services/api-keys';
+import type { ApiKeyCredentials } from '../../../../utils/credentials';
 
-const props = defineProps<{ appId: string }>()
+const props = defineProps<{
+    appId: string
+    appName?: string
+    appCode?: string
+}>()
 
 const modal = useModalManager()
+
+const baseUrl = 'https://lupetopay/api/v1/sandbox'
 
 const expirationOptions = [
     {
@@ -44,7 +52,7 @@ const form = reactive({
 const viewmode = ref('form')
 const loading = ref(false)
 const error = ref('')
-const generatedKeys = ref({ publicKey: '', secretKey: '' })
+const credentials = ref<ApiKeyCredentials>({ publicKey: '', secretKey: '' })
 
 const canSubmit = computed(() => form.credentialName.trim().length > 0 && !loading.value)
 
@@ -60,9 +68,15 @@ async function handlePrimaryAction() {
                 credentials_name: form.credentialName.trim(),
                 expires_in_days: Number(form.expiration),
             })
-            generatedKeys.value = {
+            credentials.value = {
+                applicationName: props.appName,
+                applicationCode: props.appCode,
+                credentialName: form.credentialName.trim(),
+                environment: response.data.environment,
+                baseUrl,
                 publicKey: response.data.public_key,
                 secretKey: response.data.secret,
+                expiresAt: response.data.expires_at ?? null,
             }
             viewmode.value = 'form2'
         } catch (err: any) {
@@ -79,7 +93,7 @@ async function handlePrimaryAction() {
         <Transition name="step" mode="out-in">
             <form class="w-full flex flex-col gap-5" v-if="viewmode == 'form'" key="form">
                 <FormField label="Base Url">
-                    <ReadonlyCopyField value="https://lupetopay/api/v1/sandbox"></ReadonlyCopyField>
+                    <ReadonlyCopyField :value="baseUrl"></ReadonlyCopyField>
                 </FormField>
                 <div v-if="error"
                     class="flex items-start gap-2 bg-error-soft text-error rounded-xs px-3 py-2.5 text-[11px] font-medium">
@@ -101,12 +115,13 @@ async function handlePrimaryAction() {
             </form>
             <div class="w-full flex flex-col gap-5" v-else key="form2">
                 <FormField label="Base Url">
-                    <ReadonlyCopyField value="https://lupetopay/api/v1/sandbox"></ReadonlyCopyField>
+                    <ReadonlyCopyField :value="baseUrl"></ReadonlyCopyField>
                 </FormField>
-                <GeneratedSecretField label="Clé publique (Public Key)" :value="generatedKeys.publicKey">
+                <GeneratedSecretField label="Clé publique (Public Key)" :value="credentials.publicKey">
                 </GeneratedSecretField>
-                <GeneratedSecretField label="Clé secrète (Secret Key)" :value="generatedKeys.secretKey">
+                <GeneratedSecretField label="Clé secrète (Secret Key)" :value="credentials.secretKey">
                 </GeneratedSecretField>
+                <DownloadCredentialsButton :credentials="credentials" />
                 <div
                     class="flex items-start gap-2 bg-[var(--color-primary-soft)] text-primary rounded-xs px-3 py-2.5 text-[11px] font-medium">
                     <LucidIcon name="Info" :size="14" class="shrink-0 mt-0.5" />

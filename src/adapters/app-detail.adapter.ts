@@ -84,12 +84,22 @@ export function adaptApiKeyToUi(record: ApiKeyLike): ApiKey {
         creeLe: formatDateTime(record.created_at),
         creeLeTs: record.created_at ? new Date(record.created_at).getTime() : 0,
         derniereUtilisation: record.last_usage ? formatDateTime(record.last_usage) : 'Jamais',
+        derniereUtilisationTs: record.last_usage ? new Date(record.last_usage).getTime() : 0,
         expireLe: record.expires_at ? formatDateTime(record.expires_at) : undefined,
     };
 }
 
+/**
+ * Tri d'affichage des clés API : la plus récente d'abord, et à date de
+ * création égale, la plus récemment utilisée.
+ */
+export function compareApiKeysByRecency(a: ApiKey, b: ApiKey): number {
+    if (b.creeLeTs !== a.creeLeTs) return b.creeLeTs - a.creeLeTs;
+    return (b.derniereUtilisationTs ?? 0) - (a.derniereUtilisationTs ?? 0);
+}
+
 export function adaptApiKeysToUi(records: ApiKeyLike[]): ApiKey[] {
-    return records.map(adaptApiKeyToUi);
+    return records.map(adaptApiKeyToUi).sort(compareApiKeysByRecency);
 }
 
 export function adaptRedirectUrlToUi(row: BackendRedirectUrl): RedirectUrl {

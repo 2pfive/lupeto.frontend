@@ -6,19 +6,23 @@ interface ModalState {
   component: Component | null
   props: Record<string, any>
   isOpen: boolean
+  /** false = ni Echap ni le clic sur l'overlay ne ferment la modale. */
+  dismissible: boolean
 }
 
 export const useModalManager = defineStore('modalmanager', () => {
   const formModal = reactive<ModalState>({
     component: null,
     props: {},
-    isOpen: false
+    isOpen: false,
+    dismissible: true
   })
 
   const dynamicModal = reactive<ModalState>({
     component: null,
     props: {},
-    isOpen: false
+    isOpen: false,
+    dismissible: true
   })
 
   const openFormModal = (component: Component, props: Record<string, any> = {}) => {
@@ -34,7 +38,16 @@ export const useModalManager = defineStore('modalmanager', () => {
   const openDynamicModal = (component: Component, props: Record<string, any> = {}) => {
     dynamicModal.component = markRaw(component)
     dynamicModal.props = props
+    dynamicModal.dismissible = true
     dynamicModal.isOpen = true
+  }
+
+  /**
+   * Permet a une modale dynamique de reprendre la main sur sa fermeture,
+   * par exemple pour demander confirmation avant d'abandonner un formulaire.
+   */
+  const setDynamicDismissible = (value: boolean) => {
+    dynamicModal.dismissible = value
   }
 
   const closeDynamicModal = () => {
@@ -47,7 +60,8 @@ export const useModalManager = defineStore('modalmanager', () => {
     openFormModal,
     closeFormModal,
     openDynamicModal,
-    closeDynamicModal
+    closeDynamicModal,
+    setDynamicDismissible
   }
 })
 

@@ -53,12 +53,15 @@ function countActiveApiKeys(app: MerchantAppDTO): number {
     }).length;
 }
 
-export function adaptMerchantAppToRow(app: MerchantAppDTO): AppRow {
+/** Table id de compte -> nom affichable (membres du workspace). */
+export type AccountNames = Record<string, string>;
+
+export function adaptMerchantAppToRow(app: MerchantAppDTO, names: AccountNames = {}): AppRow {
     return {
         id: app.id,
         nom: app.name,
         code: app.code,
-        creePar: app.created_by || '—',
+        creePar: (app.created_by && names[app.created_by]) || (app.created_by ? 'Ancien membre' : '—'),
         environnement: mapEnvironment(app.environment),
         statut: mapStatus(app.status),
         clesApi: app.apiKeys?.length ?? 0,
@@ -87,6 +90,6 @@ export function adaptMerchantAppToRow(app: MerchantAppDTO): AppRow {
     };
 }
 
-export function adaptMerchantAppsToRows(applications: MerchantAppDTO[]): AppRow[] {
-    return applications.map(adaptMerchantAppToRow);
+export function adaptMerchantAppsToRows(applications: MerchantAppDTO[], names: AccountNames = {}): AppRow[] {
+    return applications.map((app) => adaptMerchantAppToRow(app, names));
 }

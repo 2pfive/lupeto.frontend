@@ -12,7 +12,7 @@
             <button type="button" @click="copy"
                 class="flex items-center gap-1.5 text-[10px] font-semibold text-light hover:text-white cursor-pointer">
                 <component :is="copied ? Check : Copy" :size="12" :class="copied ? 'text-success' : ''" />
-                {{ copied ? 'Copié' : 'Copier' }}
+                {{ failed ? 'Copie impossible' : copied ? 'Copié' : 'Copier' }}
             </button>
         </div>
         <pre class="p-3 text-[11px] leading-relaxed font-mono text-white/90 overflow-x-auto scrollbar-thin-primary"><code>{{ code }}</code></pre>
@@ -22,6 +22,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Check, Copy } from 'lucide-vue-next';
+import { copyText } from '../../utils/clipboard';
 
 const props = defineProps<{
     code: string
@@ -33,14 +34,12 @@ const props = defineProps<{
 defineEmits<{ 'update:tab': [value: string] }>()
 
 const copied = ref(false)
+const failed = ref(false)
 
 async function copy() {
-    try {
-        await navigator.clipboard.writeText(props.code)
-        copied.value = true
-        setTimeout(() => { copied.value = false }, 1500)
-    } catch {
-        // presse-papiers indisponible (contexte non sécurisé) : rien à signaler
-    }
+    const ok = await copyText(props.code)
+    copied.value = ok
+    failed.value = !ok
+    setTimeout(() => { copied.value = false; failed.value = false }, 1500)
 }
 </script>

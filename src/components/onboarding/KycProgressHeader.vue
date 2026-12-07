@@ -16,19 +16,9 @@
             </div>
         </div>
 
-        <ol class="grid grid-cols-2 md:grid-cols-4 gap-2">
-            <li v-for="(step, index) in KYC_STEPS" :key="step.value"
-                class="flex items-center gap-2 rounded-xs border px-3 py-2 text-[11px] font-semibold"
-                :class="index < currentStepIndex
-                    ? 'border-transparent bg-[var(--color-success-soft)] text-[var(--color-success-strong)]'
-                    : index === currentStepIndex
-                        ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-primary'
-                        : 'border-default text-light'">
-                <Check v-if="index < currentStepIndex" :size="13" class="shrink-0" />
-                <span v-else class="w-4 h-4 rounded-full border flex items-center justify-center text-[9px] shrink-0">{{ index + 1 }}</span>
-                <span class="truncate">{{ step.label }}</span>
-            </li>
-        </ol>
+        <div class="border-y border-default py-5 -mx-4 px-4">
+            <KycStepTimeline :current-index="currentStepIndex" :status="kyc.status" />
+        </div>
 
         <div class="flex flex-col gap-1.5">
             <div class="flex items-center justify-between text-[11px] font-semibold">
@@ -44,8 +34,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Check } from 'lucide-vue-next';
 import TagComponent from '../common/tags/TagComponent.vue';
+import KycStepTimeline from './KycStepTimeline.vue';
 import type { MerchantOnboarding } from '../../services/partner';
 import { DEMANDE_STATUS, KYC_STATUS, KYC_STEPS } from '../../utils/kyc';
 

@@ -15,11 +15,11 @@ export const KYC_STATUS: Record<KycStatus, StatusDisplay> = {
     REJECTED: { label: 'Rejeté', color: 'error' },
 }
 
-export const KYC_STEPS: { value: KycStep; label: string }[] = [
-    { value: 'DOCUMENT_COLLECTION', label: 'Collecte des pièces' },
-    { value: 'DOCUMENT_VERIFICATION', label: 'Vérification' },
-    { value: 'COMPLIANCE_REVIEW', label: 'Conformité' },
-    { value: 'FINAL_DECISION', label: 'Décision finale' },
+export const KYC_STEPS: { value: KycStep; label: string; description: string }[] = [
+    { value: 'DOCUMENT_COLLECTION', label: 'Collecte des pièces', description: 'Dépôt des pièces justificatives demandées.' },
+    { value: 'DOCUMENT_VERIFICATION', label: 'Vérification', description: 'Contrôle des documents par LupétoPay.' },
+    { value: 'COMPLIANCE_REVIEW', label: 'Conformité', description: 'Analyse de conformité du dossier.' },
+    { value: 'FINAL_DECISION', label: 'Décision finale', description: 'Validation ou refus du dossier marchand.' },
 ]
 
 export const DEMANDE_STATUS: Record<DemandeStatut, StatusDisplay> = {

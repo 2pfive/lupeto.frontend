@@ -5,6 +5,8 @@
  * (backend/services/payment-service) et le PDF « LupetoPay_API_Paiement_v1 ».
  */
 
+import type { PaymentStatus } from '../services/payment'
+
 export const API_BASE_URL: string = import.meta.env.VITE_BASE_URL || 'https://api.lupetopay.com/api/v1'
 
 /** Fichier servi depuis /public. */
@@ -31,6 +33,8 @@ export interface DocEndpoint {
     paramsTitle: string
     params: DocParam[]
     body?: Record<string, unknown>
+    /** Affiche la liste des codes opérateur (champ `operator`). */
+    showOperatorCodes?: boolean
     /** Chemin utilisé dans les exemples (identifiants fictifs remplis). */
     examplePath: string
     response: { status: string; body: string }
@@ -109,7 +113,7 @@ export const ENDPOINTS: DocEndpoint[] = [
             { name: 'currency', type: 'string', required: false, description: 'Code ISO 4217. XAF par défaut.' },
             { name: 'payer.msisdn', type: 'string', required: true, description: 'Numéro Mobile Money du payeur (ex. 242069371929).' },
             { name: 'merchant_reference', type: 'string', required: true, description: 'Votre référence unique (64 caractères max). Clé d\'idempotence : un rejeu ne débite pas deux fois.' },
-            { name: 'operator', type: 'string', required: false, description: 'Code opérateur (MTN_CG). Déduit du numéro s\'il est absent.' },
+            { name: 'operator', type: 'string', required: false, description: 'Code opérateur (voir la liste ci-dessous). Déduit du numéro s\'il est absent.' },
             { name: 'description', type: 'string', required: false, description: '160 caractères max, affichée au payeur. Corps encodé en UTF-8.' },
             { name: 'metadata', type: 'objet', required: false, description: 'Données libres renvoyées telles quelles (2 Ko max).' },
         ],
@@ -121,6 +125,7 @@ export const ENDPOINTS: DocEndpoint[] = [
             description: 'Commande #123',
             metadata: { customer_id: 'C-981' },
         },
+        showOperatorCodes: true,
         examplePath: '/payment/collections',
         response: {
             status: '201 Created',
@@ -165,6 +170,34 @@ export const ENDPOINTS: DocEndpoint[] = [
             body: '{\n  "success": true,\n  "data": {\n    "items": [ { "id": "...", "status": "SUCCESSFUL" } ],\n    "page": 1,\n    "page_size": 20,\n    "total": 42\n  },\n  "message": "Paiements récupérés"\n}',
         },
     },
+]
+
+export interface OperatorDoc {
+    code: string
+    name: string
+    country: string
+    currency: string
+    available: boolean
+}
+
+/** Valeurs acceptées par le champ `operator` de POST /payment/collections. */
+export const OPERATOR_DOCS: OperatorDoc[] = [
+    { code: 'MTN_CG', name: 'MTN Mobile Money', country: 'Congo (+242), numéros 06…', currency: 'XAF', available: true },
+    { code: 'AIRTEL_CG', name: 'Airtel Money', country: 'Congo (+242), numéros 05… / 04…', currency: 'XAF', available: false },
+]
+
+export interface PaymentStatusDoc {
+    status: PaymentStatus
+    final: boolean
+    description: string
+}
+
+export const PAYMENT_STATUS_DOCS: PaymentStatusDoc[] = [
+    { status: 'PENDING', final: false, description: "Enregistré, pas encore transmis à l'opérateur (retransmis automatiquement)." },
+    { status: 'PROCESSING', final: false, description: 'Transmis : en attente de la validation du payeur sur son téléphone.' },
+    { status: 'SUCCESSFUL', final: true, description: "Paiement confirmé par l'opérateur." },
+    { status: 'FAILED', final: true, description: 'Refusé ou impossible. Le motif est dans failure.code.' },
+    { status: 'EXPIRED', final: true, description: "Aucune réponse finale de l'opérateur dans les 30 minutes." },
 ]
 
 export interface ApiErrorDoc {

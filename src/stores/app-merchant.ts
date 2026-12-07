@@ -13,6 +13,8 @@ import {
     mapStatus,
 } from "../adapters/merchant-app.adapter";
 import type { AppRow } from "../data/merchantApps";
+import { WorkspaceService } from "../services/workspace";
+import type { AccountNames } from "../adapters/merchant-app.adapter";
 
 
 export const useAppStore = defineStore('app-merchant', () => {
@@ -23,6 +25,21 @@ export const useAppStore = defineStore('app-merchant', () => {
     const creating = ref(false);
     const createError = ref('');
     const selectedApp = ref<AppRow>()
+    // id de compte -> « Prénom Nom », pour afficher « Créée par » sans exposer d'UUID
+    const accountNames = ref<AccountNames>({})
+
+    async function loadAccountNames(workspace_id: string) {
+        try {
+            const { data } = await WorkspaceService.getWorkspaceById(workspace_id)
+            const names: AccountNames = {}
+            for (const account of [data.owner, ...data.members.map((m) => m.account)]) {
+                if (account?.id) names[account.id] = `${account.firstname} ${account.lastname}`.trim() || account.email
+            }
+            accountNames.value = names
+        } catch {
+            // non bloquant : sans les noms, la colonne affiche « Ancien membre »
+        }
+    }
     const summary = computed(() => {
         const total = appList.value.length;
         const active = appList.value.filter((app) => app.statut === 'valide').length;
@@ -66,7 +83,8 @@ export const useAppStore = defineStore('app-merchant', () => {
             const apiResponse = await MerchantAppService.getAll(workspace_id)
 
             if (!apiResponse.data.items) throw new Error("Erreur lors de la récupération des applications marchandes")
-            appList.value = adaptMerchantAppsToRows(apiResponse.data.items)
+            await loadAccountNames(workspace_id)
+            appList.value = adaptMerchantAppsToRows(apiResponse.data.items, accountNames.value)
             return appList.value
         } catch (err: any) {
             error.value = err.message || "Échec de la connexion Google";
@@ -82,7 +100,7 @@ export const useAppStore = defineStore('app-merchant', () => {
         try {
             const apiResponse = await MerchantAppService.create(dto)
             if (!apiResponse.data?.id) throw new Error("L'application créée n'a pas été retournée par le serveur")
-            const row = adaptMerchantAppToRow(apiResponse.data)
+            const row = adaptMerchantAppToRow(apiResponse.data, accountNames.value)
             appList.value.unshift(row)
             return apiResponse.data
         } catch (err: any) {
@@ -166,7 +184,7 @@ export const useAppStore = defineStore('app-merchant', () => {
             // L'API ne renvoie pas les relations : on preserve les compteurs
             // deja connus pour cette ligne.
             appList.value[index] = {
-                ...adaptMerchantAppToRow(updated),
+                ...adaptMerchantAppToRow(updated, accountNames.value),
                 clesApi: previous.clesApi,
                 apiKeysActive: previous.apiKeysActive,
                 avatarIndex: previous.avatarIndex,

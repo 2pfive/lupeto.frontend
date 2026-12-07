@@ -8,29 +8,20 @@
                     {{ endpoint.authenticated ? 'Token requis' : 'Sans token' }}
                 </TagComponent>
             </div>
-            <h5 class="text-sm font-extrabold text-main">{{ endpoint.title }}</h5>
-            <p class="text-xs text-muted leading-relaxed">{{ endpoint.description }}</p>
+            <h5 class="text-base font-extrabold text-main">{{ endpoint.title }}</h5>
+            <p class="text-xs text-muted leading-relaxed max-w-3xl">{{ endpoint.description }}</p>
         </div>
 
         <div class="flex flex-col gap-2">
             <span class="text-xs font-bold text-main">{{ endpoint.paramsTitle }}</span>
-            <div class="border border-default rounded-xs divide-y divide-[var(--color-border-light)]">
-                <div v-for="param in endpoint.params" :key="param.name" class="flex gap-3 px-3 py-2 text-[11px]">
-                    <div class="w-40 shrink-0 flex flex-col gap-0.5">
-                        <span class="font-mono font-bold text-primary break-all">{{ param.name }}</span>
-                        <span class="text-light">
-                            {{ param.type }} · {{ param.required ? 'obligatoire' : 'facultatif' }}
-                        </span>
-                    </div>
-                    <span class="text-muted leading-relaxed">{{ param.description }}</span>
-                </div>
-            </div>
+            <ParamsTable :params="endpoint.params" />
         </div>
+
+        <OperatorCodesTable v-if="endpoint.showOperatorCodes" />
 
         <div class="flex flex-col gap-2">
             <span class="text-xs font-bold text-main">Exemple de requête</span>
-            <CodeBlock :code="example" :tabs="LANGUAGES" :active-tab="language"
-                @update:tab="language = $event as DocLanguage" />
+            <EndpointExample :endpoint="endpoint" />
         </div>
 
         <div class="flex flex-col gap-2">
@@ -44,21 +35,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import TagComponent from '../common/tags/TagComponent.vue';
 import CodeBlock from './CodeBlock.vue';
+import EndpointExample from './EndpointExample.vue';
 import MethodBadge from './MethodBadge.vue';
-import { buildExample, type DocEndpoint, type DocLanguage } from '../../data/apiDocs';
+import OperatorCodesTable from './OperatorCodesTable.vue';
+import ParamsTable from './ParamsTable.vue';
+import type { DocEndpoint } from '../../data/apiDocs';
 
-const props = defineProps<{
+defineProps<{
     endpoint: DocEndpoint
 }>()
-
-const LANGUAGES = [
-    { label: 'cURL', value: 'curl' },
-    { label: 'JavaScript', value: 'javascript' },
-]
-
-const language = ref<DocLanguage>('curl')
-const example = computed(() => buildExample(props.endpoint, language.value))
 </script>

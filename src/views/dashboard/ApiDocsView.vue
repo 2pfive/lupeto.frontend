@@ -7,6 +7,10 @@
                 <Download :size="14" />
                 Télécharger le PDF
             </a>
+            <ButtonOutline @click="router.push({ name: 'api-guide' })">
+                <BookOpenText :size="14" />
+                Guide d'intégration
+            </ButtonOutline>
             <ButtonOutline @click="goToKeys">
                 <KeyRound :size="14" />
                 Mes clés API
@@ -32,15 +36,14 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-4">
+            <!-- La liste reste visible pendant le défilement de la fiche -->
+            <div class="lg:col-span-3 lg:sticky lg:top-0">
                 <DetailPanel title="Endpoints">
                     <EndpointList :endpoints="ENDPOINTS" :selected-id="selectedId" @select="selectedId = $event" />
                 </DetailPanel>
             </div>
-            <div class="lg:col-span-8">
-                <DetailPanel :title="selected.title">
-                    <EndpointDetail :key="selected.id" :endpoint="selected" />
-                </DetailPanel>
+            <div class="lg:col-span-9 bg-white border border-default rounded-xs p-5 min-w-0">
+                <EndpointDetail :key="selected.id" :endpoint="selected" />
             </div>
         </div>
 
@@ -51,10 +54,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { BookOpen, Download, KeyRound } from 'lucide-vue-next';
+import { BookOpen, BookOpenText, Download, KeyRound } from 'lucide-vue-next';
 import PageHeader from '../../components/common/layout/PageHeader.vue';
-import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import DetailPanel from '../../components/common/appDetails/DetailPanel.vue';
+import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import ReadonlyCopyField from '../../components/common/forms/ReadonlyCopyField.vue';
 import InfoCard from '../../components/docs/InfoCard.vue';
 import EndpointList from '../../components/docs/EndpointList.vue';

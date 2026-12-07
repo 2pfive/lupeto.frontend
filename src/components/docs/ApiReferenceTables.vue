@@ -2,11 +2,11 @@
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
         <DetailPanel title="Statuts d'un paiement">
             <div class="flex flex-col divide-y divide-[var(--color-border-light)]">
-                <div v-for="row in statuses" :key="row.status" class="flex items-start gap-3 py-2.5">
-                    <div class="w-28 shrink-0 flex flex-col gap-1">
-                        <span class="font-mono text-[11px] font-bold text-main">{{ row.status }}</span>
+                <div v-for="row in statuses" :key="row.status" class="flex items-center gap-3 py-2.5">
+                    <span class="w-24 shrink-0 font-mono text-[11px] font-bold text-main">{{ row.status }}</span>
+                    <div class="w-20 shrink-0">
                         <TagComponent :color="PAYMENT_STATUS[row.status].color">
-                            {{ row.final ? 'Statut final' : 'En cours' }}
+                            {{ row.final ? 'Final' : 'En cours' }}
                         </TagComponent>
                     </div>
                     <span class="text-[11px] text-muted leading-relaxed">{{ row.description }}</span>
@@ -52,15 +52,6 @@
 import DetailPanel from '../common/appDetails/DetailPanel.vue';
 import AlertMessage from '../common/feedback/AlertMessage.vue';
 import TagComponent from '../common/tags/TagComponent.vue';
-import { API_ERRORS, SANDBOX_NUMBERS } from '../../data/apiDocs';
+import { API_ERRORS, PAYMENT_STATUS_DOCS as statuses, SANDBOX_NUMBERS } from '../../data/apiDocs';
 import { PAYMENT_STATUS } from '../../utils/payments';
-import type { PaymentStatus } from '../../services/payment';
-
-const statuses: { status: PaymentStatus; final: boolean; description: string }[] = [
-    { status: 'PENDING', final: false, description: "Enregistré, pas encore transmis à l'opérateur (retransmis automatiquement)." },
-    { status: 'PROCESSING', final: false, description: 'Transmis : en attente de la validation du payeur sur son téléphone.' },
-    { status: 'SUCCESSFUL', final: true, description: "Paiement confirmé par l'opérateur." },
-    { status: 'FAILED', final: true, description: 'Refusé ou impossible. Le motif est dans failure.code.' },
-    { status: 'EXPIRED', final: true, description: "Aucune réponse finale de l'opérateur dans les 30 minutes." },
-]
 </script>

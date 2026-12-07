@@ -1,0 +1,193 @@
+/**
+ * Contenu rédactionnel du « Guide d'intégration » (page /dashboard/documentation/guide).
+ * Il reprend le PDF « LupetoPay_API_Paiement_v1 » ; les endpoints, erreurs et
+ * statuts viennent de apiDocs.ts pour rester cohérents avec la page de référence.
+ * Les segments entre `accents graves` sont rendus en code.
+ */
+
+import { OPERATOR_DOCS } from './apiDocs'
+
+export interface GuideSectionMeta {
+    id: string
+    title: string
+}
+
+export const GUIDE_SECTIONS: GuideSectionMeta[] = [
+    { id: 'guide-intro', title: 'Introduction' },
+    { id: 'guide-environnements', title: 'Opérateurs et environnements' },
+    { id: 'guide-auth', title: '1. Authentification' },
+    { id: 'guide-creer', title: '2. Créer un paiement' },
+    { id: 'guide-consulter', title: '3. Consulter les paiements' },
+    { id: 'guide-objet', title: "4. L'objet Paiement et ses statuts" },
+    { id: 'guide-idempotence', title: '5. Idempotence et nouvelles tentatives' },
+    { id: 'guide-erreurs', title: '6. Erreurs' },
+    { id: 'guide-sandbox', title: '7. Tester en sandbox' },
+    { id: 'guide-exemple', title: '8. Exemple complet' },
+    { id: 'guide-pratiques', title: '9. Bonnes pratiques' },
+]
+
+export const INTRO_TEXT = [
+    "L'API LupétoPay permet à votre serveur d'encaisser des paiements Mobile Money. Vous envoyez une demande de paiement "
+    + "(collecte) pour un montant et un numéro de téléphone. Le payeur reçoit une notification de son opérateur et valide "
+    + "le paiement sur son téléphone avec son code secret. Vous suivez ensuite le statut du paiement jusqu'à son issue.",
+]
+
+export const ASYNC_NOTICE =
+    "Le traitement est asynchrone. Une réponse réussie à la création signifie que la demande a été transmise à l'opérateur, "
+    + "pas que le client a payé. Seul le statut `SUCCESSFUL` confirme l'encaissement."
+
+export const INTEGRATION_STEPS: string[][] = [
+    ['1', "Créer une application marchande et une clé API dans le dashboard LupétoPay (clé publique + secret).", 'Dashboard'],
+    ['2', "Échanger la clé et le secret contre un token d'accès valable 1 heure.", '`POST /auth/api-keys/verify`'],
+    ['3', 'Créer la demande de paiement avec le montant, le numéro du payeur et votre référence.', '`POST /payment/collections`'],
+    ['4', "Le payeur valide sur son téléphone (USSD / notification de l'opérateur).", '—'],
+    ['5', 'Consulter le paiement jusqu\'à un statut final (`SUCCESSFUL`, `FAILED` ou `EXPIRED`).', '`GET /payment/collections/{id}`'],
+]
+
+export const OPERATORS: string[][] = OPERATOR_DOCS.map((operator) => [
+    operator.name,
+    '`' + operator.code + '`',
+    operator.country,
+    operator.currency,
+    operator.available ? 'Disponible' : 'Bientôt disponible',
+])
+
+export const ENVIRONMENTS: string[][] = [
+    ['Préfixe de la clé', '`LPSDX-…`', '`LPPRD-…`'],
+    ['Argent réel', 'Non. Paiements simulés sur la sandbox de l\'opérateur.', 'Oui'],
+    ['Prérequis', "Aucun, disponible dès la création de l'application.", 'Dossier KYC validé et application passée en production dans le dashboard.'],
+    ['Visibilité', 'Une clé sandbox ne voit que les paiements sandbox.', 'Une clé de production ne voit que les paiements de production.'],
+]
+
+export const ENVIRONMENTS_NOTE =
+    "Il n'y a qu'une URL de base : c'est la clé utilisée qui détermine si le paiement est réel ou simulé."
+
+export const AUTH_TEXT =
+    "L'API s'appelle uniquement depuis votre serveur. Votre secret ne doit jamais apparaître dans une application mobile, "
+    + "un site web ou un dépôt de code."
+
+export const AUTH_USAGE = [
+    "Le token est valable 1 heure : gardez-le en cache côté serveur et redemandez-en un à l'expiration (réponse `401`).",
+    'Une application suspendue ou désactivée reçoit `403 APPLICATION_DISABLED`, même avec un token valide.',
+    "Une clé de production ne fonctionne que si l'application est passée en production (sinon `403 APPLICATION_NOT_IN_PRODUCTION`).",
+]
+
+export const CREATE_RESPONSES: string[][] = [
+    ['`201 Created`', 'Paiement créé et transmis à l\'opérateur. Le statut est en général `PROCESSING` : le payeur doit valider sur son téléphone.'],
+    ['`200 OK`', 'Une demande avec la même `merchant_reference` et le même montant existe déjà : le paiement existant est renvoyé, rien n\'est débité une seconde fois.'],
+    ['`400`', 'Requête invalide (champ manquant ou mal formé). Voir le `code` d\'erreur.'],
+    ['`401` / `403`', "Token absent, invalide ou expiré, ou application non autorisée."],
+    ['`409`', '`DUPLICATE_REFERENCE` : cette référence a déjà servi pour un paiement d\'un autre montant ou d\'une autre devise.'],
+    ['`422`', "L'opérateur ne peut pas traiter la demande (opérateur indisponible, numéro non rattaché à un opérateur…). Le paiement est enregistré au statut `FAILED` et renvoyé dans `data`."],
+]
+
+export const PAYMENT_FIELDS: string[][] = [
+    ['`id`', 'Identifiant LupétoPay du paiement (UUID). Conservez-le pour vos consultations.'],
+    ['`merchant_reference`', 'Votre référence, telle qu\'envoyée à la création.'],
+    ['`status`', 'Statut courant (voir le tableau ci-dessous).'],
+    ['`amount` / `currency`', 'Montant (chaîne de chiffres) et devise.'],
+    ['`payer.msisdn`', 'Numéro du payeur, normalisé au format international sans « + ».'],
+    ['`operator`', "Opérateur qui a traité la demande (`MTN_CG`…). `null` si aucun n'a pu être déterminé."],
+    ['`failure`', '`null`, ou `{ "code", "reason" }` en cas d\'échec ou d\'expiration.'],
+    ['`operator_transaction_id`', "Référence de la transaction chez l'opérateur. Utile en cas de réclamation."],
+    ['`environment`', '`SANDBOX` ou `PRODUCTION`, selon la clé utilisée.'],
+    ['`created_at` / `completed_at`', "Date de création, et date d'atteinte d'un statut final (`null` tant que le paiement est en cours)."],
+]
+
+export const STATUS_NOTICE =
+    "Les notifications webhook ne sont pas encore disponibles. Consultez `GET /payment/collections/{id}` toutes les 5 à 10 "
+    + "secondes pendant les premières minutes, puis à intervalle plus long. Un paiement à un statut final ne change plus. "
+    + "Ne livrez jamais une commande avant le statut `SUCCESSFUL`."
+
+export const IDEMPOTENCE_TEXT =
+    "La `merchant_reference` identifie votre demande de façon unique pour votre application. Si un appel de création échoue "
+    + "côté réseau (timeout, connexion coupée), renvoyez exactement la même requête avec la même référence :"
+
+export const IDEMPOTENCE_RULES = [
+    'même référence, même montant et même devise : LupétoPay renvoie le paiement existant (`200`) sans débiter une seconde fois le payeur ;',
+    'même référence avec un montant ou une devise différents : refus `409 DUPLICATE_REFERENCE` ;',
+    'pour une nouvelle tentative après un échec définitif (`FAILED`, `EXPIRED`), utilisez une nouvelle référence.',
+]
+
+export const ERROR_TEXT =
+    "En cas d'erreur, la réponse a toujours la même forme. Le champ `code` est stable et destiné à votre code. "
+    + "Le champ `message` est rédigé en français et destiné aux humains."
+
+export const ERROR_EXAMPLE = '{\n  "success": false,\n  "data": null,\n  "message": "payer.msisdn invalide",\n  "code": "INVALID_MSISDN"\n}'
+
+export const FAILURE_TEXT =
+    "Quand un paiement termine en `FAILED` ou `EXPIRED`, le champ `failure.code` reprend le motif de l'opérateur lorsqu'il "
+    + "en fournit un, par exemple `INTERNAL_PROCESSING_ERROR` ou `APPROVAL_REJECTED`. `EXPIRED` indique l'absence de réponse "
+    + "finale dans le délai imparti. Affichez un message générique à votre client et conservez ce code pour le support."
+
+export const SANDBOX_TEXT =
+    "Avec une clé `LPSDX-…`, les paiements sont simulés sur la sandbox de l'opérateur. Aucun argent ne circule et aucune "
+    + "notification n'est envoyée sur un vrai téléphone. Le paiement évolue seul vers son statut final, en général en moins de 30 secondes."
+
+export const SANDBOX_NOTICE =
+    "La sandbox MTN ne traite que des montants en euros : LupétoPay convertit automatiquement la devise pour les tests. "
+    + "Envoyez vos montants en XAF, comme en production. La réponse de l'API reste en XAF."
+
+export const FULL_EXAMPLE_TEXT =
+    "Cet exemple met le token en cache, crée un paiement idempotent puis suit son statut jusqu'à son issue."
+
+export const FULL_EXAMPLE = `const BASE_URL = process.env.LUPETOPAY_BASE_URL;  // ex: https://<domaine>/api/v1
+const KEY = process.env.LUPETOPAY_KEY;            // LPSDX-... ou LPPRD-...
+const SECRET = process.env.LUPETOPAY_SECRET;      // jamais côté client
+
+let cached = { token: null, expiresAt: 0 };
+
+async function getToken() {
+  if (cached.token && Date.now() < cached.expiresAt) return cached.token;
+  const res = await fetch(\`\${BASE_URL}/auth/api-keys/verify\`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key: KEY, secret: SECRET }),
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(body.message);
+  // Token valable 1 h : on le renouvelle 5 minutes avant expiration.
+  cached = { token: body.data.token, expiresAt: Date.now() + 55 * 60 * 1000 };
+  return cached.token;
+}
+
+async function api(method, path, payload) {
+  const res = await fetch(\`\${BASE_URL}\${path}\`, {
+    method,
+    headers: {
+      Authorization: \`Bearer \${await getToken()}\`,
+      "Content-Type": "application/json; charset=utf-8",
+    },
+    body: payload ? JSON.stringify(payload) : undefined,
+  });
+  const body = await res.json();
+  if (!res.ok) throw Object.assign(new Error(body.message), { code: body.code, status: res.status });
+  return body.data;
+}
+
+async function payOrder(order) {
+  // La référence de la commande sert de clé d'idempotence : un rejeu ne débite pas deux fois.
+  let payment = await api("POST", "/payment/collections", {
+    amount: order.total,
+    payer: { msisdn: order.phone },
+    merchant_reference: \`CMD-\${order.id}\`,
+    description: \`Commande #\${order.id}\`,
+  });
+
+  const FINAL = ["SUCCESSFUL", "FAILED", "EXPIRED"];
+  const deadline = Date.now() + 10 * 60 * 1000;
+  while (!FINAL.includes(payment.status) && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 5000));
+    payment = await api("GET", \`/payment/collections/\${payment.id}\`);
+  }
+  return payment; // livrer uniquement si payment.status === "SUCCESSFUL"
+}`
+
+export const BEST_PRACTICES = [
+    "Appelez l'API depuis votre serveur uniquement : elle n'accepte pas les appels directs depuis un navigateur.",
+    "Conservez l'`id` LupétoPay et votre `merchant_reference` pour chaque commande.",
+    "Après une erreur réseau ou une réponse `5xx`, réessayez avec la même référence. N'en générez jamais une nouvelle pour la même commande.",
+    "Ne considérez une commande payée qu'au statut `SUCCESSFUL`.",
+    "Faites vos tests en sandbox avant de demander le passage en production depuis le dashboard (dossier KYC validé requis).",
+    'Envoyez vos corps de requête en UTF-8 : les accents mal encodés sont refusés (`INVALID_ENCODING`).',
+]

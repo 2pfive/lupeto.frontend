@@ -3,12 +3,13 @@ import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useAppStore } from '../stores/app-merchant';
 import useAuthStore from '../stores/auth';
+import useWorkspaceStore from '../stores/workspace';
 import useModalManager from '../stores/useModalManager';
 import { MerchantAppService, type MerchantAppDTO } from '../services/merchant-app';
 import {
     adaptApiKeysToUi, adaptRedirectUrlsToUi, adaptWhitelistIpsToUi,
     adaptAuditLogsToActivity, adaptAuditLogsToJournal,
-    type BackendRedirectUrl, type BackendWhitelistIp, type BackendAuditLog,
+    type BackendRedirectUrl, type BackendWhitelistIp, type BackendAuditLog, type AccountNameResolver,
 } from '../adapters/app-detail.adapter';
 
 /**
@@ -24,6 +25,7 @@ export function useAppDetail() {
     const modal = useModalManager();
     const appStore = useAppStore();
     const authStore = useAuthStore();
+    const workspaceStore = useWorkspaceStore();
     const { appList, loading: listLoading } = storeToRefs(appStore);
 
     const appId = computed(() => String(route.params.id ?? ''));
@@ -40,8 +42,22 @@ export function useAppDetail() {
     const whitelistIps = computed(() => adaptWhitelistIpsToUi((detail.value?.white_list ?? []) as BackendWhitelistIp[]));
 
     const auditLogs = computed(() => (detail.value?.audit_logs ?? []) as BackendAuditLog[]);
-    const activity = computed(() => adaptAuditLogsToActivity(auditLogs.value));
-    const journal = computed(() => adaptAuditLogsToJournal(auditLogs.value));
+
+    // Les logs ne contiennent que l'ID du compte : on retrouve le nom via la session
+    // et les membres du workspace.
+    const resolveName: AccountNameResolver = (accountId) => {
+        const fullName = (a?: { firstname?: string; lastname?: string } | null) =>
+            [a?.firstname, a?.lastname].filter(Boolean).join(' ') || undefined;
+
+        if (authStore.user?.id === accountId) return fullName(authStore.user);
+        const details = workspaceStore.details;
+        if (!details) return undefined;
+        if (details.owner.id === accountId) return fullName(details.owner);
+        return fullName(details.members.find((m) => m.account.id === accountId)?.account);
+    };
+
+    const activity = computed(() => adaptAuditLogsToActivity(auditLogs.value, resolveName));
+    const journal = computed(() => adaptAuditLogsToJournal(auditLogs.value, resolveName));
 
     async function reload() {
         if (!appId.value) return;
@@ -63,7 +79,13 @@ export function useAppDetail() {
         if (!app.value && authStore.workspace?.id) {
             await appStore.fetchApp(authStore.workspace.id);
         }
-        await reload();
+        await Promise.all([
+            reload(),
+            // Nécessaire pour afficher les noms des auteurs des actions.
+            authStore.workspace?.id && !workspaceStore.details
+                ? workspaceStore.loadWorkspaceDetails(authStore.workspace.id).catch(() => undefined)
+                : undefined,
+        ]);
     }
 
     watch(() => route.params.id, load, { immediate: true });

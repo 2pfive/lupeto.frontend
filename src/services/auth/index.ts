@@ -18,6 +18,21 @@ export class AuthService {
         )
     }
 
+    /** Verrouillé quand le propriétaire du workspace a un dossier KYC en cours d'examen ou validé. */
+    static async getProfileLock() {
+        return request<{ locked: boolean; reason?: string }>(
+            "Échec de la vérification du verrouillage du profil",
+            () => api.get("/auth/client/me/profile-lock")
+        )
+    }
+
+    static async updateProfile(payload: { firstname: string; lastname: string; telephone: string }) {
+        return request<{ firstname: string; lastname: string; telephone: string }>(
+            "Échec de la mise à jour du profil",
+            () => api.patch("/auth/client/me/profile", payload)
+        )
+    }
+
     /** Remplacement du mot de passe temporaire attribué à la création du compte. */
     static async forceChangePassword(newPassword: string) {
         return request<unknown>(
@@ -26,13 +41,13 @@ export class AuthService {
         )
     }
 
-    static async Login(email: string, password: string) {
+    static async Login(email: string, password: string, otp?: string) {
         if (!email || !password) {
             throw { message: "Email et mot de passe requis", status: 400 };
         }
 
         try {
-            const response = await api.post("/auth/client/login", { email, password });
+            const response = await api.post("/auth/client/login", { email, password, ...(otp ? { otp } : {}) });
             return response.data;
 
         } catch (error: any) {

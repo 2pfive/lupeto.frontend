@@ -36,18 +36,10 @@
                 </div>
             </div>
 
-            <div class="inline-flex items-center gap-1 bg-white border border-default p-1 rounded-sm w-fit ">
-                <button type="button" @click="activeTab = 'timeline'"
-                    class="px-3 py-1.5 rounded-xs text-xs font-semibold cursor-pointer transition-colors"
-                    :class="activeTab === 'timeline' ? 'bg-primary text-white shadow-popup' : 'text-muted hover:text-main'">
-                    Timeline d'activité
-                </button>
-                <button type="button" @click="activeTab = 'journal'"
-                    class="px-3 py-1.5 rounded-xs text-xs font-semibold cursor-pointer transition-colors"
-                    :class="activeTab === 'journal' ? 'bg-primary text-white shadow-popup' : 'text-muted hover:text-main'">
-                    Journal d'activité
-                </button>
-            </div>
+            <TabSwitch v-model="activeTab" :tabs="[
+                { value: 'timeline', label: 'Timeline d\'activité' },
+                { value: 'journal', label: 'Journal d\'activité' },
+            ]" />
 
             <DetailPanel v-if="activeTab === 'timeline'" title="Timeline d'activité">
                 <ActivityTimeline :entries="activity" :app-id="app.id" />
@@ -91,6 +83,7 @@ import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import CodeChip from '../../components/common/tags/CodeChip.vue';
+import TabSwitch from '../../components/common/tabs/TabSwitch.vue';
 import DetailPanel from '../../components/common/appDetails/DetailPanel.vue';
 import ActivityTimeline from '../../components/common/appDetails/ActivityTimeline.vue';
 import DataTableComponent from '../../components/common/tables/DataTableComponent.vue';

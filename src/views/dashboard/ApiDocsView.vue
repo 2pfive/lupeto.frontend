@@ -3,18 +3,20 @@
         <PageHeader :icon="BookOpen" title="API & Documentation"
             subtitle="Encaissez des paiements Mobile Money depuis votre serveur avec l'API LupétoPay.">
             <a :href="API_DOC_PDF" download
-                class="flex items-center gap-2 text-xs font-semibold text-primary border rounded-xs p-2 bg-black/2 hover:bg-black/4 border-(--color-border)">
+                class="flex items-center gap-2 text-xs font-semibold text-primary border border-default rounded-xs px-3 py-2 hover:bg-[var(--color-surface-hover)] cursor-pointer">
                 <Download :size="14" />
                 Télécharger le PDF
             </a>
-            <ButtonOutline @click="router.push({ name: 'api-guide' })">
+            <button type="button" @click="router.push({ name: 'api-guide' })"
+                class="flex items-center gap-2 text-xs font-semibold text-primary border border-default rounded-xs px-3 py-2 hover:bg-[var(--color-surface-hover)] cursor-pointer">
                 <BookOpenText :size="14" />
                 Guide d'intégration
-            </ButtonOutline>
-            <ButtonOutline @click="goToKeys">
+            </button>
+            <button type="button" @click="goToKeys"
+                class="flex items-center gap-2 text-xs font-semibold text-primary border border-default rounded-xs px-3 py-2 hover:bg-[var(--color-surface-hover)] cursor-pointer">
                 <KeyRound :size="14" />
                 Mes clés API
-            </ButtonOutline>
+            </button>
         </PageHeader>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -57,7 +59,6 @@ import { useRouter } from 'vue-router';
 import { BookOpen, BookOpenText, Download, KeyRound } from 'lucide-vue-next';
 import PageHeader from '../../components/common/layout/PageHeader.vue';
 import DetailPanel from '../../components/common/appDetails/DetailPanel.vue';
-import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import ReadonlyCopyField from '../../components/common/forms/ReadonlyCopyField.vue';
 import InfoCard from '../../components/docs/InfoCard.vue';
 import EndpointList from '../../components/docs/EndpointList.vue';

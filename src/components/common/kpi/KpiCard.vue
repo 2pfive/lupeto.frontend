@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-white h-full hover:shadow cursor-pointer flex flex-col justify-between gap-2.5 p-3 text-xs rounded-xs border border-default">
+    <div class="bg-white h-full shadow-soft hover:shadow-card transition-shadow cursor-pointer flex flex-col justify-between gap-2.5 p-3 text-xs rounded-xs border border-default">
         <div class="flex flex-col gap-2">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 flex items-center justify-center rounded-full shrink-0" :class="theme.bg">

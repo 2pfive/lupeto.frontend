@@ -9,7 +9,7 @@
         <PageHeader :icon="BookOpenText" title="Guide d'intégration"
             subtitle="API de paiement LupétoPay — version 1">
             <a :href="API_DOC_PDF" download
-                class="flex items-center gap-2 text-xs font-semibold text-primary border rounded-xs p-2 bg-black/2 hover:bg-black/4 border-(--color-border)">
+                class="flex items-center gap-2 text-xs font-semibold text-primary border border-default rounded-xs px-3 py-2 hover:bg-[var(--color-surface-hover)] cursor-pointer">
                 <Download :size="14" />
                 Télécharger le PDF
             </a>

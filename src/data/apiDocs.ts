@@ -79,10 +79,10 @@ export const ENDPOINTS: DocEndpoint[] = [
     {
         id: 'token',
         method: 'POST',
-        path: '/auth/api-keys/verify',
-        title: "Obtenir un token d'accès",
+        path: '/auth/api-keys/token',
+        title: "Générer un token de paiement",
         description:
-            "Échange la clé publique et le secret de votre application contre un token valable 1 heure. "
+            "Échange la clé publique et le secret de votre application contre le token qui autorise les appels à l'API de paiement, valable 1 heure. "
             + "À appeler depuis votre serveur uniquement : le secret ne doit jamais être exposé côté client.",
         authenticated: false,
         paramsTitle: 'Corps de la requête',
@@ -91,10 +91,10 @@ export const ENDPOINTS: DocEndpoint[] = [
             { name: 'secret', type: 'string', required: true, description: 'Secret associé, affiché une seule fois à la création de la clé.' },
         ],
         body: { key: 'LPSDX-xxxxxxxx', secret: 'LPSDX-yyyyyyyy' },
-        examplePath: '/auth/api-keys/verify',
+        examplePath: '/auth/api-keys/token',
         response: {
             status: '200 OK',
-            body: '{\n  "success": true,\n  "data": { "token": "eyJhbGciOiJSUzI1NiIs..." },\n  "message": "Clé API vérifiée avec succès"\n}',
+            body: '{\n  "success": true,\n  "data": { "token": "eyJhbGciOiJSUzI1NiIs..." },\n  "message": "Token de paiement généré avec succès"\n}',
         },
     },
     {
@@ -215,6 +215,7 @@ export const API_ERRORS: ApiErrorDoc[] = [
     { http: '401', code: 'UNAUTHORIZED', description: 'Token absent, invalide ou expiré.' },
     { http: '403', code: 'APPLICATION_DISABLED', description: 'Application suspendue ou désactivée.' },
     { http: '403', code: 'APPLICATION_NOT_IN_PRODUCTION', description: "Clé de production sur une application qui n'est pas en production." },
+    { http: '403', code: 'IP_NOT_ALLOWED', description: "Adresse IP de l'appelant absente de la whitelist de l'application." },
     { http: '404', code: 'PAYMENT_NOT_FOUND', description: "Paiement inconnu, ou d'une autre application / environnement." },
     { http: '409', code: 'DUPLICATE_REFERENCE', description: 'Référence déjà utilisée pour un paiement différent.' },
     { http: '422', code: 'OPERATOR_NOT_SUPPORTED', description: 'Opérateur pas encore disponible (ex. Airtel).' },

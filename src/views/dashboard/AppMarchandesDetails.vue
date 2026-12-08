@@ -264,11 +264,29 @@
                             @click="askDisable">Désactiver l'application</SoftActionButton>
                     </div>
 
-                    <div v-if="configStatus && !configStatus.ready && !isDisabled"
-                        class="flex items-start gap-2 bg-warning-soft text-warning rounded-xs px-3 py-2.5 text-[11px] font-medium">
-                        <LucidIcon name="AlertTriangle" :size="14" class="shrink-0 mt-0.5" />
-                        <span>Configuration incomplète pour la production :
-                            {{ configStatus.errors.join(', ') }}.</span>
+                    <!-- Checklist de mise en production : chaque prérequis manquant a son raccourci -->
+                    <div v-if="app.environnement === 'SANDBOX' && !isDisabled && configStatus"
+                        class="flex flex-col gap-1 border border-default rounded-xs px-3 py-2">
+                        <span class="text-[11px] font-bold text-main py-1">Prérequis pour la production</span>
+                        <div v-for="item in productionChecklist" :key="item.label"
+                            class="flex items-center justify-between gap-3 py-1.5 border-t border-[var(--color-border-light)]">
+                            <span class="flex items-center gap-2 text-xs min-w-0">
+                                <LucidIcon :name="item.ok ? 'CircleCheck' : 'CircleX'" :size="14"
+                                    :class="item.ok ? 'text-success' : 'text-error'" />
+                                <span :class="item.ok ? 'text-muted' : 'text-main font-semibold'">{{ item.label }}</span>
+                                <span class="sr-only">{{ item.ok ? 'validé' : 'manquant' }}</span>
+                            </span>
+                            <button v-if="!item.ok" type="button" @click="item.fix()"
+                                class="shrink-0 text-[11px] font-semibold text-primary hover:underline cursor-pointer">{{ item.fixLabel }}</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 py-1.5 border-t border-[var(--color-border-light)]">
+                            <span class="flex items-center gap-2 text-xs text-muted">
+                                <LucidIcon name="BadgeCheck" :size="14" class="text-light" />
+                                Dossier KYC validé (vérifié au moment de la bascule)
+                            </span>
+                            <button type="button" @click="router.push({ name: 'profile' })"
+                                class="shrink-0 text-[11px] font-semibold text-primary hover:underline cursor-pointer">Voir mon KYC</button>
+                        </div>
                     </div>
 
                     <SoftActionButton v-if="app.environnement === 'SANDBOX'" icon="Rocket" tone="primary"
@@ -523,6 +541,18 @@ const confirmError = ref('')
 const acting = ref(false)
 
 const isDisabled = computed(() => app.value?.statut === 'disabled')
+
+const productionChecklist = computed(() => {
+    const missing = configStatus.value?.errors ?? []
+    const has = (text: string) => !missing.some((e) => e.toLowerCase().includes(text))
+    const appId = () => String(app.value!.id)
+    return [
+        { label: 'URL de webhook', ok: has('webhook'), fixLabel: 'Configurer', fix: openEditForm },
+        { label: 'URL de callback', ok: has('callback'), fixLabel: 'Configurer', fix: openEditForm },
+        { label: 'Au moins une URL de redirection', ok: has('redirect'), fixLabel: 'Ajouter', fix: () => router.push({ name: 'redirect-urls', params: { id: appId() } }) },
+        { label: 'Au moins une IP autorisée (whitelist)', ok: has('whitelist'), fixLabel: 'Ajouter', fix: () => router.push({ name: 'whitelist-ips', params: { id: appId() } }) },
+    ]
+})
 const appLabel = computed(() => app.value?.nom || app.value?.code || "l'application")
 
 function ask(request: ConfirmRequest) {

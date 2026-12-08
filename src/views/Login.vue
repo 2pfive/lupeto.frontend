@@ -54,7 +54,40 @@
 
                 <div class="flex-1 flex flex-col items-center px-6 pb-10">
                     <Transition name="form-switch" mode="out-in">
-                        <div :key="mode" class="w-full max-w-lg flex flex-col gap-6">
+                        <div :key="view" class="w-full max-w-lg flex flex-col gap-6">
+                            <!-- Étape 2FA : remplace entièrement le panneau de connexion -->
+                            <template v-if="view === 'otp'">
+                                <button type="button" @click="backToLogin"
+                                    class="flex items-center gap-2 text-xs font-semibold text-primary hover:text-primary cursor-pointer w-fit">
+                                    <LucidIcon name="ArrowLeft" :size="14" />
+                                    Retour à la connexion
+                                </button>
+
+                                <div class="flex flex-col gap-1">
+                                    <h2 class="text-xl font-extrabold text-main">Vérification en deux étapes</h2>
+                                    <p class="text-xs text-light font-medium">
+                                        Pour sécuriser votre compte <span class="text-main font-semibold">{{ form.email }}</span>,
+                                        confirmez votre identité.
+                                    </p>
+                                </div>
+
+                                <form @submit.prevent="handleSubmit" class="flex flex-col gap-4">
+                                    <FormField label="Code de vérification" required
+                                        helper="Saisissez le code à 6 chiffres de votre application d'authentification, ou un code de secours.">
+                                        <TextInput v-model="form.otp" icon="ShieldCheck" placeholder="000000" />
+                                    </FormField>
+
+                                    <p v-if="formError" class="text-xs font-medium text-error -mt-1.5">{{ formError }}</p>
+
+                                    <button type="submit" :disabled="!canSubmit || formLoading"
+                                        class="bg-gradient-brand flex items-center justify-center gap-2 text-white text-xs font-bold cursor-pointer py-3 px-4 rounded-xs transition-all duration-200 hover:scale-102 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                                        Vérifier
+                                        <LucidIcon name="ArrowRight" :size="14" />
+                                    </button>
+                                </form>
+                            </template>
+
+                            <template v-else>
                             <button v-if="mode === 'register'" type="button" @click="switchMode('login')"
                                 class="flex items-center gap-2 text-xs font-semibold text-primary hover:text-primary cursor-pointer w-fit">
                                 <LucidIcon name="ArrowLeft" :size="14" />
@@ -205,6 +238,7 @@
                                         connecter</button>
                                 </template>
                             </p>
+                            </template>
                         </div>
                     </Transition>
                 </div>
@@ -245,7 +279,9 @@ function goAfterLogin(hasWorkspace: boolean, mustChangePassword: boolean) {
 
     const redirect = route.query.redirect;
     // uniquement un chemin interne, jamais une URL externe
-    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+    // /workspace (création) n'a pas de sens pour un compte qui a déjà un workspace
+    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+        && !redirect.startsWith('/workspace')) {
         return router.push(redirect);
     }
     return router.push({ name: 'dashboard' });
@@ -290,6 +326,7 @@ const form = reactive({
     email: typeof route.query.email === 'string' ? route.query.email : '',
     entreprise: '',
     password: '',
+    otp: '',
     confirmPassword: '',
     acceptTerms: false,
 });
@@ -300,6 +337,13 @@ const currentYear = new Date().getFullYear();
 
 function switchMode(next: 'login' | 'register') {
     mode.value = next;
+}
+
+/** Retour du panneau OTP au formulaire de connexion (le mot de passe saisi est conservé). */
+function backToLogin() {
+    otpStep.value = false;
+    form.otp = '';
+    formError.value = '';
 }
 
 const passwordStrength = computed(() => {
@@ -319,7 +363,7 @@ const passwordStrength = computed(() => {
 
 const canSubmit = computed(() => {
     if (!form.email.trim() || !form.password) return false;
-    if (mode.value === 'login') return true;
+    if (mode.value === 'login') return !otpStep.value || form.otp.trim().length >= 6;
     return !!(
         form.prenom.trim() &&
         form.nom.trim() &&
@@ -330,6 +374,10 @@ const canSubmit = computed(() => {
     );
 });
 
+// 2FA : le mot de passe est validé, le serveur attend maintenant le code
+const otpStep = ref(false);
+/** Panneau affiché : le code OTP remplace tout le formulaire de connexion. */
+const view = computed(() => (mode.value === 'login' && otpStep.value ? 'otp' : mode.value));
 const formLoading = ref(false);
 const formError = ref('');
 
@@ -344,8 +392,14 @@ async function handleSubmit() {
 
     formLoading.value = true;
     formError.value = '';
-    const session = await authStore.login(form.email, form.password);
+    const session = await authStore.login(form.email, form.password, otpStep.value ? form.otp.trim() : undefined);
     formLoading.value = false;
+
+    if (session && 'two_factor_required' in session) {
+        otpStep.value = true;
+        form.otp = '';
+        return;
+    }
 
     if (session) {
         goAfterLogin(Boolean(session.workspace), session.user.is_temporary_password === true);

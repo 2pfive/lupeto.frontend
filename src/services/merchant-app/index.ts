@@ -107,6 +107,18 @@ async function request(fallbackMessage: string, call: () => Promise<{ data: any 
     }
 }
 
+export interface WorkspaceAuditLog {
+    id: number;
+    action: string;
+    created_at: string;
+    performed_by: string;
+    performed_type: string;
+    ip_address: string | null;
+    old_value: Record<string, any> | null;
+    new_values: Record<string, any> | null;
+    application: { id: string; name: string; code: string } | null;
+}
+
 export class MerchantAppService {
 
     // =====================================================
@@ -142,6 +154,14 @@ export class MerchantAppService {
         return request(
             "Échec lors de la vérification de la configuration",
             () => api.get(`/applications/${application_id}/configuration-status`)
+        )
+    }
+
+    /** Journal d'audit de toutes les applications du workspace. */
+    static async getWorkspaceAuditLogs(workspace_id: string, params: { from?: string; page_size?: number } = {}) {
+        return request<{ items: WorkspaceAuditLog[]; total: number }>(
+            "Impossible de charger le journal des applications",
+            () => api.get(`/applications/workspaces/${workspace_id}/audit-logs`, { params })
         )
     }
 

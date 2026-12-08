@@ -15,10 +15,11 @@ Output:
                     et configurez vos clés API.</span>
             </div>
             <div class="flex gap-3 items-center">
-                <ButtonOutline @click="modal.openDynamicModal(AppModale)">
+                <button type="button" @click="modal.openDynamicModal(AppModale)"
+                    class="flex items-center gap-2 bg-primary text-white text-xs font-bold px-3 py-2 rounded-xs cursor-pointer transition-all duration-200 hover:opacity-90 active:scale-98">
                     Nouvelle Application
                     <LucidIcon name="Plus" :size="14"></LucidIcon>
-                </ButtonOutline>
+                </button>
                 <div
                     class="p-2 cursor-pointer flex text-xs justify-center gap-3 font-semibold items-center bg-white rounded-xs border border-[var(--color-border)]">
                     <span>12 juin 2026 - 21 juillet-2026</span>
@@ -151,7 +152,6 @@ Output:
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import ButtonOutline from '../../components/common/buttons/ButtonOutline.vue';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import SummaryCard from '../../components/common/cards/SummaryCard.vue';
 import MiniAreaChart from '../../components/common/charts/MiniAreaChart.vue';

@@ -145,7 +145,7 @@ const ACTION_TITLES: Record<string, string> = {
 };
 
 function actionTitle(action: string): string {
-    return ACTION_TITLES[action] ?? action;
+    return ACTION_TITLES[action] ?? 'Autre événement';
 }
 
 function actionIcon(action: string): string {
@@ -181,7 +181,14 @@ function shortAccountId(accountId: string): string {
     return `${accountId.slice(0, 8)}…`;
 }
 
-export function adaptAuditLogsToActivity(logs: BackendAuditLog[]): ActivityEntry[] {
+/** Retourne le nom complet d'un compte à partir de son ID, ou undefined s'il est inconnu. */
+export type AccountNameResolver = (accountId: string) => string | undefined;
+
+function displayName(accountId: string, resolveName?: AccountNameResolver): string {
+    return resolveName?.(accountId) ?? shortAccountId(accountId);
+}
+
+export function adaptAuditLogsToActivity(logs: BackendAuditLog[], resolveName?: AccountNameResolver): ActivityEntry[] {
     const sorted = [...logs].sort((a, b) => {
         const at = a.created_at ? new Date(a.created_at).getTime() : 0;
         const bt = b.created_at ? new Date(b.created_at).getTime() : 0;
@@ -194,12 +201,12 @@ export function adaptAuditLogsToActivity(logs: BackendAuditLog[]): ActivityEntry
         icon: actionIcon(log.action),
         title: actionTitle(log.action),
         time: formatTime(log.created_at),
-        author: shortAccountId(log.performed_by),
+        author: displayName(log.performed_by, resolveName),
         role: log.performed_type === 'ADMIN' ? 'Admin' : 'Client',
     }));
 }
 
-export function adaptAuditLogsToJournal(logs: BackendAuditLog[]): JournalEntry[] {
+export function adaptAuditLogsToJournal(logs: BackendAuditLog[], resolveName?: AccountNameResolver): JournalEntry[] {
     const sorted = [...logs].sort((a, b) => {
         const at = a.created_at ? new Date(a.created_at).getTime() : 0;
         const bt = b.created_at ? new Date(b.created_at).getTime() : 0;
@@ -209,7 +216,7 @@ export function adaptAuditLogsToJournal(logs: BackendAuditLog[]): JournalEntry[]
     return sorted.map((log) => ({
         id: log.id,
         dateHeure: formatDateTime(log.created_at),
-        utilisateur: shortAccountId(log.performed_by),
+        utilisateur: displayName(log.performed_by, resolveName),
         action: actionTitle(log.action),
         type: log.performed_type === 'ADMIN' ? 'ADMIN' : 'CLIENT',
         ip: log.ip_address ?? '—',

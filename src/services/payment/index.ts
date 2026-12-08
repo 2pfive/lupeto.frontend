@@ -22,6 +22,16 @@ export interface Payment {
     completed_at: string | null;
 }
 
+export interface PaymentEvent {
+    id: string;
+    created_at: string;
+    from_status: PaymentStatus | null;
+    to_status: PaymentStatus;
+    source: string;
+    reason: string | null;
+    payment: { id: string; application_id: string; environment: PaymentEnvironment; merchant_reference: string; amount: string; currency: string; failure_code: string | null };
+}
+
 export interface PaymentHistoryEntry {
     from_status: PaymentStatus | null;
     to_status: PaymentStatus;
@@ -76,6 +86,14 @@ export class PaymentDashboardService {
         return request<PaymentDetail>(
             "Impossible de récupérer la transaction",
             () => api.get(`/payment/dashboard/workspaces/${workspaceId}/payments/${paymentId}`)
+        )
+    }
+
+    /** Historique des changements de statut de tous les paiements du workspace. */
+    static async workspaceEvents(workspaceId: string, params: { from?: string; limit?: number } = {}) {
+        return request<{ items: PaymentEvent[]; total: number; truncated: boolean }>(
+            "Impossible de charger les événements de paiement",
+            () => api.get(`/payment/dashboard/workspaces/${workspaceId}/events`, { params })
         )
     }
 }

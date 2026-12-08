@@ -54,6 +54,15 @@ const routes: RouteRecordRaw[] = [
         name: "workspace-config",
         meta: {
             requiresAuth: true
+        },
+        // Un compte qui a déjà un workspace n'a rien à créer : l'état local peut être périmé
+        // (workspace non persisté, ?redirect= ancien…), donc on revérifie auprès du serveur.
+        beforeEnter: async () => {
+            const auth = useAuthStore()
+            if (!auth.hasWorkspace) await auth.fetchCurrentUser()
+            if (!auth.isAuthenticated) return { name: "login" }
+            if (auth.hasWorkspace) return { name: "dashboard" }
+            return true
         }
     },
     {
@@ -122,15 +131,18 @@ const routes: RouteRecordRaw[] = [
                 name: "activity"
             },
             {
-                path: 'parametres/workspace',
-                component: WorkspaceSettingsView,
-                name: "settings-workspace"
+                path: 'parametres',
+                component: () => import('../views/dashboard/settings/SettingsLayout.vue'),
+                redirect: { name: 'settings-workspace' },
+                children: [
+                    { path: 'workspace', component: WorkspaceSettingsView, name: "settings-workspace" },
+                    { path: 'roles', component: () => import('../views/dashboard/settings/RolesPermissionsView.vue'), name: "settings-roles" },
+                    { path: 'profil', component: ProfileView, name: "profile" },
+                    { path: 'securite', component: () => import('../views/dashboard/settings/SecurityView.vue'), name: "settings-security" },
+                ]
             },
-            {
-                path: 'profil',
-                component: ProfileView,
-                name: "profile"
-            },
+            // ancien emplacement : le profil vit désormais dans les Paramètres
+            { path: 'profil', redirect: { name: 'profile' } },
             {
                 path: 'documentation',
                 component: ApiDocsView,
@@ -182,6 +194,14 @@ router.beforeEach((to) => {
     }
 
     return true
+})
+
+// Un chunk introuvable (serveur de dev ré-optimisé, nouvelle version déployée) laisserait la
+// navigation bloquée sans message : on recharge la page cible, qui récupère les bons fichiers.
+router.onError((error, to) => {
+    if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(String(error?.message))) {
+        window.location.assign(to.fullPath)
+    }
 })
 
 export default router

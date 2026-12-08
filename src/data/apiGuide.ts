@@ -38,7 +38,7 @@ export const ASYNC_NOTICE =
 
 export const INTEGRATION_STEPS: string[][] = [
     ['1', "Créer une application marchande et une clé API dans le dashboard LupétoPay (clé publique + secret).", 'Dashboard'],
-    ['2', "Échanger la clé et le secret contre un token d'accès valable 1 heure.", '`POST /auth/api-keys/verify`'],
+    ['2', "Générer un token de paiement valable 1 heure en échangeant la clé et le secret.", '`POST /auth/api-keys/token`'],
     ['3', 'Créer la demande de paiement avec le montant, le numéro du payeur et votre référence.', '`POST /payment/collections`'],
     ['4', "Le payeur valide sur son téléphone (USSD / notification de l'opérateur).", '—'],
     ['5', 'Consulter le paiement jusqu\'à un statut final (`SUCCESSFUL`, `FAILED` ou `EXPIRED`).', '`GET /payment/collections/{id}`'],
@@ -67,9 +67,11 @@ export const AUTH_TEXT =
     + "un site web ou un dépôt de code."
 
 export const AUTH_USAGE = [
+    "L'ancienne route `POST /auth/api-keys/verify` reste disponible et renvoie la même réponse : les intégrations existantes n'ont pas besoin d'être modifiées.",
     "Le token est valable 1 heure : gardez-le en cache côté serveur et redemandez-en un à l'expiration (réponse `401`).",
     'Une application suspendue ou désactivée reçoit `403 APPLICATION_DISABLED`, même avec un token valide.',
     "Une clé de production ne fonctionne que si l'application est passée en production (sinon `403 APPLICATION_NOT_IN_PRODUCTION`).",
+    "Whitelist IP : en production, seules les adresses (ou plages CIDR) déclarées dans l'application peuvent appeler l'API, sinon `403 IP_NOT_ALLOWED` (une whitelist vide refuse tout). En sandbox, elle n'est appliquée que si vous en avez défini une. Une modification peut prendre jusqu'à une minute.",
 ]
 
 export const CREATE_RESPONSES: string[][] = [
@@ -139,7 +141,7 @@ let cached = { token: null, expiresAt: 0 };
 
 async function getToken() {
   if (cached.token && Date.now() < cached.expiresAt) return cached.token;
-  const res = await fetch(\`\${BASE_URL}/auth/api-keys/verify\`, {
+  const res = await fetch(\`\${BASE_URL}/auth/api-keys/token\`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ key: KEY, secret: SECRET }),

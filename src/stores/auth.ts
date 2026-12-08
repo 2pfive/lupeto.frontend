@@ -70,11 +70,13 @@ export const useAuthStore = defineStore('auth', () => {
         workspace.value = null;
     }
 
-    async function login(email: string, password: string) {
+    /** `{ two_factor_required }` : mot de passe correct, mais un code de la 2FA est attendu. */
+    async function login(email: string, password: string, otp?: string): Promise<LoginSessionPayload | { two_factor_required: true } | null> {
         loading.value = true;
         error.value = '';
         try {
-            const apiResponse: ApiEnvelope<LoginSessionPayload> = await AuthService.Login(email, password);
+            const apiResponse: ApiEnvelope<LoginSessionPayload | { two_factor_required: true }> = await AuthService.Login(email, password, otp);
+            if ('two_factor_required' in apiResponse.data) return apiResponse.data;
             setSession(apiResponse.data);
             return apiResponse.data;
         } catch (err: any) {
@@ -132,6 +134,10 @@ export const useAuthStore = defineStore('auth', () => {
         if (user.value) user.value = { ...user.value, is_temporary_password: false };
     }
 
+    function updateUserInfo(info: Pick<AuthUser, 'firstname' | 'lastname' | 'telephone'>) {
+        if (user.value) user.value = { ...user.value, ...info };
+    }
+
     const isAuthenticated = computed(() => Boolean(user.value?.id));
     const hasWorkspace = computed(() => Boolean(workspace.value?.id));
     const isWorkspaceOwner = computed(() => workspace.value?.membership === 'owner');
@@ -151,6 +157,7 @@ export const useAuthStore = defineStore('auth', () => {
         logout,
         clearSession,
         markPasswordChanged,
+        updateUserInfo,
     };
 }, {
     persist: {

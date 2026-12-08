@@ -7,8 +7,9 @@
                 <LucidIcon name="CircleX" :size="14" class="shrink-0 mt-0.5" />
                 <span>{{ error }}</span>
             </div>
-            <FormField label="Adresse IP" required>
-                <TextInput v-model="ip" placeholder="Ex: 197.XXX.XX.10"></TextInput>
+            <FormField label="Adresse IP ou plage CIDR" required
+                helper="Adresse IPv4/IPv6 du serveur qui appelle l'API, ou une plage (ex. 197.214.0.0/24). La plage 0.0.0.0/0 est refusée.">
+                <TextInput v-model="ip" placeholder="Ex: 197.214.10.25 ou 197.214.10.0/24"></TextInput>
             </FormField>
             <FormField label="Libellé" required>
                 <TextInput v-model="label" placeholder="Ex: Serveur Production"></TextInput>

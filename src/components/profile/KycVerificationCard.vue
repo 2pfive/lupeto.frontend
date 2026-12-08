@@ -1,5 +1,5 @@
 <template>
-    <DetailPanel title="Vérification KYC">
+    <div class="flex flex-col gap-4 border border-default rounded-xs p-4">
         <div v-if="state === 'loading' || (state === 'no-workspace' && authStore.loading)"
             class="flex items-center justify-center py-4">
             <ThreeDotsBounceIcon height="2em" class="text-primary" />
@@ -34,7 +34,7 @@
                 <ArrowRight :size="13" />
             </button>
         </template>
-    </DetailPanel>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -42,7 +42,6 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowRight, BadgeCheck } from 'lucide-vue-next';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
-import DetailPanel from '../common/appDetails/DetailPanel.vue';
 import AlertMessage from '../common/feedback/AlertMessage.vue';
 import TagComponent from '../common/tags/TagComponent.vue';
 import useAuthStore from '../../stores/auth';

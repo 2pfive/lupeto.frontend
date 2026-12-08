@@ -1,26 +1,32 @@
 <template>
-    <div class="flex items-center gap-3 py-3">
-        <div class="w-9 h-9 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
-            <Mail :size="15" />
+    <div class="grid grid-cols-[1fr_180px_40px] items-center gap-3 px-4 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-[var(--color-primary-soft)] text-primary flex items-center justify-center shrink-0">
+                <Mail :size="15" />
+            </div>
+            <div class="flex flex-col min-w-0">
+                <span class="text-xs font-bold text-main truncate">{{ invitation.email }}</span>
+                <span class="text-[11px] text-light truncate">
+                    {{ roleLabel(invitation.role?.name) }} · invité par {{ invitation.inviter?.firstname }}
+                    {{ invitation.inviter?.lastname }} · {{ dateLabel }}
+                </span>
+            </div>
         </div>
-        <div class="flex flex-col min-w-0 flex-1">
-            <span class="text-xs font-bold text-main truncate">{{ invitation.email }}</span>
-            <span class="text-[11px] text-light truncate">
-                {{ roleLabel(invitation.role?.name) }} · invité par {{ invitation.inviter?.firstname }}
-                {{ invitation.inviter?.lastname }} · {{ dateLabel }}
-            </span>
+        <div>
+            <TagComponent :color="status.color">{{ status.label }}</TagComponent>
         </div>
-        <TagComponent :color="status.color">{{ status.label }}</TagComponent>
-        <button v-if="cancellable" type="button" @click="$emit('cancel')" title="Annuler l'invitation"
-            class="p-1.5 rounded-xs text-light hover:text-error hover:bg-error-soft cursor-pointer shrink-0">
-            <X :size="14" />
-        </button>
+        <div class="flex justify-end">
+            <button v-if="cancellable" type="button" @click="$emit('cancel')" title="Annuler l'invitation"
+                class="p-1.5 rounded-xs text-light hover:text-error hover:bg-error-soft cursor-pointer shrink-0">
+                <Trash2 :size="14" />
+            </button>
+        </div>
     </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Mail, X } from 'lucide-vue-next';
+import { Mail, Trash2 } from 'lucide-vue-next';
 import TagComponent from '../common/tags/TagComponent.vue';
 import type { WorkspaceInvitation } from '../../stores/workspace';
 import { roleLabel } from '../../utils/roles';

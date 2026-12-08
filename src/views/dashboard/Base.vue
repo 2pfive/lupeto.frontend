@@ -7,7 +7,7 @@ import NavbarComponent from '../../components/base/dashboard/NavbarComponent.vue
 <template>
     <div class="w-full h-screen flex">
         <SidebarComponent></SidebarComponent>
-        <div class="w-full h-full flex flex-col">
+        <div class="relative w-full h-full min-h-0 flex flex-col overflow-hidden">
             <NavbarComponent></NavbarComponent>
             <RouterView></RouterView>
         </div>

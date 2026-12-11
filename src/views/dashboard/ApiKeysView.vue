@@ -54,7 +54,7 @@
                     <TableFilterSelect v-model="filters.environnement" placeholder="Environnement"
                         :options="environnementFilterOptions" />
                     <TableFilterSelect v-model="filters.statut" placeholder="Statut" :options="statutFilterOptions" />
-                    <ButtonOutline @click="openApiKeyForm">
+                    <ButtonOutline v-can="'api_key:create'" @click="openApiKeyForm">
                         <LucidIcon name="Plus" :size="14"></LucidIcon>
                         Créer une nouvelle clé
                     </ButtonOutline>
@@ -201,6 +201,7 @@ function openApiKeyForm() {
         appId: String(app.value.id),
         appName: app.value.nom,
         appCode: app.value.code,
+        appEnvironment: app.value.environnement,
     })
 }
 

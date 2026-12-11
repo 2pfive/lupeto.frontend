@@ -505,3 +505,9 @@ html {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* bouton visible mais interdit par les permissions (directive v-can) */
+.is-denied {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+}

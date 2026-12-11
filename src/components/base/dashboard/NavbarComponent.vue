@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import useAuthStore, { ClientMappedRoles } from '../../../stores/auth.ts';
+import useAuthStore from '../../../stores/auth.ts';
+import { roleLabel } from '../../../utils/roles';
 import LucidIcon from '../../common/icon/LucidIcon.vue';
 
 const authStore = useAuthStore()
 
 const username = computed(() => `${authStore.user?.firstname ?? 'Inconnu'} ${authStore.user?.lastname ?? ''}`)
-const role = computed(() => authStore.roles[0] ?? 'Inconnu')
+const role = computed(() => roleLabel(authStore.roles[0]))
 </script>
 
 <template>
@@ -33,7 +34,7 @@ const role = computed(() => authStore.roles[0] ?? 'Inconnu')
                         class="w-full h-full rounded-full object-cover " alt=""></div>
                 <div class="flex flex-col text-xs text-light justify-center">
                     <span class="text-black font-semibold">{{ username }}</span>
-                    <span>{{ ClientMappedRoles[role] }}</span>
+                    <span>{{ role }}</span>
                 </div>
                 <LucidIcon name="ChevronDown" :size="14"></LucidIcon>
             </div>

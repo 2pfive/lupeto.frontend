@@ -1,3 +1,4 @@
+import { vCan } from './directives/can'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
@@ -11,4 +12,5 @@ pinia.use(piniaPluginPersistedstate)
 
 app.use(pinia)
 app.use(router)
+app.directive('can', vCan)
 app.mount('#app')

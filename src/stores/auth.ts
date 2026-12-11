@@ -20,6 +20,7 @@ export interface AuthUser {
 interface LoginSessionPayload {
     user: AuthUser;
     roles: string[];
+    permissions?: { code: string }[];
     workspace?: Workspace | null
 }
 
@@ -54,6 +55,7 @@ export interface Workspace {
 export const useAuthStore = defineStore('auth', () => {
     const user = ref<AuthUser | null>(null);
     const roles = ref<string[]>([]);
+    const permissions = ref<string[]>([]);
     const workspace = ref<Workspace | null>(null)
     const loading = ref(false);
     const error = ref('');
@@ -61,12 +63,14 @@ export const useAuthStore = defineStore('auth', () => {
     function setSession(payload: LoginSessionPayload) {
         user.value = payload.user;
         roles.value = payload.roles;
+        permissions.value = payload.permissions?.map((p) => p.code) ?? [];
         workspace.value = payload.workspace ?? null
     }
 
     function clearSession() {
         user.value = null;
         roles.value = [];
+        permissions.value = [];
         workspace.value = null;
     }
 
@@ -138,6 +142,8 @@ export const useAuthStore = defineStore('auth', () => {
         if (user.value) user.value = { ...user.value, ...info };
     }
 
+    const can = (code: string) => permissions.value.includes(code);
+
     const isAuthenticated = computed(() => Boolean(user.value?.id));
     const hasWorkspace = computed(() => Boolean(workspace.value?.id));
     const isWorkspaceOwner = computed(() => workspace.value?.membership === 'owner');
@@ -145,6 +151,8 @@ export const useAuthStore = defineStore('auth', () => {
     return {
         user,
         roles,
+        permissions,
+        can,
         workspace,
         isAuthenticated,
         hasWorkspace,
@@ -161,7 +169,7 @@ export const useAuthStore = defineStore('auth', () => {
     };
 }, {
     persist: {
-        pick: ['user', 'roles']
+        pick: ['user', 'roles', 'permissions']
     }
 });
 

@@ -147,7 +147,7 @@
 
         <template #redirections>
             <div class="flex flex-col gap-4">
-                <FormField label="URLs de redirection après succès" required
+                <FormField label="URLs de redirection après succès (optionnel)"
                     helper="Vos utilisateurs seront redirigés ici après un paiement réussi.">
                     <TagListInput v-model="form.successUrls" variant="rows" placeholder="https://monsite.com/success"
                         :validate="isValidUrl" />
@@ -390,9 +390,9 @@ const canProceed = computed(() => {
     const hasBasics = form.nom.trim().length > 0 && !!form.pays && !!form.devise
     switch (currentStepKey.value) {
         case 'infos': return hasBasics
-        case 'redirections': return form.successUrls.length > 0
+        case 'redirections': return true
         case 'securite': return !preparing.value && keysGenerated.value
-        case 'resume': return hasBasics && form.successUrls.length > 0 && keysGenerated.value
+        case 'resume': return hasBasics && keysGenerated.value
         default: return true
     }
 })

@@ -42,7 +42,7 @@
 
             <DetailPanel title="Toutes les IPs autorisées">
                 <template #action>
-                    <ButtonOutline @click="openWhitelistIpForm">
+                    <ButtonOutline v-can="'app:update'" @click="openWhitelistIpForm">
                         <LucidIcon name="Plus" :size="14"></LucidIcon>
                         Ajouter une IP
                     </ButtonOutline>

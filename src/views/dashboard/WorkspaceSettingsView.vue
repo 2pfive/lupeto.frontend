@@ -2,7 +2,7 @@
     <SettingsSection title="Membres et accès"
         description="Invitez des collaborateurs, attribuez-leur un rôle et suivez les invitations envoyées.">
         <template #actions>
-            <button v-if="workspaceId" type="button" @click="openInviteForm"
+            <button v-can="'workspace_member:add'" v-if="workspaceId" type="button" @click="openInviteForm"
                 class="flex items-center gap-2 bg-primary text-white text-xs font-semibold px-3 py-2 rounded-xs cursor-pointer transition-opacity hover:opacity-90">
                 <UserPlus :size="14" />
                 Inviter un membre

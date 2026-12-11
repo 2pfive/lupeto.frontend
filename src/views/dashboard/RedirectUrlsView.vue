@@ -45,7 +45,7 @@
 
             <DetailPanel title="Toutes les URLs de redirection">
                 <template #action>
-                    <ButtonOutline @click="openRedirectUrlForm">
+                    <ButtonOutline v-can="'app:update'" @click="openRedirectUrlForm">
                         <LucidIcon name="Plus" :size="14"></LucidIcon>
                         Ajouter une URL
                     </ButtonOutline>

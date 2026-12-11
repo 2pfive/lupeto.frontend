@@ -245,6 +245,26 @@ export class MerchantAppService {
     }
 
     // =====================================================
+    // SUPPRESSION (motif + nom ressaisi, puis code reçu par e-mail)
+    // =====================================================
+
+    static async requestDeletionCode(application_id: string, dto: { reason: string; confirm_name: string }) {
+        if (!application_id) throw new Error("Id de l'application absent")
+        return request(
+            "Impossible d'envoyer le code de confirmation",
+            () => api.post(`/applications/${application_id}/deletion/otp`, dto)
+        )
+    }
+
+    static async confirmDeletion(application_id: string, dto: { reason: string; confirm_name: string; code: string }) {
+        if (!application_id) throw new Error("Id de l'application absent")
+        return request(
+            "Échec de la suppression de l'application",
+            () => api.post(`/applications/${application_id}/deletion/confirm`, dto)
+        )
+    }
+
+    // =====================================================
     // ENVIRONNEMENT
     // =====================================================
 

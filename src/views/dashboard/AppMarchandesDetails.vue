@@ -165,7 +165,7 @@
 
                 <DetailPanel title="Clés API">
                     <template #action>
-                        <ButtonOutline @click="openApiKeyForm">
+                        <ButtonOutline v-can="'api_key:create'" @click="openApiKeyForm">
                             <LucidIcon name="Plus" :size="14"></LucidIcon>
                             Créer une clé
                         </ButtonOutline>
@@ -185,7 +185,7 @@
 
                 <DetailPanel title="URLs de redirection">
                     <template #action>
-                        <ButtonOutline @click="openRedirectUrlForm">
+                        <ButtonOutline v-can="'app:update'" @click="openRedirectUrlForm">
                             <LucidIcon name="Plus" :size="14"></LucidIcon>
                             Ajouter une URL
                         </ButtonOutline>
@@ -205,7 +205,7 @@
 
                 <DetailPanel title="IP autorisées (Whitelist)">
                     <template #action>
-                        <ButtonOutline @click="openWhitelistIpForm">
+                        <ButtonOutline v-can="'app:update'" @click="openWhitelistIpForm">
                             <LucidIcon name="Plus" :size="14"></LucidIcon>
                             <span class="text-xs">Ajouter une IP</span>
                         </ButtonOutline>
@@ -252,15 +252,16 @@
 
                 <DetailPanel title="Actions rapides">
                     <div class="grid grid-cols-2 gap-2">
-                        <SoftActionButton icon="SquarePen" tone="primary" :disabled="isDisabled || acting"
+                        <SoftActionButton v-can="'app:update'" icon="SquarePen" tone="primary" :disabled="isDisabled || acting"
                             @click="openEditForm">Modifier l'application</SoftActionButton>
-                        <SoftActionButton icon="KeyRound" tone="primary" :disabled="isDisabled || acting"
+                        <SoftActionButton v-can="'api_key:create'" icon="KeyRound" tone="primary" :disabled="isDisabled || acting"
                             @click="openApiKeyForm">Générer une clé API</SoftActionButton>
-                        <SoftActionButton v-if="app.statut === 'suspended'" icon="Play" tone="success"
+                        <SoftActionButton v-can="'app:update'" v-if="app.statut === 'suspended'" icon="Play" tone="success"
                             :disabled="acting" @click="askActivate">Réactiver l'application</SoftActionButton>
-                        <SoftActionButton v-else icon="PauseCircle" tone="warning" :disabled="isDisabled || acting"
+                        <SoftActionButton v-can="'app:update'" v-else icon="PauseCircle" tone="warning" :disabled="isDisabled || acting"
                             @click="askSuspend">Suspendre l'application</SoftActionButton>
-                        <SoftActionButton icon="Power" tone="error" :disabled="isDisabled || acting"
+                        <SoftActionButton v-can="'app:delete'" icon="Power" tone="error"
+                            :disabled="isDisabled || acting || app.environnement === 'PRODUCTION'"
                             @click="askDisable">Désactiver l'application</SoftActionButton>
                     </div>
 
@@ -289,14 +290,14 @@
                         </div>
                     </div>
 
-                    <SoftActionButton v-if="app.environnement === 'SANDBOX'" icon="Rocket" tone="primary"
+                    <SoftActionButton v-can="'environment:production_access'" v-if="app.environnement === 'SANDBOX'" icon="Rocket" tone="primary"
                         class="w-full" :disabled="isDisabled || acting || !configStatus?.ready"
                         @click="askSwitchProduction">Passer en Production</SoftActionButton>
-                    <SoftActionButton v-else icon="FlaskConical" tone="warning" class="w-full"
+                    <SoftActionButton v-can="'environment:production_access'" v-else icon="FlaskConical" tone="warning" class="w-full"
                         :disabled="isDisabled || acting" @click="askSwitchSandbox">Repasser en Sandbox
                     </SoftActionButton>
 
-                    <SoftActionButton icon="Trash2" tone="error" class="w-full" :disabled="acting"
+                    <SoftActionButton v-can="'app:delete'" icon="Trash2" tone="error" class="w-full" :disabled="isDisabled || acting"
                         @click="askDelete">Supprimer l'application</SoftActionButton>
                 </DetailPanel>
             </div>
@@ -412,6 +413,7 @@ import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-br
 import { avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
+import AppDeleteModal from '../../components/common/modals/app marchandes/AppDeleteModal.vue';
 import AppEditModal from '../../components/common/modals/app marchandes/AppEditModal.vue';
 import ConfirmModal from '../../components/common/modals/ConfirmModal.vue';
 import RedirectUrlModal from '../../components/common/modals/app marchandes/RedirectUrlModal.vue';
@@ -445,6 +447,7 @@ function openApiKeyForm() {
         appId: String(app.value.id),
         appName: app.value.nom,
         appCode: app.value.code,
+        appEnvironment: app.value.environnement,
     })
 }
 
@@ -546,10 +549,8 @@ const productionChecklist = computed(() => {
     const missing = configStatus.value?.errors ?? []
     const has = (text: string) => !missing.some((e) => e.toLowerCase().includes(text))
     const appId = () => String(app.value!.id)
+    // Webhook, callback et redirections sont optionnels : ils ne figurent pas dans les prérequis.
     return [
-        { label: 'URL de webhook', ok: has('webhook'), fixLabel: 'Configurer', fix: openEditForm },
-        { label: 'URL de callback', ok: has('callback'), fixLabel: 'Configurer', fix: openEditForm },
-        { label: 'Au moins une URL de redirection', ok: has('redirect'), fixLabel: 'Ajouter', fix: () => router.push({ name: 'redirect-urls', params: { id: appId() } }) },
         { label: 'Au moins une IP autorisée (whitelist)', ok: has('whitelist'), fixLabel: 'Ajouter', fix: () => router.push({ name: 'whitelist-ips', params: { id: appId() } }) },
     ]
 })
@@ -657,16 +658,10 @@ function askSwitchSandbox() {
 
 function askDelete() {
     if (!app.value) return
-    ask({
-        title: "Supprimer l'application ?",
-        message: `« ${appLabel.value} » sera supprimée définitivement, ainsi que ses clés API, `
-            + "ses URLs de redirection et ses IPs autorisées. Cette action est irréversible.",
-        confirmLabel: 'Supprimer définitivement',
-        danger: true,
-        run: async () => {
-            await appStore.purgeApp(String(app.value!.id))
-            router.push({ name: 'app' })
-        },
+    modal.openFormModal(AppDeleteModal, {
+        appId: String(app.value.id),
+        appName: app.value.nom,
+        onDeleted: () => router.push({ name: 'app' }),
     })
 }
 

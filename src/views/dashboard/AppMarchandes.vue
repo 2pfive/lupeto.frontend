@@ -15,7 +15,7 @@ Output:
                     et configurez vos clés API.</span>
             </div>
             <div class="flex gap-3 items-center">
-                <button type="button" @click="modal.openDynamicModal(AppModale)"
+                <button v-can="'app:create'" type="button" @click="modal.openDynamicModal(AppModale)"
                     class="flex items-center gap-2 bg-primary text-white text-xs font-bold px-3 py-2 rounded-xs cursor-pointer transition-all duration-200 hover:opacity-90 active:scale-98">
                     Nouvelle Application
                     <LucidIcon name="Plus" :size="14"></LucidIcon>

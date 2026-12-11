@@ -18,9 +18,13 @@ const props = defineProps<{
     appId: string
     appName?: string
     appCode?: string
+    appEnvironment?: ApiKeyEnvironment
 }>()
 
 const modal = useModalManager()
+
+// Les clés de production ne sont proposées que si l'application est elle-même en production.
+const isProductionApp = computed(() => props.appEnvironment === 'PRODUCTION')
 
 const baseUrl = 'https://lupetopay/api/v1/sandbox'
 
@@ -45,7 +49,7 @@ const expirationOptions = [
 
 const form = reactive({
     credentialName: '',
-    environnement: 'sandbox',
+    environnement: props.appEnvironment === 'PRODUCTION' ? 'production' : 'sandbox',
     expiration: '0',
 })
 
@@ -106,8 +110,11 @@ async function handlePrimaryAction() {
                 <FormField label="Environnement">
                     <li class="flex items-center gap-2">
                         <RadioButton label="sandbox" v-model="form.environnement" name="environnement" value="sandbox"></RadioButton>
-                        <RadioButton label="production" v-model="form.environnement" name="environnement" disabled value="production"></RadioButton>
+                        <RadioButton label="production" v-model="form.environnement" name="environnement" :disabled="!isProductionApp" value="production"></RadioButton>
                     </li>
+                    <p v-if="!isProductionApp" class="text-[11px] text-light font-medium mt-1.5">
+                        Passez l'application en production pour générer une clé de production.
+                    </p>
                 </FormField>
                 <FormField label="Délai d'expiration">
                     <SelectInput v-model="form.expiration" :options="expirationOptions"></SelectInput>

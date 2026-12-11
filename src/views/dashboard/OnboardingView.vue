@@ -70,7 +70,7 @@
                                 {{ readyCount ? `${readyCount} pièce(s) prête(s) à être envoyée(s).` : 'Renseignez les pièces à fournir puis envoyez-les.' }}
                             </span>
                         </div>
-                        <button type="button" :disabled="!readyCount || submitting" @click="submit"
+                        <button v-can="'merchant_profile:update'" type="button" :disabled="!readyCount || submitting" @click="submit"
                             class="flex items-center justify-center gap-1.5 min-w-44 text-xs font-semibold text-white bg-primary rounded-xs px-4 py-2.5 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
                             <ThreeDotsBounceIcon v-if="submitting" height="1.5em" />
                             <template v-else><Send :size="13" /> Envoyer les pièces</template>

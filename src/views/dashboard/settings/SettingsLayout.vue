@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { RouterLink, RouterView, useRoute } from 'vue-router';
-import { CircleUser, ShieldCheck, ShieldHalf, Users } from 'lucide-vue-next';
+import { Bell, CircleUser, ShieldCheck, ShieldHalf, Users } from 'lucide-vue-next';
 
 const route = useRoute()
 
@@ -44,6 +44,7 @@ const groups = [
         items: [
             { name: 'settings-workspace', label: 'Membres et accès', icon: Users },
             { name: 'settings-roles', label: 'Rôles et permissions', icon: ShieldHalf },
+            { name: 'settings-notifications', label: 'Notifications', icon: Bell },
         ],
     },
     {

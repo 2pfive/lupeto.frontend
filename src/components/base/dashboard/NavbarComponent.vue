@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import NotificationBell from '../../notifications/NotificationBell.vue';
 import useAuthStore from '../../../stores/auth.ts';
 import { roleLabel } from '../../../utils/roles';
 import LucidIcon from '../../common/icon/LucidIcon.vue';
@@ -24,10 +25,7 @@ const role = computed(() => roleLabel(authStore.roles[0]))
             </kbd>
         </label>
         <div class="flex items-center gap-5">
-            <div class="relative flex items-center text-light">
-                <LucidIcon name="Bell"></LucidIcon>
-                <span class="block w-2 z-2 h-2 rounded-full bg-red-400 absolute left-2.5 -top-0.5"></span>
-            </div>
+            <NotificationBell />
 
             <div class="flex items-center gap-2">
                 <div class="w-10 h-10 rounded-full"><img src="/rigi.jpg"

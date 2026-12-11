@@ -106,6 +106,11 @@ const routes: RouteRecordRaw[] = [
                 name: "app-details"
             },
             {
+                path: "notifications",
+                component: () => import('../views/dashboard/NotificationsView.vue'),
+                name: "notifications"
+            },
+            {
                 path: "audit",
                 component: Audit,
                 name: "audit"
@@ -138,6 +143,7 @@ const routes: RouteRecordRaw[] = [
                     { path: 'workspace', component: WorkspaceSettingsView, name: "settings-workspace" },
                     { path: 'roles', component: () => import('../views/dashboard/settings/RolesPermissionsView.vue'), name: "settings-roles" },
                     { path: 'profil', component: ProfileView, name: "profile" },
+                    { path: 'notifications', component: () => import('../views/dashboard/settings/NotificationSettingsView.vue'), name: "settings-notifications" },
                     { path: 'securite', component: () => import('../views/dashboard/settings/SecurityView.vue'), name: "settings-security" },
                 ]
             },

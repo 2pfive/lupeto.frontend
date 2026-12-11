@@ -170,7 +170,8 @@ export const useAppStore = defineStore('app-merchant', () => {
         const updated = unwrap(environment === 'PRODUCTION'
             ? await MerchantAppService.switchToProduction(application_id)
             : await MerchantAppService.switchToSandbox(application_id))
-        applyStatusPatch(application_id, updated)
+        // membre non propriétaire : une demande est créée, l'application ne change pas encore
+        if (!updated?.pending_approval) applyStatusPatch(application_id, updated)
         return updated
     }
 

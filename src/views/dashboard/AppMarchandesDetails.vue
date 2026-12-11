@@ -413,6 +413,7 @@ import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-br
 import { avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
+import useAuthStore from '../../stores/auth';
 import AppDeleteModal from '../../components/common/modals/app marchandes/AppDeleteModal.vue';
 import AppEditModal from '../../components/common/modals/app marchandes/AppEditModal.vue';
 import ConfirmModal from '../../components/common/modals/ConfirmModal.vue';
@@ -429,6 +430,7 @@ const route = useRoute();
 const router = useRouter();
 const modal = useModalManager()
 const appStore = useAppStore()
+const authStore = useAuthStore()
 
 const {
     app, detail, loading, error,
@@ -629,14 +631,20 @@ function askDisable() {
 
 function askSwitchProduction() {
     if (!app.value) return
+    const isOwner = authStore.isWorkspaceOwner
     ask({
-        title: 'Passer en Production ?',
+        title: isOwner ? 'Passer en Production ?' : 'Demander la mise en production ?',
         message: `« ${appLabel.value} » traitera des paiements réels. `
-            + "Le passage exige une configuration complète et un workspace dont le KYC est validé.",
-        confirmLabel: 'Passer en Production',
+            + "Le passage exige une configuration complète et un workspace dont le KYC est validé."
+            + (isOwner ? '' : " Le propriétaire du workspace devra approuver votre demande."),
+        confirmLabel: isOwner ? 'Passer en Production' : 'Envoyer la demande',
         danger: false,
         run: async () => {
-            await appStore.switchEnvironment(String(app.value!.id), 'PRODUCTION')
+            const result: any = await appStore.switchEnvironment(String(app.value!.id), 'PRODUCTION')
+            if (result?.pending_approval) {
+                await router.push({ name: 'notifications' })
+                return
+            }
             await reload()
         },
     })

@@ -30,7 +30,7 @@
 
                 <GuideSection id="guide-environnements" title="Opérateurs et environnements">
                     <h3 class="text-sm font-extrabold text-primary">Opérateurs et pays pris en charge</h3>
-                    <GuideTable :columns="['Opérateur', 'Code', 'Pays', 'Devise', 'Disponibilité']" :rows="OPERATORS" />
+                    <GuideTable :columns="['Opérateur', 'Code', 'Région', 'Devise', 'Disponibilité']" :rows="OPERATORS" />
                     <h3 class="text-sm font-extrabold text-primary pt-2">Environnements</h3>
                     <GuideParagraph :text="ENVIRONMENTS_NOTE" />
                     <GuideTable :columns="['', 'Sandbox', 'Production']" :rows="ENVIRONMENTS" />

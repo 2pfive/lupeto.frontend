@@ -42,10 +42,7 @@
             <div ref="profileMenuRef" class="relative -mx-2">
                 <button type="button" @click="isProfileMenuOpen = !isProfileMenuOpen"
                     class="border border-white/15 bg-white/5 backdrop-blur-lg p-3 w-full rounded-sm flex items-center gap-3 cursor-pointer">
-                    <div
-                        class="w-9 h-9 rounded-full bg-gradient-brand flex items-center justify-center text-white font-bold shrink-0">
-                        {{ userInitials }}
-                    </div>
+                    <UserAvatar :src="user?.avatar" :firstname="user?.firstname" :lastname="user?.lastname" :size="36" />
                     <div class="flex flex-col flex-1 min-w-0 leading-tight text-left [&>span:first-child]:hidden">
                         <span class="text-white font-semibold truncate">Société ABC</span>
                         <span class="text-light truncate">{{ userEmail }}</span>
@@ -84,6 +81,7 @@ import CicsTransactionServerZosIcon from '@iconify-vue/carbon/cics-transaction-s
 import useAuthStore from '../../stores/auth';
 import useWorkspaceStore from '../../stores/workspace';
 import WorkspaceSwitcher from './WorkspaceSwitcher.vue';
+import UserAvatar from '../common/avatar/UserAvatar.vue';
 
 interface MenuItem {
     label: string
@@ -178,12 +176,6 @@ const router = useRouter()
 const authStore = useAuthStore()
 const workspaceStore = useWorkspaceStore()
 const { user, workspace } = storeToRefs(authStore)
-
-const userInitials = computed(() => {
-    const firstname = user.value?.firstname?.trim().charAt(0) ?? ''
-    const lastname = user.value?.lastname?.trim().charAt(0) ?? ''
-    return `${firstname}${lastname}`.toUpperCase() || '??'
-})
 
 const workspaceName = computed(() => workspace.value?.name || 'Workspace')
 const userEmail = computed(() => user.value?.email || 'Utilisateur non connecté')

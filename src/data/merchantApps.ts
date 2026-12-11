@@ -18,6 +18,8 @@ export interface AppRow {
     clesApi: number
     icon: string
     creeLe: string
+    /** Date de création ISO, pour le filtre par période. */
+    creeLeIso?: string
     derniereModification: string
     pays: string
     paysCode: string
@@ -91,6 +93,15 @@ export const countryOptions: CountryOption[] = [
     { label: 'Gabon', value: 'GA', devise: 'XAF', flag: FlagForGabonIcon },
     { label: 'Sénégal', value: 'SN', devise: 'XOF', flag: FlagForSenegalIcon },
 ]
+
+/** Nom de la région à partir de son code (« CG » -> « Congo »). */
+export function countryLabel(code?: string | null): string {
+    if (!code) return '—'
+    return countryOptions.find((c) => c.value === code)?.label ?? code
+}
+
+/** Drapeau de la région ; undefined si elle n'a pas d'illustration. */
+export const countryFlag = (code?: string | null) => countryOptions.find((c) => c.value === code)?.flag
 
 export const currencyOptions = [
     { label: 'XAF - Franc CFA (CEMAC)', value: 'XAF' },

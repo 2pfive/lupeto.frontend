@@ -1,4 +1,4 @@
-import type { AppRow, Environnement, Statut } from '../data/merchantApps';
+import { countryLabel, type AppRow, type Environnement, type Statut } from '../data/merchantApps';
 import type { MerchantAppDTO } from '../services/merchant-app';
 
 export function mapEnvironment(environment?: string | null): Environnement {
@@ -68,8 +68,9 @@ export function adaptMerchantAppToRow(app: MerchantAppDTO, names: AccountNames =
         apiKeysActive: countActiveApiKeys(app),
         icon: 'ServerCog',
         creeLe: formatDate(app.created_at),
+        creeLeIso: app.created_at ?? undefined,
         derniereModification: formatDate(app.updated_at ?? app.created_at),
-        pays: app.country_code || '—',
+        pays: countryLabel(app.country_code),
         paysCode: app.country_code || '—',
         devise: app.currency || '—',
         description: app.description || '—',

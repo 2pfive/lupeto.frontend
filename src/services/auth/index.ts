@@ -27,10 +27,19 @@ export class AuthService {
         )
     }
 
-    static async changePassword(oldPassword: string, newPassword: string) {
+    /** Étape 1 : vérifie l'ancien mot de passe et envoie un code par e-mail. */
+    static async requestPasswordChangeCode(oldPassword: string, newPassword: string) {
+        return request<{ sent_to: string; expires_in_seconds: number }>(
+            "Impossible d'envoyer le code de vérification",
+            () => api.post("/auth/change-password/request-code", { oldPassword, newPassword })
+        )
+    }
+
+    /** Étape 2 : applique le changement avec le code reçu par e-mail. */
+    static async changePassword(oldPassword: string, newPassword: string, code: string) {
         return request<unknown>(
             "Échec du changement de mot de passe",
-            () => api.patch("/auth/change-password", { oldPassword, newPassword })
+            () => api.patch("/auth/change-password", { oldPassword, newPassword, code })
         )
     }
 
@@ -46,6 +55,14 @@ export class AuthService {
         return request<{ firstname: string; lastname: string; telephone: string }>(
             "Échec de la mise à jour du profil",
             () => api.patch("/auth/client/me/profile", payload)
+        )
+    }
+
+    /** Photo de profil : data URL JPEG/PNG/WebP déjà réduite, ou null pour la retirer. */
+    static async updateAvatar(avatar: string | null) {
+        return request<{ avatar: string | null }>(
+            "Échec de la mise à jour de la photo",
+            () => avatar === null ? api.delete("/auth/client/me/avatar") : api.put("/auth/client/me/avatar", { avatar })
         )
     }
 

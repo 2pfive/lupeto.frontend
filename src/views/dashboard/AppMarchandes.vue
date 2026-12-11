@@ -20,11 +20,7 @@ Output:
                     Nouvelle Application
                     <LucidIcon name="Plus" :size="14"></LucidIcon>
                 </button>
-                <div
-                    class="p-2 cursor-pointer flex text-xs justify-center gap-3 font-semibold items-center bg-white rounded-xs border border-[var(--color-border)]">
-                    <span>12 juin 2026 - 21 juillet-2026</span>
-                    <LucidIcon name="Calendar" class="text-light" :size="14"></LucidIcon>
-                </div>
+                <DateRangePicker v-model="dateRange" />
             </div>
         </div>
 
@@ -150,9 +146,11 @@ Output:
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import LucidIcon from '../../components/common/icon/LucidIcon.vue';
+import DateRangePicker from '../../components/common/forms/DateRangePicker.vue';
+import { EMPTY_RANGE, inRange, type DateRange } from '../../utils/dateRange';
 import SummaryCard from '../../components/common/cards/SummaryCard.vue';
 import MiniAreaChart from '../../components/common/charts/MiniAreaChart.vue';
 import DataTableComponent from '../../components/common/tables/DataTableComponent.vue';
@@ -184,10 +182,12 @@ const columns: TableColumn[] = [
 ]
 
 const filters = reactive({ environnement: '', statut: '' })
+const dateRange = ref<DateRange>({ ...EMPTY_RANGE })
 
 const filteredAppRows = computed(() => appList.value.filter(row => {
     if (filters.environnement && row.environnement !== filters.environnement) return false
     if (filters.statut && row.statut !== filters.statut) return false
+    if (!inRange(row.creeLeIso, dateRange.value)) return false
     return true
 }))
 
@@ -203,7 +203,7 @@ function rowActions(row: AppRow): ActionMenuItem[] {
             onSelect: () => { navigator.clipboard?.writeText(row.code) },
         },
         {
-            label: row.statut === 'suspended' ? "RÃ©activer l'application" : "Suspendre l'application",
+            label: row.statut === 'suspended' ? "Réactiver l'application" : "Suspendre l'application",
             icon: row.statut === 'suspended' ? 'Play' : 'PauseCircle',
             onSelect: () => { row.statut = row.statut === 'suspended' ? 'valide' : 'suspended' },
         },

@@ -5,7 +5,7 @@
                 <span class="text-sm font-extrabold text-main truncate">{{ onboarding.raison_sociale }}</span>
                 <span class="text-[11px] text-light">
                     {{ onboarding.kyc_profile.type === 'COMPANY' ? 'Entreprise' : 'Particulier' }} ·
-                    {{ onboarding.secteur_activite }} · {{ onboarding.pays }}
+                    {{ onboarding.secteur_activite }} · {{ partnerCountryName(onboarding.pays) }}
                 </span>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -36,7 +36,7 @@
 import { computed } from 'vue';
 import TagComponent from '../common/tags/TagComponent.vue';
 import KycStepTimeline from './KycStepTimeline.vue';
-import type { MerchantOnboarding } from '../../services/partner';
+import { partnerCountryName, type MerchantOnboarding } from '../../services/partner';
 import { DEMANDE_STATUS, KYC_STATUS, KYC_STEPS } from '../../utils/kyc';
 
 const props = defineProps<{

@@ -26,8 +26,8 @@
                 </FormField>
 
                 <div class="grid grid-cols-2 gap-4">
-                    <FormField label="Pays" required>
-                        <SelectInput v-model="form.pays" icon="Globe" placeholder="Sélectionner un pays"
+                    <FormField label="Région" required>
+                        <SelectInput v-model="form.pays" icon="Globe" placeholder="Sélectionner une région"
                             :options="countryOptions">
                             <template #option="{ option }">
                                 <component :is="option.flag" width="14" height="14" />
@@ -186,7 +186,7 @@
                         <ConfigRow label="Nom" :value="form.nom || '—'" />
                         <ConfigRow label="Code"><span class="font-mono text-[11px] text-main font-semibold">{{ code
                                 || '—' }}</span></ConfigRow>
-                        <ConfigRow label="Pays" :value="countryLabel || '—'" />
+                        <ConfigRow label="Région" :value="countryLabel || '—'" />
                         <ConfigRow label="Devise" :value="form.devise || '—'" />
                         <ConfigRow label="Environnement">
                             <TagComponent color="blue">Sandbox</TagComponent>

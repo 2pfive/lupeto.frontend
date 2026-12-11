@@ -28,6 +28,8 @@
             </KpiCard>
         </div>
 
+        <TransactionsTrendChart :payments="payments" :period="period" :loading="loading" />
+
         <AlertMessage v-if="truncated" tone="info">
             Seules les 500 transactions les plus récentes sont affichées. Affinez la période ou les filtres pour voir les autres.
         </AlertMessage>
@@ -80,6 +82,7 @@ import TagComponent from '../../components/common/tags/TagComponent.vue';
 import DataTableComponent from '../../components/common/tables/DataTableComponent.vue';
 import TableFilterSelect from '../../components/common/tables/TableFilterSelect.vue';
 import PaymentDetailPanel from '../../components/transactions/PaymentDetailPanel.vue';
+import TransactionsTrendChart from '../../components/transactions/TransactionsTrendChart.vue';
 import useAuthStore from '../../stores/auth';
 import { useAppStore } from '../../stores/app-merchant';
 import useModalManager from '../../stores/useModalManager.ts';

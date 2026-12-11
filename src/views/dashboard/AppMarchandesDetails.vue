@@ -60,10 +60,10 @@
                                 class="px-4" />
                             <InfoItem label="Environnement" :value="environnementTheme[app.environnement].label"
                                 icon="Layers" class="px-4" />
-                            <InfoItem label="Pays / Devise" icon="Globe" class="pl-4">
+                            <InfoItem label="Région / Devise" icon="Globe" class="pl-4">
                                 <template #value>
                                     <span class="inline-flex items-center gap-1">
-                                        <FlagForCongoBrazzavilleIcon width="14" height="14" />
+                                        <component :is="countryFlag(app.paysCode)" v-if="countryFlag(app.paysCode)" width="14" height="14" />
                                         {{ app.pays }} • {{ app.devise }}
                                     </span>
                                 </template>
@@ -157,7 +157,7 @@
                         <span v-else class="text-light">Non définie</span>
                     </ConfigRow>
                     <ConfigRow label="Timeout" :value="`${app.timeoutSeconds} secondes`" />
-                    <ConfigRow label="Pays" :value="`${app.pays} (${app.paysCode})`" />
+                    <ConfigRow label="Région" :value="app.pays" />
                     <ConfigRow label="Devise" :value="app.devise" />
                     <ConfigRow label="Code application" :value="app.code" />
                     <ConfigRow label="Créée le" :value="app.creeLe" />
@@ -409,7 +409,7 @@ import WhitelistIpRow from '../../components/common/appDetails/WhitelistIpRow.vu
 import ActivityTimeline from '../../components/common/appDetails/ActivityTimeline.vue';
 import SoftActionButton from '../../components/common/appDetails/SoftActionButton.vue';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
-import FlagForCongoBrazzavilleIcon from '@iconify-vue/emojione/flag-for-congo-brazzaville';
+import { countryFlag } from '../../data/merchantApps';
 import { avatarGradients, statutTheme, environnementTheme } from '../../data/merchantApps';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';

@@ -10,13 +10,14 @@
             <TextInput v-model="form.raisonSociale" icon="Store" placeholder="Ex: Société ABC SARL" />
         </FormField>
         <FormField label="Secteur d'activité" required>
-            <TextInput v-model="form.secteurActivite" icon="Layers" placeholder="Ex: E-commerce, Éducation, Transport…" />
+            <SelectInput v-model="form.secteurActivite" :options="BUSINESS_SECTORS" icon="Layers"
+                placeholder="Sélectionner un secteur" />
         </FormField>
         <FormField label="Adresse légale" required>
             <TextInput v-model="form.adresseLegale" icon="Globe" placeholder="Ex: 12 avenue de la Paix, Brazzaville" />
         </FormField>
-        <FormField label="Pays" required>
-            <SelectInput v-model="form.pays" :options="PARTNER_COUNTRIES" icon="Globe" placeholder="Sélectionner un pays" />
+        <FormField label="Région" required>
+            <SelectInput v-model="form.pays" :options="PARTNER_COUNTRIES" icon="Globe" placeholder="Sélectionner une région" />
         </FormField>
 
         <button type="submit" :disabled="!canSubmit"
@@ -34,7 +35,7 @@ import FormField from '../common/forms/FormField.vue';
 import TextInput from '../common/forms/TextInput.vue';
 import SelectInput from '../common/forms/SelectInput.vue';
 import AlertMessage from '../common/feedback/AlertMessage.vue';
-import { PARTNER_COUNTRIES, PartnerService, type ProfileType } from '../../services/partner';
+import { BUSINESS_SECTORS, PARTNER_COUNTRIES, PartnerService, type ProfileType } from '../../services/partner';
 import { errorMessage } from '../../services/api/request';
 
 const props = defineProps<{

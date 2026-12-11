@@ -20,8 +20,8 @@
             </FormField>
 
             <div class="grid grid-cols-2 gap-4">
-                <FormField label="Pays" required>
-                    <SelectInput v-model="form.country_code" icon="Globe" placeholder="Sélectionner un pays"
+                <FormField label="Région" required>
+                    <SelectInput v-model="form.country_code" icon="Globe" placeholder="Sélectionner une région"
                         :options="countryOptions">
                         <template #option="{ option }">
                             <component :is="option.flag" width="14" height="14" />

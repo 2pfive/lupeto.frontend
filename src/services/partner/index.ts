@@ -9,6 +9,30 @@ export type DemandeStatut = 'INITIEE' | 'EN_ATTENTE' | 'VALIDEE' | 'REJETEE'
 export type SubmissionStatus = 'PENDING' | 'SUBMITTED' | 'APPROVED' | 'REJECTED'
 export type RequirementType = 'DOCUMENT_ONLY' | 'TEXT_ONLY' | 'HYBRID'
 
+/** Secteurs d'activité proposés au marchand (la valeur enregistrée est le libellé). */
+export const BUSINESS_SECTORS: { label: string; value: string }[] = [
+    'E-commerce et marketplace',
+    'Commerce de détail',
+    'Services financiers et assurance',
+    'Télécommunications et mobile',
+    'Transport et logistique',
+    'Éducation et formation',
+    'Santé et pharmacie',
+    'Restauration et hôtellerie',
+    'Tourisme et loisirs',
+    'Immobilier et construction',
+    'Énergie et eau',
+    'Agriculture et agroalimentaire',
+    'Médias et divertissement',
+    'Technologie et logiciels',
+    'Associations et ONG',
+    'Administration publique',
+    'Autre',
+].map((label) => ({ label, value: label }))
+
+/** Nom de la région à partir de son code. */
+export const partnerCountryName = (code?: string) => PARTNER_COUNTRIES.find((c) => c.value === code)?.label ?? code ?? ''
+
 /** Codes pays acceptés par le partner-service (CreateProfilMerchantValidator). */
 export const PARTNER_COUNTRIES: { label: string; value: string }[] = [
     { label: 'Congo', value: 'CG' },

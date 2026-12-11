@@ -9,6 +9,8 @@ export interface AuthUser {
     lastname: string;
     account_type: string;
     telephone?: string;
+    /** Photo de profil (data URL). */
+    avatar?: string | null;
     status?: string;
     created_at?: string;
     /** Mot de passe attribué à la création du compte : changement obligatoire. */
@@ -174,7 +176,7 @@ export const useAuthStore = defineStore('auth', () => {
         if (user.value) user.value = { ...user.value, is_temporary_password: false };
     }
 
-    function updateUserInfo(info: Pick<AuthUser, 'firstname' | 'lastname' | 'telephone'>) {
+    function updateUserInfo(info: Partial<Pick<AuthUser, 'firstname' | 'lastname' | 'telephone' | 'avatar'>>) {
         if (user.value) user.value = { ...user.value, ...info };
     }
 

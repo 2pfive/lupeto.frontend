@@ -20,17 +20,27 @@
             <AlertMessage v-if="saved" tone="success">Votre profil a été mis à jour.</AlertMessage>
 
             <div class="flex items-center gap-4">
-                <div class="w-14 h-14 rounded-full bg-gradient-brand flex items-center justify-center text-white text-lg font-bold shrink-0">
-                    {{ initials }}
-                </div>
+                <UserAvatar :src="user.avatar" :firstname="user.firstname" :lastname="user.lastname" :size="64" />
                 <div class="flex flex-col gap-1 min-w-0">
                     <span class="text-sm font-bold text-main truncate">{{ user.firstname }} {{ user.lastname }}</span>
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-xs text-muted truncate">{{ user.email }}</span>
                         <TagComponent color="primary">{{ roleLabel(authStore.roles[0]) }}</TagComponent>
                     </div>
+                    <div class="flex items-center gap-3 pt-0.5">
+                        <button type="button" :disabled="avatarBusy" @click="avatarInput?.click()"
+                            class="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50">
+                            <Camera :size="13" /> {{ user.avatar ? 'Changer la photo' : 'Ajouter une photo' }}
+                        </button>
+                        <button v-if="user.avatar" type="button" :disabled="avatarBusy" @click="removeAvatar"
+                            class="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-error cursor-pointer disabled:opacity-50">
+                            <Trash2 :size="13" /> Supprimer
+                        </button>
+                        <input ref="avatarInput" type="file" class="hidden" :accept="AVATAR_TYPES.join(',')" @change="onAvatarPicked" />
+                    </div>
                 </div>
             </div>
+            <AlertMessage v-if="avatarError">{{ avatarError }}</AlertMessage>
 
             <ProfileEditForm v-if="editing" @saved="onSaved" @cancel="editing = false" />
             <dl v-else class="border border-default rounded-xs px-4">
@@ -51,7 +61,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { Lock, Pencil } from 'lucide-vue-next';
+import { Camera, Lock, Pencil, Trash2 } from 'lucide-vue-next';
+import UserAvatar from '../../components/common/avatar/UserAvatar.vue';
+import { AVATAR_TYPES, resizeToAvatar } from '../../utils/image';
+import { errorMessage } from '../../services/api/request';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import SettingsSection from '../../components/settings/SettingsSection.vue';
 import AlertMessage from '../../components/common/feedback/AlertMessage.vue';
@@ -69,6 +82,38 @@ const editing = ref(false)
 const saved = ref(false)
 const profileLock = ref<{ locked: boolean; reason?: string }>({ locked: false })
 
+const avatarInput = ref<HTMLInputElement | null>(null)
+const avatarBusy = ref(false)
+const avatarError = ref('')
+
+async function saveAvatar(avatar: string | null) {
+    avatarBusy.value = true
+    avatarError.value = ''
+    try {
+        await AuthService.updateAvatar(avatar)
+        authStore.updateUserInfo({ avatar })
+    } catch (err) {
+        avatarError.value = errorMessage(err, 'La photo n\'a pas pu être enregistrée.')
+    } finally {
+        avatarBusy.value = false
+    }
+}
+
+async function onAvatarPicked(event: Event) {
+    const input = event.target as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    avatarError.value = ''
+    try {
+        await saveAvatar(await resizeToAvatar(file))
+    } catch (err) {
+        avatarError.value = errorMessage(err, "Impossible de traiter l'image.")
+    }
+}
+
+const removeAvatar = () => saveAvatar(null)
+
 function onSaved() {
     editing.value = false
     saved.value = true
@@ -82,10 +127,6 @@ onMounted(async () => {
         // Statut inconnu : le bouton reste disponible, le serveur tranchera.
     }
 })
-
-const initials = computed(() =>
-    `${user.value?.firstname?.charAt(0) ?? ''}${user.value?.lastname?.charAt(0) ?? ''}`.toUpperCase() || '?'
-)
 
 const STATUS_LABELS: Record<string, string> = { ACTIVE: 'Actif', SUSPENDED: 'Suspendu', INACTIVE: 'Inactif' }
 

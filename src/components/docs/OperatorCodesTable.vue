@@ -39,5 +39,5 @@
 import TagComponent from '../common/tags/TagComponent.vue';
 import { OPERATOR_DOCS } from '../../data/apiDocs';
 
-const COLUMNS = ['Code', 'Opérateur', 'Pays', 'Devise', 'Disponibilité']
+const COLUMNS = ['Code', 'Opérateur', 'Région', 'Devise', 'Disponibilité']
 </script>

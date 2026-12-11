@@ -13,7 +13,8 @@ export const API_BASE_URL: string = import.meta.env.VITE_BASE_URL || 'https://ap
 export const API_DOC_PDF = '/docs/LupetoPay_API_Paiement_v1.pdf'
 
 export type HttpMethod = 'GET' | 'POST'
-export type DocLanguage = 'curl' | 'javascript'
+/** `json` : corps de la requête seul, prêt à coller dans l'onglet Body (raw, JSON) de Postman. */
+export type DocLanguage = 'curl' | 'javascript' | 'json'
 
 export interface DocParam {
     name: string
@@ -47,6 +48,8 @@ function indent(text: string, spaces: number): string {
 
 export function buildExample(endpoint: DocEndpoint, language: DocLanguage): string {
     const { method, examplePath, body, authenticated } = endpoint
+
+    if (language === 'json') return JSON.stringify(body ?? {}, null, 2)
 
     if (language === 'curl') {
         const lines = [`curl -X ${method} ${API_BASE_URL}${examplePath}`]
@@ -112,6 +115,9 @@ export const ENDPOINTS: DocEndpoint[] = [
             { name: 'amount', type: 'entier', required: true, description: 'Montant strictement positif, sans décimales (ex. 15000).' },
             { name: 'currency', type: 'string', required: false, description: 'Code ISO 4217. XAF par défaut.' },
             { name: 'payer.msisdn', type: 'string', required: true, description: 'Numéro Mobile Money du payeur (ex. 242069371929).' },
+            { name: 'payer.first_name', type: 'string', required: false, description: 'Prénom du payeur (60 caractères max). Recommandé en production : transmis à l\'opérateur.' },
+            { name: 'payer.last_name', type: 'string', required: false, description: 'Nom du payeur (60 caractères max). Recommandé en production.' },
+            { name: 'payer.email', type: 'string', required: false, description: 'E-mail du payeur (reçu de paiement). Recommandé en production.' },
             { name: 'merchant_reference', type: 'string', required: true, description: 'Votre référence unique (64 caractères max). Clé d\'idempotence : un rejeu ne débite pas deux fois.' },
             { name: 'operator', type: 'string', required: false, description: 'Code opérateur (voir la liste ci-dessous). Déduit du numéro s\'il est absent.' },
             { name: 'description', type: 'string', required: false, description: '160 caractères max, affichée au payeur. Corps encodé en UTF-8.' },
@@ -120,7 +126,7 @@ export const ENDPOINTS: DocEndpoint[] = [
         body: {
             amount: 15000,
             currency: 'XAF',
-            payer: { msisdn: '242069371929' },
+            payer: { msisdn: '242069371929', first_name: 'Jean', last_name: 'Mabiala', email: 'jean@exemple.com' },
             merchant_reference: 'CMD-2026-000123',
             description: 'Commande #123',
             metadata: { customer_id: 'C-981' },

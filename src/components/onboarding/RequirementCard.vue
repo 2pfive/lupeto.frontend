@@ -25,10 +25,11 @@
             <span v-for="(value, field) in submission.json_value ?? {}" :key="field" class="text-main">
                 <span class="text-light">{{ JSON_FIELD_LABELS[field] ?? field }} : </span>{{ value }}
             </span>
-            <a v-for="doc in submission.documents" :key="doc.id" :href="PartnerService.documentUrl(doc.data.filename)"
-                target="_blank" rel="noopener" class="flex items-center gap-1.5 text-primary font-semibold hover:underline w-fit">
-                <Paperclip :size="12" /> {{ doc.data.originalname }}
-            </a>
+            <div v-if="submission.documents.length" class="flex flex-wrap gap-2">
+                <AttachmentTile v-for="(doc, index) in submission.documents" :key="doc.id"
+                    :href="PartnerService.documentUrl(doc.data.filename)" :mimetype="doc.data.mimetype" :bytes="doc.data.size"
+                    :title="submission.documents.length > 1 ? `Fichier ${index + 1}` : 'Fichier joint'" />
+            </div>
         </div>
 
         <AlertMessage v-if="editable && !key" tone="warning">
@@ -86,6 +87,7 @@
 import { computed, ref } from 'vue';
 import { FileText, Paperclip, Pencil, Type, Upload, X } from 'lucide-vue-next';
 import TagComponent from '../common/tags/TagComponent.vue';
+import AttachmentTile from './AttachmentTile.vue';
 import AlertMessage from '../common/feedback/AlertMessage.vue';
 import FormField from '../common/forms/FormField.vue';
 import TextInput from '../common/forms/TextInput.vue';

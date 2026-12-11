@@ -57,11 +57,12 @@ const routes: RouteRecordRaw[] = [
         },
         // Un compte qui a déjà un workspace n'a rien à créer : l'état local peut être périmé
         // (workspace non persisté, ?redirect= ancien…), donc on revérifie auprès du serveur.
-        beforeEnter: async () => {
+        beforeEnter: async (to) => {
             const auth = useAuthStore()
             if (!auth.hasWorkspace) await auth.fetchCurrentUser()
             if (!auth.isAuthenticated) return { name: "login" }
-            if (auth.hasWorkspace) return { name: "dashboard" }
+            // ?new=1 : création volontaire d'un workspace supplémentaire
+            if (auth.hasWorkspace && to.query.new !== '1') return { name: "dashboard" }
             return true
         }
     },

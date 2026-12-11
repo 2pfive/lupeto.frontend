@@ -3,6 +3,22 @@ import { request } from "../api/request";
 
 export class AuthService {
 
+    /** Workspaces du compte (propriétaire ou membre) et workspace actif. */
+    static async listWorkspaces() {
+        return request<{ current_id: string | null; workspaces: unknown[] }>(
+            "Impossible de charger vos workspaces",
+            () => api.get("/auth/client/workspaces")
+        )
+    }
+
+    /** Change de workspace actif : les droits et le jeton d'accès sont renouvelés. */
+    static async switchWorkspace(workspaceId: string) {
+        return request<{ roles: string[]; permissions: { code: string }[]; workspace: unknown }>(
+            "Impossible de changer de workspace",
+            () => api.post("/auth/client/workspace/switch", { workspace_id: workspaceId })
+        )
+    }
+
     /** Révoque le refresh token et efface les cookies httpOnly côté serveur. */
     static async logout() {
         return request<null>(

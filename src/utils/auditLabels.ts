@@ -21,6 +21,7 @@ export const ACTIVITY_ACTIONS: Record<string, ActionMeta> = {
     CLIENT_LOGIN_2FA_FAILED: { label: 'Code 2FA invalide', icon: 'ShieldAlert', tone: 'error' },
     LOGOUT: { label: 'Déconnexion', icon: 'LogOut', tone: 'neutral' },
     INVITATION_SENT: { label: 'Invitation envoyée', icon: 'Mail', tone: 'primary' },
+    WORKSPACE_SWITCHED: { label: 'Changement de workspace', icon: 'RefreshCcw', tone: 'neutral' },
     INVITATION_CANCELLED: { label: 'Invitation annulée', icon: 'MailX', tone: 'warning' },
     INVITATION_ACCEPTED: { label: 'Invitation acceptée', icon: 'MailCheck', tone: 'success' },
     INVITATION_DECLINED: { label: 'Invitation refusée', icon: 'MailX', tone: 'warning' },

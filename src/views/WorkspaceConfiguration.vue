@@ -54,10 +54,10 @@
 
                 <div class="flex-1 w-full flex flex-col items-center px-6 pb-10">
                     <div class="w-full max-w-lg flex flex-col gap-6">
-                        <button type="button" @click="router.push('/login')"
+                        <button type="button" @click="router.push(isAdditional ? { name: 'dashboard' } : '/login')"
                             class="flex items-center gap-2 text-xs font-semibold text-primary hover:text-primary cursor-pointer w-fit">
                             <LucidIcon name="ArrowLeft" :size="14" />
-                            Retour à la connexion
+                            {{ isAdditional ? 'Retour au tableau de bord' : 'Retour à la connexion' }}
                         </button>
 
                         <div class="flex flex-col gap-1">
@@ -136,7 +136,7 @@
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import loginIllustration from '../assets/workspace.png';
 import LucidIcon from '../components/common/icon/LucidIcon.vue';
 import FormField from '../components/common/forms/FormField.vue';
@@ -144,9 +144,15 @@ import TextInput from '../components/common/forms/TextInput.vue';
 import SelectInput from '../components/common/forms/SelectInput.vue';
 import TagComponent from '../components/common/tags/TagComponent.vue';
 import useWorkspaceStore from '../stores/workspace';
+import useAuthStore from '../stores/auth';
 
 const router = useRouter();
+const route = useRoute();
 const workspaceStore = useWorkspaceStore();
+const authStore = useAuthStore();
+
+/** Création d'un workspace supplémentaire par un compte qui en a déjà un. */
+const isAdditional = computed(() => route.query.new === '1');
 
 const features = [
     { icon: 'ShieldCheck', title: 'Sécurisé', desc: 'Sécurité de niveau bancaire et conformité PCI DSS.' },
@@ -219,10 +225,16 @@ async function handleSubmit() {
     memberError.value = '';
 
     try {
-        await workspaceStore.createWorkspace({
+        const created: any = await workspaceStore.createWorkspace({
             name: form.name.trim(),
             members: form.members,
         });
+        if (created?.session) {
+            // le nouveau workspace devient l'espace actif : droits renouvelés, puis rechargement complet
+            authStore.applySession(created.session);
+            window.location.assign('/dashboard');
+            return;
+        }
         await router.push({ name: 'dashboard' });
     } catch (error: any) {
         memberError.value = error?.message || 'Impossible de créer le workspace';

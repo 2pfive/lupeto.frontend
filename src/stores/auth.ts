@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { AuthService } from '../services/auth';
 
 export interface AuthUser {
@@ -44,6 +44,17 @@ export const ClientMappedRoles: Record<keyof roles["client"], string> = {
     developper: "Développeur"
 }
 
+/** Workspace de la liste du sélecteur. */
+export interface WorkspaceSummary {
+    id: string;
+    name: string;
+    code: string;
+    status: string;
+    membership: 'owner' | 'member';
+    role: string | null;
+    owner_name: string;
+}
+
 export interface Workspace {
     id: string;
     name: string;
@@ -57,6 +68,7 @@ export const useAuthStore = defineStore('auth', () => {
     const roles = ref<string[]>([]);
     const permissions = ref<string[]>([]);
     const workspace = ref<Workspace | null>(null)
+    const workspaces = ref<WorkspaceSummary[]>([])
     const loading = ref(false);
     const error = ref('');
 
@@ -72,6 +84,30 @@ export const useAuthStore = defineStore('auth', () => {
         roles.value = [];
         permissions.value = [];
         workspace.value = null;
+        workspaces.value = [];
+    }
+
+    /** Droits et workspace actif renvoyés après un changement de workspace ou une création. */
+    function applySession(payload: { roles: string[]; permissions?: { code: string }[]; workspace?: Workspace | null }) {
+        roles.value = payload.roles;
+        permissions.value = payload.permissions?.map((p) => p.code) ?? [];
+        workspace.value = payload.workspace ?? null;
+    }
+
+    async function loadWorkspaces() {
+        const { data } = await AuthService.listWorkspaces();
+        workspaces.value = data.workspaces as WorkspaceSummary[];
+    }
+
+    /**
+     * Change de workspace actif puis recharge l'application : toutes les données affichées
+     * (applications, paiements, notifications…) appartiennent à l'ancien workspace.
+     */
+    async function switchWorkspace(workspaceId: string) {
+        const { data } = await AuthService.switchWorkspace(workspaceId);
+        applySession(data as { roles: string[]; permissions: { code: string }[]; workspace: Workspace });
+        await nextTick();
+        window.location.assign('/dashboard');
     }
 
     /** `{ two_factor_required }` : mot de passe correct, mais un code de la 2FA est attendu. */
@@ -154,6 +190,10 @@ export const useAuthStore = defineStore('auth', () => {
         permissions,
         can,
         workspace,
+        workspaces,
+        applySession,
+        loadWorkspaces,
+        switchWorkspace,
         isAuthenticated,
         hasWorkspace,
         isWorkspaceOwner,

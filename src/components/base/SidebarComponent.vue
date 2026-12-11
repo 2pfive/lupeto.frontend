@@ -8,6 +8,9 @@
                     <span class="text-muted text-xs font-semibold">Intégration mobile money</span>
                 </div>
             </div>
+            <div class="mt-5">
+                <WorkspaceSwitcher />
+            </div>
         </div>
         <nav class="flex flex-col gap-2 py-5">
             <ButtonSidebar v-for="item in menu_items" :label="item.label" :path="item.path" :icon="item.icon"
@@ -80,6 +83,7 @@ import { ChevronDown, LogOut, Building2, CircleUser } from 'lucide-vue-next';
 import CicsTransactionServerZosIcon from '@iconify-vue/carbon/cics-transaction-server-zos';
 import useAuthStore from '../../stores/auth';
 import useWorkspaceStore from '../../stores/workspace';
+import WorkspaceSwitcher from './WorkspaceSwitcher.vue';
 
 interface MenuItem {
     label: string

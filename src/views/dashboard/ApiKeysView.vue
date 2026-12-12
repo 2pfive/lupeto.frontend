@@ -120,10 +120,13 @@ import { ApiKeyService } from '../../services/api-keys';
 import useModalManager from '../../stores/useModalManager.ts';
 import ApiKeyModal from '../../components/common/modals/app marchandes/ApiKeyModal.vue';
 import ApiKeyDetailsModal from '../../components/common/modals/app marchandes/ApiKeysDetails.vue';
+import useAuthStore from '../../stores/auth';
 
 const route = useRoute();
 const router = useRouter();
 const modal = useModalManager()
+const auth = useAuthStore()
+const DENIED = "Vous n'êtes pas autorisé à effectuer cette opération"
 
 const { app, apiKeys, loading, error, reload } = useAppDetail()
 
@@ -189,10 +192,10 @@ async function deleteKey(key: ApiKey) {
  */
 function menuItemsFor(key: ApiKey): ActionMenuItem[] {
     if (key.status === 'active') {
-        return [{ label: 'Révoquer la clé', icon: 'Trash2', danger: true, onSelect: () => revokeKey(key) }]
+        return [{ label: 'Révoquer la clé', icon: 'Trash2', danger: true, disabled: !auth.can('api_key:revoke'), disabledReason: DENIED, onSelect: () => revokeKey(key) }]
     }
 
-    return [{ label: 'Supprimer définitivement', icon: 'Trash2', danger: true, onSelect: () => deleteKey(key) }]
+    return [{ label: 'Supprimer définitivement', icon: 'Trash2', danger: true, disabled: !auth.can('api_key:revoke'), disabledReason: DENIED, onSelect: () => deleteKey(key) }]
 }
 
 function openApiKeyForm() {

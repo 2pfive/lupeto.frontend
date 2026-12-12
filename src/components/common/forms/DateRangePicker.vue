@@ -1,8 +1,8 @@
 <template>
-    <div ref="root" class="relative">
-        <div class="flex items-center bg-white rounded-xs border transition-colors"
+    <div class="inline-flex">
+        <div ref="triggerRef" class="flex items-center bg-white rounded-xs border transition-colors"
             :class="active ? 'border-[var(--color-primary)]' : 'border-default hover:border-[var(--color-primary)]'">
-            <button type="button" @click="toggle" aria-haspopup="dialog" :aria-expanded="isOpen"
+            <button type="button" @click="toggleAndSync" aria-haspopup="dialog" :aria-expanded="isOpen"
                 class="flex items-center gap-2.5 pl-3 py-2 text-xs font-semibold cursor-pointer"
                 :class="[active ? 'text-primary' : 'text-main', active ? 'pr-2' : 'pr-3']">
                 <LucidIcon name="Calendar" :size="14" :class="active ? 'text-primary' : 'text-light'" />
@@ -15,9 +15,9 @@
             </button>
         </div>
 
-        <Transition name="pop">
-            <div v-if="isOpen" role="dialog" aria-label="Filtrer par date"
-                class="absolute right-0 top-full mt-2 z-40 w-[320px] bg-white border border-default rounded-sm shadow-popup p-3 flex flex-col gap-3">
+        <Teleport to="body">
+            <div v-if="isOpen" ref="panelRef" role="dialog" aria-label="Filtrer par date" :style="style" :class="{ invisible: !positioned }"
+                class="fixed z-[600] w-[320px] max-w-[calc(100vw-16px)] bg-white border border-default rounded-sm shadow-popup p-3 flex flex-col gap-3 overflow-y-auto">
                 <ul class="grid grid-cols-2 gap-1.5">
                     <li v-for="preset in presets" :key="preset.label">
                         <button type="button" @click="choose(preset.range())"
@@ -48,20 +48,20 @@
                     </button>
                 </form>
             </div>
-        </Transition>
+        </Teleport>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { X } from 'lucide-vue-next';
 import LucidIcon from '../icon/LucidIcon.vue';
+import { useAnchoredPanel } from '../../../composables/useAnchoredPanel';
 import { EMPTY_RANGE, formatRange, isEmptyRange, lastDays, thisMonth, toISODate, type DateRange } from '../../../utils/dateRange';
 
 const model = defineModel<DateRange>({ default: () => ({ ...EMPTY_RANGE }) })
 
-const root = ref<HTMLElement | null>(null)
-const isOpen = ref(false)
+const { triggerRef, panelRef, isOpen, positioned, style, toggle, close } = useAnchoredPanel({ align: 'start' })
 const draftFrom = ref('')
 const draftTo = ref('')
 
@@ -80,17 +80,15 @@ const presets = [
 
 const isSame = (range: DateRange) => range.from === model.value.from && range.to === model.value.to
 
-function toggle() {
-    isOpen.value = !isOpen.value
-    if (isOpen.value) {
-        draftFrom.value = model.value.from ?? ''
-        draftTo.value = model.value.to ?? ''
-    }
+function toggleAndSync() {
+    draftFrom.value = model.value.from ?? ''
+    draftTo.value = model.value.to ?? ''
+    toggle()
 }
 
 function choose(range: DateRange) {
     model.value = range
-    isOpen.value = false
+    close()
 }
 
 function applyCustom() {
@@ -101,33 +99,5 @@ function applyCustom() {
 }
 
 const reset = () => choose({ ...EMPTY_RANGE })
-
-const onPointerDown = (event: PointerEvent) => {
-    if (isOpen.value && !root.value?.contains(event.target as Node)) isOpen.value = false
-}
-const onKeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') isOpen.value = false
-}
-onMounted(() => {
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeydown)
-})
-onBeforeUnmount(() => {
-    document.removeEventListener('pointerdown', onPointerDown)
-    document.removeEventListener('keydown', onKeydown)
-})
 </script>
 
-<style scoped>
-.pop-enter-active,
-.pop-leave-active {
-    transition: opacity 0.15s ease, transform 0.15s ease;
-    transform-origin: top right;
-}
-
-.pop-enter-from,
-.pop-leave-to {
-    opacity: 0;
-    transform: translateY(-4px);
-}
-</style>

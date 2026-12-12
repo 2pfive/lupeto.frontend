@@ -29,7 +29,7 @@
             <TagComponent v-else color="primary">{{ roleLabel(account.role) }}</TagComponent>
         </div>
         <div class="flex justify-end">
-            <button v-if="removable" type="button" @click="$emit('remove')" title="Retirer du workspace"
+            <button v-if="removable" v-can="'workspace_member:remove'" type="button" @click="$emit('remove')" title="Retirer du workspace"
                 class="p-1.5 rounded-xs text-light hover:text-error hover:bg-error-soft cursor-pointer shrink-0">
                 <Trash2 :size="14" />
             </button>

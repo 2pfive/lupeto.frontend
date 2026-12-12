@@ -16,7 +16,7 @@
             <TagComponent :color="status.color">{{ status.label }}</TagComponent>
         </div>
         <div class="flex justify-end">
-            <button v-if="cancellable" type="button" @click="$emit('cancel')" title="Annuler l'invitation"
+            <button v-if="cancellable" v-can="'workspace_member:add'" type="button" @click="$emit('cancel')" title="Annuler l'invitation"
                 class="p-1.5 rounded-xs text-light hover:text-error hover:bg-error-soft cursor-pointer shrink-0">
                 <Trash2 :size="14" />
             </button>

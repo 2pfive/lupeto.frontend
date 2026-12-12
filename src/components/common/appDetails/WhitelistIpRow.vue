@@ -6,11 +6,11 @@
             <span class="text-light font-medium truncate">{{ ip.label }}</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-            <button type="button" @click="$emit('edit')" title="Modifier"
+            <button v-can="'app:update'" type="button" @click="$emit('edit')" title="Modifier"
                 class="text-light hover:text-primary p-1 rounded-xs cursor-pointer">
                 <LucidIcon name="SquarePen" :size="14" />
             </button>
-            <button type="button" @click="$emit('remove')" title="Retirer"
+            <button v-can="'app:update'" type="button" @click="$emit('remove')" title="Retirer"
                 class="text-light hover:text-error p-1 rounded-xs cursor-pointer">
                 <LucidIcon name="Trash2" :size="14" />
             </button>

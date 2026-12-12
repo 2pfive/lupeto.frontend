@@ -71,13 +71,7 @@
                     <LucidIcon name="ChevronRight" :size="14" />
                 </button>
             </div>
-            <label class="relative inline-flex items-center">
-                <select v-model.number="internalPageSize"
-                    class="appearance-none cursor-pointer text-xs font-semibold text-muted border border-default rounded-xs pl-3 pr-7 py-1.5 bg-white outline-none hover:border-[var(--color-primary)] transition-colors">
-                    <option v-for="size in pageSizeOptions" :key="size" :value="size">{{ size }} / page</option>
-                </select>
-                <LucidIcon name="ChevronDown" :size="12" class="pointer-events-none absolute right-2 text-light" />
-            </label>
+            <TableFilterSelect v-model="pageSizeModel" :options="pageSizeChoices" aria-label="Lignes par page" />
         </div>
     </div>
 </template>
@@ -87,6 +81,7 @@ import { computed, ref, watch } from 'vue';
 import LucidIcon from '../icon/LucidIcon.vue';
 import type { TableColumn } from './TableComponent.vue';
 import BlocksWave from '../loaders/BlocksWave.vue';
+import TableFilterSelect from './TableFilterSelect.vue';
 
 const props = withDefaults(defineProps<{
     columns: TableColumn[]
@@ -122,6 +117,10 @@ watch(() => props.pageSize, (value) => { internalPageSize.value = value })
 watch(searchQuery, () => { currentPage.value = 1 })
 watch(() => props.rows, () => { currentPage.value = 1 })
 watch(internalPageSize, () => { currentPage.value = 1 })
+
+// le sélecteur manipule des chaînes ; la pagination, des nombres
+const pageSizeModel = computed({ get: () => String(internalPageSize.value), set: (value: string) => { internalPageSize.value = Number(value) } })
+const pageSizeChoices = computed(() => props.pageSizeOptions.map((size) => ({ label: `${size} / page`, value: String(size) })))
 
 const filteredRows = computed(() => {
     const query = searchQuery.value.trim().toLowerCase()

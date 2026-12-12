@@ -44,6 +44,9 @@ import LucidIcon from '../icon/LucidIcon.vue';
 import TagComponent from '../tags/TagComponent.vue';
 import ActionsMenu, { type ActionMenuItem } from '../menu/ActionsMenu.vue';
 import { apiKeyEnvLabel, apiKeyStatusTheme, type ApiKey } from '../../../data/merchantAppDetails';
+import useAuthStore from '../../../stores/auth';
+
+const auth = useAuthStore()
 
 const props = defineProps<{
     apiKey: ApiKey
@@ -71,6 +74,8 @@ const menuItems = computed<ActionMenuItem[]>(() => {
             label: 'Révoquer la clé',
             icon: 'Trash2',
             danger: true,
+            disabled: !auth.can('api_key:revoke'),
+            disabledReason: "Vous n'êtes pas autorisé à effectuer cette opération",
             onSelect: () => emit('revoke', props.apiKey.id),
         })
     }

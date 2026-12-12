@@ -9,8 +9,9 @@
             <div v-if="isOpen" ref="panelRef" :style="panelStyle" :class="{ invisible: !positioned }"
                 class="fixed min-w-[190px] w-max bg-white border border-default rounded-xs shadow-popup overflow-hidden divide-y divide-[var(--color-border-light)] z-50">
                 <button v-for="item in items" :key="item.label" type="button" @click="select(item)"
-                    class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold cursor-pointer hover:bg-[var(--color-surface-hover)]"
-                    :class="item.danger ? 'text-error' : 'text-main'">
+                    :disabled="item.disabled" :title="item.disabled ? (item.disabledReason ?? 'Action indisponible') : undefined"
+                    class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold hover:bg-[var(--color-surface-hover)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    :class="[item.danger ? 'text-error' : 'text-main', item.disabled ? '' : 'cursor-pointer']">
                     <LucidIcon v-if="item.icon" :name="item.icon as any" :size="14" />
                     {{ item.label }}
                 </button>
@@ -27,6 +28,9 @@ export interface ActionMenuItem {
     label: string
     icon?: string
     danger?: boolean
+    /** Action grisée et inactive (droit manquant, état incompatible…). */
+    disabled?: boolean
+    disabledReason?: string
     onSelect?: () => void
 }
 

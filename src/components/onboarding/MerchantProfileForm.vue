@@ -20,7 +20,7 @@
             <SelectInput v-model="form.pays" :options="PARTNER_COUNTRIES" icon="Globe" placeholder="Sélectionner une région" />
         </FormField>
 
-        <button type="submit" :disabled="!canSubmit"
+        <button v-can="'merchant_profile:update'" type="submit" :disabled="!canSubmit"
             class="flex items-center justify-center gap-1.5 w-full sm:w-fit sm:min-w-56 text-xs font-semibold text-white bg-primary rounded-xs px-4 py-2.5 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
             <ThreeDotsBounceIcon v-if="loading" height="1.5em" />
             <template v-else>Créer mon dossier marchand</template>

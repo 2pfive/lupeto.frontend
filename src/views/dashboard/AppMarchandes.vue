@@ -24,6 +24,8 @@ Output:
             </div>
         </div>
 
+        <p v-if="actionError" class="text-xs font-medium text-error bg-error-soft rounded-xs px-3 py-2.5" role="alert">{{ actionError }}</p>
+
         <!-- Summary Cards -->
         <div class="grid grid-cols-5 gap-5">
             <SummaryCard title="Total applications" :value="summary.total.toString()" icon="ServerCog">
@@ -162,6 +164,7 @@ import { avatarGradients, initials, statutTheme, environnementTheme, type AppRow
 import PulseMultipleIcon from '@iconify-vue/svg-spinners/pulse-multiple';
 import useModalManager from '../../stores/useModalManager.ts';
 import AppModale from '../../components/common/modals/app marchandes/AppModale.vue';
+import AppDeleteModal from '../../components/common/modals/app marchandes/AppDeleteModal.vue';
 import { useAppStore } from '../../stores/app-merchant.ts';
 import { storeToRefs } from 'pinia';
 import useAuthStore from '../../stores/auth.ts';
@@ -195,7 +198,30 @@ function goToDetails(row: Record<string, any>) {
     router.push({ name: 'app-details', params: { id: row.id } })
 }
 
+const DENIED = "Vous n'êtes pas autorisé à effectuer cette opération"
+const actionError = ref('')
+
+async function toggleSuspension(row: AppRow) {
+    actionError.value = ''
+    try {
+        if (row.statut === 'suspended') await appStore.activateApp(String(row.id))
+        else await appStore.suspendApp(String(row.id))
+    } catch (err: any) {
+        actionError.value = err?.message || "L'opération a échoué"
+    }
+}
+
+/** La suppression passe par le processus complet (motif, nom de l'application, code reçu par e-mail). */
+function askDelete(row: AppRow) {
+    modal.openFormModal(AppDeleteModal, {
+        appId: String(row.id),
+        appName: row.nom,
+        onDeleted: () => { if (authStore.workspace?.id) appStore.fetchApp(authStore.workspace.id) },
+    })
+}
+
 function rowActions(row: AppRow): ActionMenuItem[] {
+    const disabled = row.statut === 'disabled'
     return [
         {
             label: 'Copier le code',
@@ -205,16 +231,17 @@ function rowActions(row: AppRow): ActionMenuItem[] {
         {
             label: row.statut === 'suspended' ? "Réactiver l'application" : "Suspendre l'application",
             icon: row.statut === 'suspended' ? 'Play' : 'PauseCircle',
-            onSelect: () => { row.statut = row.statut === 'suspended' ? 'valide' : 'suspended' },
+            disabled: disabled || !authStore.can('app:update'),
+            disabledReason: disabled ? 'Application désactivée' : DENIED,
+            onSelect: () => toggleSuspension(row),
         },
         {
             label: "Supprimer l'application",
             icon: 'Trash2',
             danger: true,
-            onSelect: () => {
-                const index = appList.value.findIndex(r => r.id === row.id)
-                if (index !== -1) appList.value.splice(index, 1)
-            },
+            disabled: disabled || !authStore.can('app:delete'),
+            disabledReason: disabled ? 'Application déjà supprimée' : DENIED,
+            onSelect: () => askDelete(row),
         },
     ]
 }

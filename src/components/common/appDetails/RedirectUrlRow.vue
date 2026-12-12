@@ -17,6 +17,7 @@ import LucidIcon from '../icon/LucidIcon.vue';
 import TagComponent from '../tags/TagComponent.vue';
 import ActionsMenu, { type ActionMenuItem } from '../menu/ActionsMenu.vue';
 import { redirectTypeTheme, type RedirectUrl } from '../../../data/merchantAppDetails';
+import useAuthStore from '../../../stores/auth';
 
 const props = defineProps<{
     url: RedirectUrl
@@ -28,8 +29,14 @@ const emit = defineEmits<{
 
 const theme = computed(() => redirectTypeTheme[props.url.type])
 
-const menuItems: ActionMenuItem[] = [
+const auth = useAuthStore()
+
+const menuItems = computed<ActionMenuItem[]>(() => [
     { label: "Copier l'URL", icon: 'Copy', onSelect: () => { navigator.clipboard?.writeText(props.url.url) } },
-    { label: 'Supprimer', icon: 'Trash2', danger: true, onSelect: () => emit('remove') },
-]
+    {
+        label: 'Supprimer', icon: 'Trash2', danger: true,
+        disabled: !auth.can('app:update'), disabledReason: "Vous n'êtes pas autorisé à effectuer cette opération",
+        onSelect: () => emit('remove'),
+    },
+])
 </script>

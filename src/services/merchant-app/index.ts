@@ -107,6 +107,33 @@ async function request(fallbackMessage: string, call: () => Promise<{ data: any 
     }
 }
 
+export interface WebhookDelivery {
+    id: string;
+    application_id: string;
+    payment_id: string;
+    event_type: 'payment.completed' | 'payment.failed' | 'payment.expired';
+    status: 'PENDING' | 'DELIVERED' | 'FAILED';
+    attempts: number;
+    url: string;
+    last_http_status: number | null;
+    last_error: string | null;
+    /** Prochaine tentative, seulement pour un envoi en attente. */
+    next_attempt_at: string | null;
+    delivered_at: string | null;
+    created_at: string;
+    merchant_reference: string | null;
+    amount: string | null;
+    currency: string | null;
+}
+
+export interface WebhookDeliveriesPage {
+    items: WebhookDelivery[];
+    total: number;
+    page: number;
+    page_size: number;
+    counts: Record<'PENDING' | 'DELIVERED' | 'FAILED', number>;
+}
+
 export interface WorkspaceAuditLog {
     id: number;
     action: string;
@@ -183,6 +210,16 @@ export class MerchantAppService {
             "Échec lors de la création de l'application marchande",
             () => api.post(`/applications/create`, dto)
         )
+    }
+
+    /** Historique des envois de webhooks du workspace, du plus récent au plus ancien. */
+    static async getWebhookDeliveries(workspace_id: string, params: { application_id?: string; status?: string; from?: string; page?: number; page_size?: number } = {}) {
+        const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== ''))
+        const body = await request(
+            "Impossible de charger l'historique des webhooks",
+            () => api.get(`/applications/workspaces/${workspace_id}/webhook-deliveries`, { params: clean })
+        )
+        return body.data as WebhookDeliveriesPage
     }
 
     /** Secret de signature des webhooks (créé à la première lecture). */

@@ -135,9 +135,8 @@ const menu_items: MenuItem[] = [
     },
     {
         label: "Webhooks",
-        path: "home",
-        icon: "Webhook",
-        actived: false
+        path: "webhooks",
+        icon: "Webhook"
     },
     {
         label: "API & Doc",

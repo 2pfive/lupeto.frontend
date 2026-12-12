@@ -117,6 +117,11 @@ const routes: RouteRecordRaw[] = [
                 name: "audit"
             },
             {
+                path: "webhooks",
+                component: () => import('../views/dashboard/WebhooksView.vue'),
+                name: "webhooks"
+            },
+            {
                 path: 'api-keys/:id',
                 component: ApiKeysView,
                 name: "api-keys"

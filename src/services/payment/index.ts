@@ -15,7 +15,8 @@ export interface Payment {
     description: string | null;
     metadata: Record<string, unknown> | null;
     environment: PaymentEnvironment;
-    failure: { code: string; reason: string | null } | null;
+    /** `reason` : motif lisible ; `operator_reason` : texte brut de l'opérateur. */
+    failure: { code: string; reason: string | null; operator_reason?: string | null } | null;
     operator_transaction_id: string | null;
     application_id: string;
     created_at: string;

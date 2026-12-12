@@ -14,10 +14,12 @@
             </div>
 
             <AlertMessage v-if="payment.failure" tone="warning">
-                <strong>{{ payment.failure.code }}</strong>
-                <template v-if="payment.failure.reason && payment.failure.reason !== payment.failure.code">
-                    — {{ payment.failure.reason }}
-                </template>
+                <span class="flex flex-col gap-0.5">
+                    <strong>{{ payment.failure.reason || "Le paiement n'a pas abouti." }}</strong>
+                    <span class="text-[11px] opacity-80">
+                        Code : {{ payment.failure.code }}<template v-if="payment.failure.operator_reason"> · Opérateur : {{ payment.failure.operator_reason }}</template>
+                    </span>
+                </span>
             </AlertMessage>
 
             <div class="grid grid-cols-2 gap-4 bg-[var(--color-background)] border border-default rounded-xs p-3">

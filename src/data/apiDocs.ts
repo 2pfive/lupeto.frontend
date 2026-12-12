@@ -85,7 +85,7 @@ export const ENDPOINTS: DocEndpoint[] = [
         path: '/auth/api-keys/token',
         title: "Générer un token de paiement",
         description:
-            "Échange la clé publique et le secret de votre application contre le token qui autorise les appels à l'API de paiement, valable 1 heure. "
+            "Échange la clé publique et le secret de votre application contre le token qui autorise les appels à l'API de paiement, valable 15 minutes. "
             + "À appeler depuis votre serveur uniquement : le secret ne doit jamais être exposé côté client.",
         authenticated: false,
         paramsTitle: 'Corps de la requête',
@@ -202,7 +202,7 @@ export const PAYMENT_STATUS_DOCS: PaymentStatusDoc[] = [
     { status: 'PENDING', final: false, description: "Enregistré, pas encore transmis à l'opérateur (retransmis automatiquement)." },
     { status: 'PROCESSING', final: false, description: 'Transmis : en attente de la validation du payeur sur son téléphone.' },
     { status: 'SUCCESSFUL', final: true, description: "Paiement confirmé par l'opérateur." },
-    { status: 'FAILED', final: true, description: 'Refusé ou impossible. Le motif est dans failure.code.' },
+    { status: 'FAILED', final: true, description: 'Refusé ou impossible. Le motif est dans failure (code et reason lisible).' },
     { status: 'EXPIRED', final: true, description: "Aucune réponse finale de l'opérateur dans les 30 minutes." },
 ]
 

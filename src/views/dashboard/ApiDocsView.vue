@@ -25,7 +25,7 @@
             </InfoCard>
             <InfoCard icon="KeyRound" label="Authentification">
                 <span class="text-[11px] text-muted leading-relaxed">
-                    Échangez votre clé et votre secret contre un token d'1 heure, puis envoyez-le en
+                    Échangez votre clé et votre secret contre un token de 15 minutes, puis envoyez-le en
                     <code class="font-mono text-primary">Authorization: Bearer</code>.
                 </span>
             </InfoCard>

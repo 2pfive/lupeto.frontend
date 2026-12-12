@@ -146,6 +146,11 @@ const menu_items: MenuItem[] = [
         anotherIcon: ApiIcon
     },
     {
+        label: "Console sandbox",
+        path: "sandbox-console",
+        icon: "Terminal"
+    },
+    {
         label: "Paramètres",
         path: "settings-workspace",
         icon: "Settings"

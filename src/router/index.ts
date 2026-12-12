@@ -117,6 +117,11 @@ const routes: RouteRecordRaw[] = [
                 name: "audit"
             },
             {
+                path: "console-sandbox",
+                component: () => import('../views/dashboard/SandboxConsoleView.vue'),
+                name: "sandbox-console"
+            },
+            {
                 path: "webhooks",
                 component: () => import('../views/dashboard/WebhooksView.vue'),
                 name: "webhooks"

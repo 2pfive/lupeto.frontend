@@ -156,6 +156,21 @@
                             class="text-primary hover:underline">{{ app.domain }}/webhook</a>
                         <span v-else class="text-light">Non définie</span>
                     </ConfigRow>
+                    <ConfigRow label="Secret de signature">
+                        <span class="inline-flex items-center gap-1.5">
+                            <code class="font-mono text-[11px]">{{ webhookSecret ? webhookSecret : 'whsec_••••••••••••' }}</code>
+                            <button v-if="!webhookSecret" v-can="'app:update'" type="button" class="text-primary hover:underline"
+                                :disabled="secretBusy" @click="revealSecret">Afficher</button>
+                            <template v-else>
+                                <button type="button" class="text-primary hover:underline" @click="copySecret">
+                                    {{ secretCopied ? 'Copié' : 'Copier' }}
+                                </button>
+                                <button type="button" class="text-light hover:underline" @click="webhookSecret = ''">Masquer</button>
+                            </template>
+                            <button v-can="'app:update'" type="button" class="text-error hover:underline" :disabled="secretBusy"
+                                @click="askRegenerateSecret">Régénérer</button>
+                        </span>
+                    </ConfigRow>
                     <ConfigRow label="Timeout" :value="`${app.timeoutSeconds} secondes`" />
                     <ConfigRow label="Région" :value="app.pays" />
                     <ConfigRow label="Devise" :value="app.devise" />
@@ -582,6 +597,45 @@ async function runConfirm() {
     } finally {
         acting.value = false
     }
+}
+
+// Secret de signature des webhooks : masqué tant qu'on ne le demande pas.
+const webhookSecret = ref('')
+const secretBusy = ref(false)
+const secretCopied = ref(false)
+
+async function revealSecret() {
+    if (!app.value || secretBusy.value) return
+    secretBusy.value = true
+    try {
+        webhookSecret.value = await MerchantAppService.getWebhookSecret(String(app.value.id))
+    } catch (err: any) {
+        error.value = err?.message || 'Impossible de lire le secret de signature'
+    } finally {
+        secretBusy.value = false
+    }
+}
+
+async function copySecret() {
+    try {
+        await navigator.clipboard.writeText(webhookSecret.value)
+        secretCopied.value = true
+        setTimeout(() => { secretCopied.value = false }, 1500)
+    } catch { /* presse-papiers indisponible : le secret reste affiché */ }
+}
+
+function askRegenerateSecret() {
+    if (!app.value) return
+    ask({
+        title: 'Régénérer le secret de signature ?',
+        message: "L'ancien secret cessera de fonctionner immédiatement : mettez votre serveur à jour avec le nouveau, "
+            + 'sinon vous rejetterez les webhooks de LupétoPay.',
+        confirmLabel: 'Régénérer',
+        danger: true,
+        run: async () => {
+            webhookSecret.value = await MerchantAppService.regenerateWebhookSecret(String(app.value!.id))
+        },
+    })
 }
 
 function askSuspend() {

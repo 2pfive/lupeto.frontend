@@ -99,12 +99,21 @@
                     <AlertMessage tone="warning"><RichText :text="STATUS_NOTICE" /></AlertMessage>
                 </GuideSection>
 
-                <GuideSection id="guide-idempotence" title="5. Idempotence et nouvelles tentatives">
+                <GuideSection id="guide-webhooks" title="5. Webhooks">
+                    <GuideParagraph :text="WEBHOOK_TEXT" />
+                    <CodeBlock :code="WEBHOOK_EXAMPLE" label="Corps · POST vers votre URL" />
+                    <GuideTable :columns="['En-tête', 'Rôle']" :rows="WEBHOOK_HEADERS" />
+                    <h3 class="text-sm font-extrabold text-primary pt-2">Vérifier la signature</h3>
+                    <CodeBlock :code="WEBHOOK_VERIFY" label="JavaScript" />
+                    <GuideList :items="WEBHOOK_RULES" />
+                </GuideSection>
+
+                <GuideSection id="guide-idempotence" title="6. Idempotence et nouvelles tentatives">
                     <GuideParagraph :text="IDEMPOTENCE_TEXT" />
                     <GuideList :items="IDEMPOTENCE_RULES" />
                 </GuideSection>
 
-                <GuideSection id="guide-erreurs" title="6. Erreurs">
+                <GuideSection id="guide-erreurs" title="7. Erreurs">
                     <GuideParagraph :text="ERROR_TEXT" />
                     <CodeBlock :code="ERROR_EXAMPLE" label="400 Bad Request" />
                     <GuideTable :columns="['HTTP', 'Code', 'Cause']" :rows="errorRows" />
@@ -112,18 +121,18 @@
                     <GuideParagraph :text="FAILURE_TEXT" />
                 </GuideSection>
 
-                <GuideSection id="guide-sandbox" title="7. Tester en sandbox">
+                <GuideSection id="guide-sandbox" title="8. Tester en sandbox">
                     <GuideParagraph :text="SANDBOX_TEXT" />
                     <GuideTable :columns="['Numéro du payeur', 'Résultat observé en sandbox']" :rows="sandboxRows" />
                     <AlertMessage tone="info"><RichText :text="SANDBOX_NOTICE" /></AlertMessage>
                 </GuideSection>
 
-                <GuideSection id="guide-exemple" title="8. Exemple complet (Node.js)">
+                <GuideSection id="guide-exemple" title="9. Exemple complet (Node.js)">
                     <GuideParagraph :text="FULL_EXAMPLE_TEXT" />
                     <CodeBlock :code="FULL_EXAMPLE" label="JavaScript" />
                 </GuideSection>
 
-                <GuideSection id="guide-pratiques" title="9. Bonnes pratiques">
+                <GuideSection id="guide-pratiques" title="10. Bonnes pratiques">
                     <GuideList :items="BEST_PRACTICES" />
                 </GuideSection>
             </article>
@@ -156,7 +165,7 @@ import {
     ASYNC_NOTICE, AUTH_TEXT, AUTH_USAGE, BEST_PRACTICES, CREATE_RESPONSES, ENVIRONMENTS, ENVIRONMENTS_NOTE,
     ERROR_EXAMPLE, ERROR_TEXT, FAILURE_TEXT, FULL_EXAMPLE, FULL_EXAMPLE_TEXT, GUIDE_SECTIONS, IDEMPOTENCE_RULES,
     IDEMPOTENCE_TEXT, INTEGRATION_STEPS, INTRO_TEXT, OPERATORS, PAYMENT_FIELDS, SANDBOX_NOTICE, SANDBOX_TEXT,
-    STATUS_NOTICE,
+    STATUS_NOTICE, WEBHOOK_EXAMPLE, WEBHOOK_HEADERS, WEBHOOK_RULES, WEBHOOK_TEXT, WEBHOOK_VERIFY,
 } from '../../data/apiGuide';
 import { PAYMENT_STATUS } from '../../utils/payments';
 

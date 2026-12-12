@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Rocket, Trash2 } from 'lucide-vue-next';
+import { BadgeCheck, Bell, CreditCard, Rocket, Trash2 } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
 export interface CategoryMeta {
@@ -28,6 +28,12 @@ const CATEGORIES: Record<string, CategoryMeta> = {
         description: "Une application du workspace est supprimée, avec le motif indiqué.",
         icon: Trash2,
         tone: 'bg-error-soft text-error',
+    },
+    PAYMENT: {
+        label: 'Paiements',
+        description: "Un paiement de production se termine : réussi, échoué ou expiré, avec le motif en cas d'échec. Aucun e-mail n'est envoyé.",
+        icon: CreditCard,
+        tone: 'bg-[var(--color-primary-soft)] text-primary',
     },
     KYC: {
         label: 'Dossier marchand et KYC',

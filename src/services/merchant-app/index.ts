@@ -185,6 +185,24 @@ export class MerchantAppService {
         )
     }
 
+    /** Secret de signature des webhooks (créé à la première lecture). */
+    static async getWebhookSecret(application_id: string): Promise<string> {
+        const body = await request(
+            "Impossible de lire le secret de signature",
+            () => api.get(`/applications/${application_id}/webhook-secret`)
+        )
+        return body.data.secret
+    }
+
+    /** L'ancien secret cesse immédiatement de fonctionner. */
+    static async regenerateWebhookSecret(application_id: string): Promise<string> {
+        const body = await request(
+            "Impossible de régénérer le secret de signature",
+            () => api.post(`/applications/${application_id}/webhook-secret/regenerate`)
+        )
+        return body.data.secret
+    }
+
     static async update(application_id: string, dto: UpdateMerchantAppDTO) {
         if (!application_id) throw new Error("Id de l'application absent")
         return request(

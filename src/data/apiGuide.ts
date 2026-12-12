@@ -19,11 +19,12 @@ export const GUIDE_SECTIONS: GuideSectionMeta[] = [
     { id: 'guide-creer', title: '2. Créer un paiement' },
     { id: 'guide-consulter', title: '3. Consulter les paiements' },
     { id: 'guide-objet', title: "4. L'objet Paiement et ses statuts" },
-    { id: 'guide-idempotence', title: '5. Idempotence et nouvelles tentatives' },
-    { id: 'guide-erreurs', title: '6. Erreurs' },
-    { id: 'guide-sandbox', title: '7. Tester en sandbox' },
-    { id: 'guide-exemple', title: '8. Exemple complet' },
-    { id: 'guide-pratiques', title: '9. Bonnes pratiques' },
+    { id: 'guide-webhooks', title: '5. Webhooks' },
+    { id: 'guide-idempotence', title: '6. Idempotence et nouvelles tentatives' },
+    { id: 'guide-erreurs', title: '7. Erreurs' },
+    { id: 'guide-sandbox', title: '8. Tester en sandbox' },
+    { id: 'guide-exemple', title: '9. Exemple complet' },
+    { id: 'guide-pratiques', title: '10. Bonnes pratiques' },
 ]
 
 export const INTRO_TEXT = [
@@ -97,8 +98,9 @@ export const PAYMENT_FIELDS: string[][] = [
 ]
 
 export const STATUS_NOTICE =
-    "Les notifications webhook ne sont pas encore disponibles. Consultez `GET /payment/collections/{id}` toutes les 5 à 10 "
-    + "secondes pendant les premières minutes, puis à intervalle plus long. Un paiement à un statut final ne change plus. "
+    "Si votre application a une URL de webhook, LupétoPay vous notifie à la fin de chaque paiement (voir « Webhooks » ci-dessous). "
+    + "Sans webhook, ou en secours, consultez `GET /payment/collections/{id}` toutes les 5 à 10 secondes pendant les premières "
+    + "minutes, puis à intervalle plus long. Un paiement à un statut final ne change plus. "
     + "Ne livrez jamais une commande avant le statut `SUCCESSFUL`."
 
 export const IDEMPOTENCE_TEXT =
@@ -194,4 +196,49 @@ export const BEST_PRACTICES = [
     "Ne considérez une commande payée qu'au statut `SUCCESSFUL`.",
     "Faites vos tests en sandbox avant de demander le passage en production depuis le dashboard (dossier KYC validé requis).",
     'Envoyez vos corps de requête en UTF-8 : les accents mal encodés sont refusés (`INVALID_ENCODING`).',
+]
+
+
+export const WEBHOOK_TEXT =
+    "Renseignez l'**URL de webhook** de votre application : à la fin de chaque paiement, LupétoPay envoie une requête `POST` JSON "
+    + "à cette adresse. Trois événements existent : `payment.completed` (réussi), `payment.failed` (échoué) et `payment.expired` (expiré). "
+    + "Votre serveur doit répondre `2xx` dans les 10 secondes ; sinon l'envoi est retenté 5 fois (après 30 s, 2 min, 10 min, 1 h puis 6 h)."
+
+export const WEBHOOK_EXAMPLE = `{
+  "id": "5b6f0c9e-3f0a-4d9e-9c1b-0d7c1d2a8f11",
+  "type": "payment.failed",
+  "created_at": "2026-12-12T09:30:12.000Z",
+  "data": {
+    "id": "d31686d8-5100-4a32-adc9-934f6f7f7285",
+    "merchant_reference": "CMD-2026-0042",
+    "status": "FAILED",
+    "amount": "15000",
+    "currency": "XAF",
+    "failure": { "code": "INSUFFICIENT_FUNDS", "reason": "Solde insuffisant sur le compte du payeur.", "operator_reason": null },
+    "environment": "PRODUCTION"
+  }
+}`
+
+export const WEBHOOK_HEADERS: string[][] = [
+    ['`LupetoPay-Event`', "Type de l'événement (`payment.completed`…)."],
+    ['`LupetoPay-Delivery`', "Identifiant de l'envoi, identique à `id` dans le corps. Les retentatives le conservent : utilisez-le pour ignorer un doublon."],
+    ['`LupetoPay-Signature`', '`t=<horodatage>,v1=<signature>` : HMAC-SHA256 en hexadécimal de `<horodatage>.<corps brut>`, avec le secret de signature de votre application.'],
+]
+
+export const WEBHOOK_VERIFY = `const crypto = require('crypto');
+
+// Express : utilisez le corps BRUT (express.raw), pas le JSON déjà parsé.
+function verify(rawBody, header, secret) {
+  const { t, v1 } = Object.fromEntries(header.split(',').map((p) => p.split('=')));
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;   // trop ancien : rejeu possible
+  const expected = crypto.createHmac('sha256', secret).update(t + '.' + rawBody).digest('hex');
+  return v1.length === expected.length && crypto.timingSafeEqual(Buffer.from(v1), Buffer.from(expected));
+}`
+
+export const WEBHOOK_RULES = [
+    "le **secret de signature** (`whsec_…`) se lit et se régénère dans les détails de l'application ; ne le versionnez pas ;",
+    'en production, l\'URL doit être en **https** et publique : les adresses internes (localhost, réseau privé) sont refusées ;',
+    'les redirections ne sont pas suivies ;',
+    "un événement peut arriver plusieurs fois et dans le désordre : traitez-le de façon idempotente (par `merchant_reference`) ;",
+    "répondez vite (`200`) et traitez ensuite : le corps ne contient que le paiement, vous pouvez le confirmer avec `GET /payment/collections/{id}`.",
 ]

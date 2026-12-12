@@ -145,7 +145,7 @@ export const ENDPOINTS: DocEndpoint[] = [
         title: 'Consulter un paiement',
         description:
             "Renvoie un paiement de votre application. Interrogez cette route toutes les 5 à 10 secondes "
-            + "jusqu'à un statut final (SUCCESSFUL, FAILED ou EXPIRED). Les webhooks ne sont pas encore disponibles.",
+            + "jusqu'à un statut final (SUCCESSFUL, FAILED ou EXPIRED). Pour être prévenu sans interroger, configurez un webhook.",
         authenticated: true,
         paramsTitle: 'Paramètre de chemin',
         params: [

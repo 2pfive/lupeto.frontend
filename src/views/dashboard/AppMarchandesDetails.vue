@@ -81,49 +81,43 @@
 
             <!-- Section des kpiCards -->
             <div class="grid grid-cols-6 gap-2">
-                <KpiCard title="Requêtes API" :value="app.requetesApi.toLocaleString('fr-FR')" icon="SquareCheckBig"
-                    color="primary">
+                <KpiCard :title="`Transactions (${statsDays} j)`" :value="(stats?.current.total ?? 0).toLocaleString('fr-FR')"
+                    icon="ArrowLeftRight" color="blue">
                     <div class="flex flex-col gap-0.5">
                         <div class="w-full h-3.5">
-                            <MiniAreaChart color="#22C55E" :stroke-width="0.5"
-                                :data="sparkline(app.requetesApiTrend >= 0)" />
+                            <MiniAreaChart color="#22C55E" :stroke-width="0.5" :data="transactionsSeries" />
                         </div>
-                        <TrendIndicator :direction="app.requetesApiTrend >= 0 ? 'up' : 'down'"
-                            :value="`${Math.abs(app.requetesApiTrend)}%`"
-                            :tone="app.requetesApiTrend >= 0 ? 'success' : 'error'" />
+                        <TrendIndicator v-if="transactionsTrend" :direction="transactionsTrend.direction"
+                            :value="transactionsTrend.label" :tone="transactionsTrend.tone" />
+                        <span v-else class="text-[11px] text-light">{{ stats ? 'Pas de période de comparaison' : '—' }}</span>
                     </div>
                 </KpiCard>
 
-                <KpiCard title="Transactions" :value="app.transactions.toLocaleString('fr-FR')" icon="ArrowLeftRight"
-                    color="blue">
-                    <div class="flex flex-col gap-0.5">
-                        <div class="w-full h-3.5">
-                            <MiniAreaChart color="#22C55E" :stroke-width="0.5"
-                                :data="sparkline(app.transactionsTrend >= 0)" />
-                        </div>
-                        <TrendIndicator :direction="app.transactionsTrend >= 0 ? 'up' : 'down'"
-                            :value="`${Math.abs(app.transactionsTrend)}%`"
-                            :tone="app.transactionsTrend >= 0 ? 'success' : 'error'" />
-                    </div>
+                <KpiCard title="Taux de réussite" :value="stats?.current.success_rate != null ? `${stats.current.success_rate}%` : '—'"
+                    icon="SquareCheckBig" color="primary">
+                    <TrendIndicator v-if="successTrend" :direction="successTrend.direction" :value="successTrend.label"
+                        :tone="successTrend.tone" />
+                    <span v-else class="text-[11px] text-light">{{ stats?.current.success_rate != null ? 'sur les paiements terminés' : 'Aucun paiement terminé' }}</span>
                 </KpiCard>
 
                 <KpiCard title="Clés API actives" :value="`${app.clesApi}`" icon="KeyRound" color="success" />
 
                 <KpiCard title="Webhooks"
-                    :value="`${app.webhooksActifs} ${app.webhooksActifs > 1 ? 'Actifs' : 'Actif'}`" icon="Webhook"
+                    :value="`${webhookCount} ${webhookCount > 1 ? 'Actifs' : 'Actif'}`" icon="Webhook"
                     color="violet" />
 
-                <KpiCard title="Temps moyen" :value="`${app.tempsMoyenMs} ms`" icon="Timer" color="warning">
-                    <TrendIndicator :direction="app.tempsMoyenTrend <= 0 ? 'down' : 'up'"
-                        :value="`${Math.abs(app.tempsMoyenTrend)}%`"
-                        :tone="app.tempsMoyenTrend <= 0 ? 'success' : 'error'" />
+                <KpiCard title="Délai de confirmation" :value="formatDelay(stats?.current.avg_seconds ?? null)" icon="Timer"
+                    color="warning">
+                    <TrendIndicator v-if="delayTrend" :direction="delayTrend.direction" :value="delayTrend.label"
+                        :tone="delayTrend.tone" />
+                    <span v-else class="text-[11px] text-light">{{ stats?.current.avg_seconds != null ? 'moyenne des paiements réussis' : 'Aucun paiement réussi' }}</span>
                 </KpiCard>
 
-                <KpiCard title="Disponibilité" :value="`${app.disponibilite.toFixed(2)}%`" icon="ShieldCheck"
-                    color="success">
-                    <TrendIndicator :direction="app.disponibiliteTrend >= 0 ? 'up' : 'down'"
-                        :value="`${Math.abs(app.disponibiliteTrend)}%`"
-                        :tone="app.disponibiliteTrend >= 0 ? 'success' : 'error'" />
+                <KpiCard :title="`Encaissé (${statsDays} j)`" :value="`${(stats?.current.amount ?? 0).toLocaleString('fr-FR')} ${app.devise}`"
+                    icon="ShieldCheck" color="success">
+                    <TrendIndicator v-if="amountTrend" :direction="amountTrend.direction" :value="amountTrend.label"
+                        :tone="amountTrend.tone" />
+                    <span v-else class="text-[11px] text-light">{{ stats ? 'Pas de période de comparaison' : '—' }}</span>
                 </KpiCard>
             </div>
             <!-- Fin de la Section des kpiCards -->
@@ -145,18 +139,14 @@
                     <ConfigRow label="Callback URL">
                         <a v-if="app.callbackUrl" :href="app.callbackUrl" target="_blank" rel="noopener"
                             class="text-primary hover:underline truncate">{{ app.callbackUrl }}</a>
-                        <a v-else-if="app.domain" :href="`https://${app.domain}/callback`" target="_blank" rel="noopener"
-                            class="text-primary hover:underline">{{ app.domain }}/callback</a>
                         <span v-else class="text-light">Non définie</span>
                     </ConfigRow>
                     <ConfigRow label="Webhook URL">
-                        <a v-if="app.webhookUrl" :href="app.webhookUrl" target="_blank" rel="noopener"
-                            class="text-primary hover:underline truncate">{{ app.webhookUrl }}</a>
-                        <a v-else-if="app.domain" :href="`https://${app.domain}/webhook`" target="_blank" rel="noopener"
-                            class="text-primary hover:underline">{{ app.domain }}/webhook</a>
+                        <a v-if="webhookUrl" :href="webhookUrl" target="_blank" rel="noopener"
+                            class="text-primary hover:underline truncate">{{ webhookUrl }}</a>
                         <span v-else class="text-light">Non définie</span>
                     </ConfigRow>
-                    <ConfigRow label="Secret de signature">
+                    <ConfigRow v-if="webhookUrl" label="Secret de signature">
                         <span class="inline-flex items-center gap-1.5">
                             <code class="font-mono text-[11px]">{{ webhookSecret ? webhookSecret : 'whsec_••••••••••••' }}</code>
                             <button v-if="!webhookSecret" v-can="'app:update'" type="button" class="text-primary hover:underline"
@@ -249,7 +239,7 @@
 
                     <ConfigRow label="HTTPS" value="Activé" />
                     <ConfigRow label="Whitelist IP" :value="whitelistIps.length ? 'Activé' : 'Désactivé'" />
-                    <ConfigRow label="Webhook" :value="app.webhooksActifs > 0 ? 'Configuré' : 'Non configuré'" />
+                    <ConfigRow label="Webhook" :value="webhookCount > 0 ? 'Configuré' : 'Non configuré'" />
                     <ConfigRow label="Environnement">
                         <span class="flex items-center gap-1">
                             <span class="text-main">{{ environnementTheme[app.environnement].label }}</span>
@@ -271,6 +261,8 @@
                             @click="openEditForm">Modifier l'application</SoftActionButton>
                         <SoftActionButton v-can="'api_key:create'" icon="KeyRound" tone="primary" :disabled="isDisabled || acting"
                             @click="openApiKeyForm">Générer une clé API</SoftActionButton>
+                        <SoftActionButton v-can="'app:update'" icon="Webhook" tone="primary" :disabled="isDisabled || acting"
+                            @click="openWebhookForm">Configurer le webhook</SoftActionButton>
                         <SoftActionButton v-can="'app:update'" v-if="app.statut === 'suspended'" icon="Play" tone="success"
                             :disabled="acting" @click="askActivate">Réactiver l'application</SoftActionButton>
                         <SoftActionButton v-can="'app:update'" v-else icon="PauseCircle" tone="warning" :disabled="isDisabled || acting"
@@ -319,7 +311,7 @@
 
             <div class="grid grid-cols-[1fr_2fr] gap-4">
                 <DetailPanel title="Timeline d'activité">
-                    <ActivityTimeline :entries="activity" :app-id="app.id" />
+                    <ActivityTimeline :entries="recentActivity" :app-id="app.id" />
 
                     <template #footer>
                         <button type="button" @click="router.push({ name: 'activity', params: { id: app.id } })"
@@ -345,7 +337,7 @@
                         </div>
                     </template>
 
-                    <span v-if="!journal.length" class="text-light font-semibold text-center py-3">Aucune
+                    <span v-if="!recentJournal.length" class="text-light font-semibold text-center py-3">Aucune
                         activité</span>
                     <div v-else class="overflow-x-auto -mx-1">
                         <table class="w-full text-xs">
@@ -362,7 +354,7 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-[var(--color-border-light)]">
-                                <tr v-for="entry in journal" :key="entry.id">
+                                <tr v-for="entry in recentJournal" :key="entry.id">
                                     <td class="px-2 py-2 text-main font-semibold whitespace-nowrap">{{ entry.dateHeure
                                         }}</td>
                                     <td class="px-2 py-2 text-muted font-semibold whitespace-nowrap">{{
@@ -433,10 +425,12 @@ import AppDeleteModal from '../../components/common/modals/app marchandes/AppDel
 import AppEditModal from '../../components/common/modals/app marchandes/AppEditModal.vue';
 import ConfirmModal from '../../components/common/modals/ConfirmModal.vue';
 import RedirectUrlModal from '../../components/common/modals/app marchandes/RedirectUrlModal.vue';
+import WebhookModal from '../../components/common/modals/app marchandes/WebhookModal.vue';
 import WhitelistIpModal from '../../components/common/modals/app marchandes/WhitelistIpModal.vue';
 import { useAppStore } from '../../stores/app-merchant.ts';
 import { MerchantAppService } from '../../services/merchant-app';
 import { ApiKeyService } from '../../services/api-keys';
+import { PaymentDashboardService, type ApplicationStats } from '../../services/payment';
 import { useAppDetail } from '../../composables/useAppDetail';
 import type { ConfigurationStatusDTO } from '../../services/merchant-app';
 import type { WhitelistIp } from '../../data/merchantAppDetails';
@@ -456,6 +450,13 @@ const {
 // L'aperçu ne montre que les 2 clés les plus récentes ; la liste complète
 // reste accessible via « voir toutes les clés ».
 const PREVIEW_API_KEYS = 2
+
+// Timeline et journal : seuls les événements les plus récents (déjà triés du plus récent au plus ancien) ;
+// l'historique complet est sur la page « Voir toute l'activité ».
+const PREVIEW_TIMELINE = 6
+const PREVIEW_JOURNAL = 8
+const recentActivity = computed(() => activity.value.slice(0, PREVIEW_TIMELINE))
+const recentJournal = computed(() => journal.value.slice(0, PREVIEW_JOURNAL))
 const previewApiKeys = computed(() => apiKeys.value.slice(0, PREVIEW_API_KEYS))
 
 function openApiKeyForm() {
@@ -465,6 +466,16 @@ function openApiKeyForm() {
         appName: app.value.nom,
         appCode: app.value.code,
         appEnvironment: app.value.environnement,
+    })
+}
+
+function openWebhookForm() {
+    if (!app.value) return
+    webhookSecret.value = ''
+    modal.openFormModal(WebhookModal, {
+        appId: String(app.value.id),
+        currentUrl: webhookUrl.value,
+        environment: app.value.environnement,
     })
 }
 
@@ -599,6 +610,10 @@ async function runConfirm() {
     }
 }
 
+// L'URL vient du détail rechargé après chaque modale (la liste du store n'est pas relue).
+const webhookUrl = computed(() => detail.value ? (detail.value.webhook_url ?? null) : (app.value?.webhookUrl ?? null))
+const webhookCount = computed(() => webhookUrl.value ? 1 : 0)
+
 // Secret de signature des webhooks : masqué tant qu'on ne le demande pas.
 const webhookSecret = ref('')
 const secretBusy = ref(false)
@@ -727,7 +742,57 @@ function askDelete() {
     })
 }
 
-function sparkline(rising: boolean) {
-    return rising ? [2, 3, 3, 4, 10, 2, 5, 3, 6, 7] : [7, 6, 2, 5, 10, 4, 1, 3, 2, 8, 2]
+// ---------------------------------------------------------------------
+// Indicateurs : calculés sur les paiements réels de l'application
+// ---------------------------------------------------------------------
+
+const statsDays = 30
+const stats = ref<ApplicationStats | null>(null)
+
+async function loadStats() {
+    const workspaceId = authStore.workspace?.id
+    const id = app.value?.id
+    if (!workspaceId || !id) return
+    try {
+        stats.value = await PaymentDashboardService.applicationStats(workspaceId, String(id), statsDays)
+    } catch {
+        stats.value = null // les cartes affichent « — » : pas de blocage de la page
+    }
+}
+watch(() => app.value?.id, loadStats, { immediate: true })
+
+interface Trend { direction: 'up' | 'down'; label: string; tone: 'success' | 'error' }
+
+/** Variation relative en % ; absente si la période précédente est vide (division par zéro). `lowerIsBetter` inverse la couleur. */
+function relativeTrend(current: number | null, previous: number | null, lowerIsBetter = false): Trend | null {
+    if (current == null || previous == null || previous === 0) return null
+    const pct = Math.round(((current - previous) / previous) * 1000) / 10
+    const up = pct >= 0
+    return { direction: up ? 'up' : 'down', label: `${Math.abs(pct)}% vs période préc.`, tone: up !== lowerIsBetter ? 'success' : 'error' }
+}
+
+const transactionsTrend = computed(() => relativeTrend(stats.value?.current.total ?? null, stats.value?.previous.total ?? null))
+const amountTrend = computed(() => relativeTrend(stats.value?.current.amount ?? null, stats.value?.previous.amount ?? null))
+const delayTrend = computed(() => relativeTrend(stats.value?.current.avg_seconds ?? null, stats.value?.previous.avg_seconds ?? null, true))
+
+/** Le taux est déjà un pourcentage : on compare en points. */
+const successTrend = computed<Trend | null>(() => {
+    const current = stats.value?.current.success_rate
+    const previous = stats.value?.previous.success_rate
+    if (current == null || previous == null) return null
+    const points = Math.round((current - previous) * 10) / 10
+    return { direction: points >= 0 ? 'up' : 'down', label: `${Math.abs(points)} pt vs période préc.`, tone: points >= 0 ? 'success' : 'error' }
+})
+
+const transactionsSeries = computed(() => {
+    const values = (stats.value?.series ?? []).map(point => point.total)
+    return values.length ? values : [0, 0]
+})
+
+function formatDelay(seconds: number | null) {
+    if (seconds == null) return '—'
+    if (seconds < 60) return `${Math.round(seconds)} s`
+    const minutes = Math.floor(seconds / 60)
+    return `${minutes} min ${String(Math.round(seconds % 60)).padStart(2, '0')} s`
 }
 </script>

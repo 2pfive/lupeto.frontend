@@ -72,8 +72,34 @@ export interface PaymentFilters {
     from?: string;
 }
 
+export interface ApplicationStatsPeriod {
+    total: number;
+    /** % de paiements réussis parmi les paiements terminés ; null s'il n'y en a aucun. */
+    success_rate: number | null;
+    /** Montant encaissé (paiements réussis), dans la devise de l'application. */
+    amount: number;
+    /** Délai moyen entre la création et la confirmation, en secondes ; null s'il n'y a aucun paiement réussi. */
+    avg_seconds: number | null;
+}
+
+export interface ApplicationStats {
+    days: number;
+    current: ApplicationStatsPeriod;
+    previous: ApplicationStatsPeriod;
+    series: { day: string; total: number }[];
+}
+
 /** Lecture des paiements pour le dashboard (session utilisateur). */
 export class PaymentDashboardService {
+
+    /** Indicateurs d'une application sur `days` jours, comparés à la période précédente. */
+    static async applicationStats(workspaceId: string, applicationId: string, days = 30) {
+        const body = await request<ApplicationStats>(
+            "Impossible de charger les indicateurs de l'application",
+            () => api.get(`/payment/dashboard/workspaces/${workspaceId}/applications/${applicationId}/stats`, { params: { days } })
+        )
+        return body.data
+    }
 
     static async listForWorkspace(workspaceId: string, filters: PaymentFilters = {}) {
         const params = Object.fromEntries(Object.entries(filters).filter(([, value]) => value))

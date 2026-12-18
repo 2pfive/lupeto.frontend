@@ -125,6 +125,11 @@
                                         placeholder="Nom de votre entreprise" />
                                 </FormField>
 
+                                <FormField v-if="mode === 'register'" label="Téléphone" required>
+                                    <TextInput v-model="form.telephone" type="tel" icon="Smartphone"
+                                        placeholder="+242 06 000 00 00" />
+                                </FormField>
+
                                 <div class="grid grid-cols-1 gap-4"
                                     :class="mode === 'register' ? 'sm:grid-cols-2' : ''">
                                     <FormField label="Mot de passe" required>
@@ -325,6 +330,7 @@ const form = reactive({
     // pré-rempli après l'acceptation d'une invitation (?email=)
     email: typeof route.query.email === 'string' ? route.query.email : '',
     entreprise: '',
+    telephone: '',
     password: '',
     otp: '',
     confirmPassword: '',
@@ -368,6 +374,10 @@ const canSubmit = computed(() => {
         form.prenom.trim() &&
         form.nom.trim() &&
         form.entreprise.trim() &&
+        form.telephone.trim().length >= 6 &&
+        form.prenom.trim().length >= 2 &&
+        form.nom.trim().length >= 2 &&
+        form.password.length >= 6 &&
         form.confirmPassword &&
         form.password === form.confirmPassword &&
         form.acceptTerms
@@ -385,8 +395,22 @@ async function handleSubmit() {
     if (!canSubmit.value) return;
 
     if (mode.value === 'register') {
-        // inscription pas encore branchée au backend
-        router.push({ name: 'dashboard' });
+        formLoading.value = true;
+        formError.value = '';
+        const session = await authStore.register({
+            firstname: form.prenom.trim(),
+            lastname: form.nom.trim(),
+            email: form.email.trim(),
+            telephone: form.telephone.trim(),
+            password: form.password,
+        });
+        formLoading.value = false;
+
+        if (session && !('two_factor_required' in session)) {
+            router.push({ name: 'workspace-config', query: { name: form.entreprise.trim() } });
+        } else {
+            formError.value = authStore.error || "Échec de l'inscription";
+        }
         return;
     }
 

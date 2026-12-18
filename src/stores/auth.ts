@@ -112,6 +112,27 @@ export const useAuthStore = defineStore('auth', () => {
         window.location.assign('/dashboard');
     }
 
+    /** Crée le compte puis ouvre la session. `null` si l'une des deux étapes échoue. */
+    async function register(payload: {
+        firstname: string;
+        lastname: string;
+        email: string;
+        telephone: string;
+        password: string;
+    }): Promise<LoginSessionPayload | { two_factor_required: true } | null> {
+        loading.value = true;
+        error.value = '';
+        try {
+            await AuthService.register(payload);
+        } catch (err: any) {
+            error.value = err.message || "Échec de l'inscription";
+            return null;
+        } finally {
+            loading.value = false;
+        }
+        return login(payload.email, payload.password);
+    }
+
     /** `{ two_factor_required }` : mot de passe correct, mais un code de la 2FA est attendu. */
     async function login(email: string, password: string, otp?: string): Promise<LoginSessionPayload | { two_factor_required: true } | null> {
         loading.value = true;
@@ -203,6 +224,7 @@ export const useAuthStore = defineStore('auth', () => {
         error,
         fetchCurrentUser,
         login,
+        register,
         loginWithGoogle,
         logout,
         clearSession,

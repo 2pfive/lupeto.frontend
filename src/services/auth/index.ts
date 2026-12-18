@@ -74,6 +74,20 @@ export class AuthService {
         )
     }
 
+    /** Crée un compte client. La session est ouverte ensuite par login. */
+    static async register(payload: {
+        firstname: string;
+        lastname: string;
+        email: string;
+        telephone: string;
+        password: string;
+    }) {
+        return request<unknown>(
+            "Impossible de créer le compte",
+            () => api.post("/auth/client/register", payload)
+        )
+    }
+
     static async Login(email: string, password: string, otp?: string) {
         if (!email || !password) {
             throw { message: "Email et mot de passe requis", status: 400 };

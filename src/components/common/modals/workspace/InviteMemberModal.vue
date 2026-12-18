@@ -4,7 +4,8 @@
             <AlertMessage v-if="error">{{ error }}</AlertMessage>
             <AlertMessage tone="info">
                 La personne invitée reçoit un email contenant un lien valable 7 jours. Si elle n'a pas encore de
-                compte LupétoPay, elle pourra le créer depuis ce lien.
+                compte LupétoPay, elle pourra le créer depuis ce lien. Renvoyer l'invitation à la même adresse
+                renouvelle le lien.
             </AlertMessage>
 
             <FormField label="Adresse email" required>

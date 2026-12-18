@@ -178,7 +178,7 @@ interface WorkspaceMember {
 }
 
 const form = reactive({
-    name: '',
+    name: typeof route.query.name === 'string' ? route.query.name : '',
     members: [] as WorkspaceMember[],
 });
 

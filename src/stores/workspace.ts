@@ -112,8 +112,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     async function inviteMember(payload: InvitationPayload) {
         const response = await WorkspaceService.inviteMembers(payload);
-        invitations.value = [response.data.invitation, ...invitations.value];
-        return response.data.invitation;
+        const invitation = response.data.invitation;
+        // un renvoi met à jour l'invitation existante au lieu d'en ajouter une deuxième
+        invitations.value = [invitation, ...invitations.value.filter((item) => item.id !== invitation.id)];
+        return invitation;
     }
 
     async function cancelInvitation(workspaceId: string, invitationId: string) {

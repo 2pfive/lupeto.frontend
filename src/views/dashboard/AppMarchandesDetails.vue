@@ -553,7 +553,10 @@ async function loadConfigStatus() {
 }
 
 watch(() => app.value?.id, loadConfigStatus, { immediate: true })
-watch(() => detail.value?.updated_at, loadConfigStatus)
+// `detail` est remplacé par un nouvel objet à chaque reload() : surveiller la référence
+// plutôt que `updated_at` seul, qui ne change pas quand on ajoute une IP whitelist
+// (relation séparée) et laissait les prérequis affichés périmés jusqu'au refresh manuel.
+watch(() => detail.value, loadConfigStatus)
 
 // ---------------------------------------------------------------------
 // Actions de cycle de vie, toutes derriere une confirmation

@@ -79,7 +79,7 @@
 
                                     <p v-if="formError" class="text-xs font-medium text-error -mt-1.5">{{ formError }}</p>
 
-                                    <button type="submit" :disabled="!canSubmit || formLoading"
+                                    <button type="submit" :disabled="formLoading"
                                         class="bg-gradient-brand flex items-center justify-center gap-2 text-white text-xs font-bold cursor-pointer py-3 px-4 rounded-xs transition-all duration-200 hover:scale-102 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
                                         Vérifier
                                         <LucidIcon name="ArrowRight" :size="14" />
@@ -199,7 +199,7 @@
 
                                 <p v-if="formError" class="text-xs font-medium text-error -mt-1.5">{{ formError }}</p>
 
-                                <button type="submit" :disabled="!canSubmit || formLoading"
+                                <button type="submit" :disabled="formLoading"
                                     class="bg-gradient-brand flex items-center justify-center gap-2 text-white text-xs font-bold cursor-pointer py-3 px-4 rounded-xs transition-all duration-200 hover:scale-102 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
                                     {{ mode === 'login' ? 'Se connecter' : 'Créer mon compte' }}
                                     <LucidIcon name="ArrowRight" :size="14" />
@@ -367,23 +367,6 @@ const passwordStrength = computed(() => {
     return { label: 'Fort', level: 5, textClass: 'text-success', barClass: 'bg-success' };
 });
 
-const canSubmit = computed(() => {
-    if (!form.email.trim() || !form.password) return false;
-    if (mode.value === 'login') return !otpStep.value || form.otp.trim().length >= 6;
-    return !!(
-        form.prenom.trim() &&
-        form.nom.trim() &&
-        form.entreprise.trim() &&
-        form.telephone.trim().length >= 6 &&
-        form.prenom.trim().length >= 2 &&
-        form.nom.trim().length >= 2 &&
-        form.password.length >= 6 &&
-        form.confirmPassword &&
-        form.password === form.confirmPassword &&
-        form.acceptTerms
-    );
-});
-
 // 2FA : le mot de passe est validé, le serveur attend maintenant le code
 const otpStep = ref(false);
 /** Panneau affiché : le code OTP remplace tout le formulaire de connexion. */
@@ -391,10 +374,44 @@ const view = computed(() => (mode.value === 'login' && otpStep.value ? 'otp' : m
 const formLoading = ref(false);
 const formError = ref('');
 
+/**
+ * Message précis du champ manquant/invalide, plutôt qu'un bouton désactivé sans
+ * explication : un clic sur « Créer mon compte » ne faisait rien de visible quand,
+ * par exemple, la case des conditions n'était pas cochée.
+ */
+function validateRegister(): string | null {
+    if (form.prenom.trim().length < 2) return 'Veuillez renseigner votre prénom.';
+    if (form.nom.trim().length < 2) return 'Veuillez renseigner votre nom.';
+    if (!form.email.trim()) return 'Veuillez renseigner votre adresse e-mail.';
+    if (!form.entreprise.trim()) return "Veuillez renseigner le nom de votre entreprise.";
+    if (form.telephone.trim().length < 6) return 'Veuillez renseigner un numéro de téléphone valide.';
+    if (form.password.length < 6) return 'Le mot de passe doit contenir au moins 6 caractères.';
+    if (form.password !== form.confirmPassword) return 'Les mots de passe ne correspondent pas.';
+    if (!form.acceptTerms) return "Veuillez accepter les conditions d'utilisation et la politique de confidentialité.";
+    return null;
+}
+
 async function handleSubmit() {
-    if (!canSubmit.value) return;
+    if (mode.value === 'login' && !form.email.trim()) {
+        formError.value = 'Veuillez renseigner votre adresse e-mail.';
+        return;
+    }
+    if (mode.value === 'login' && !form.password) {
+        formError.value = 'Veuillez renseigner votre mot de passe.';
+        return;
+    }
+    if (mode.value === 'login' && otpStep.value && form.otp.trim().length < 6) {
+        formError.value = 'Veuillez renseigner le code de vérification.';
+        return;
+    }
 
     if (mode.value === 'register') {
+        const validationError = validateRegister();
+        if (validationError) {
+            formError.value = validationError;
+            return;
+        }
+
         formLoading.value = true;
         formError.value = '';
         const session = await authStore.register({

@@ -373,6 +373,13 @@ function selectAllWebhookEvents() {
 
 const countryLabel = computed(() => countryOptions.find(c => c.value === form.pays)?.label ?? '')
 
+// La devise suit la région choisie (chaque pays n'a qu'une devise proposée) : évite
+// de la sélectionner deux fois pour la même information.
+watch(() => form.pays, (pays) => {
+    const devise = countryOptions.find(c => c.value === pays)?.devise
+    if (devise) form.devise = devise
+})
+
 function isValidUrl(value: string) {
     try {
         const url = new URL(value)

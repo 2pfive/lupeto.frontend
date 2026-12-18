@@ -80,7 +80,7 @@
             </div>
 
             <!-- Section des kpiCards -->
-            <div class="grid grid-cols-6 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                 <KpiCard :title="`Transactions (${statsDays} j)`" :value="(stats?.current.total ?? 0).toLocaleString('fr-FR')"
                     icon="ArrowLeftRight" color="blue">
                     <div class="flex flex-col gap-0.5">
@@ -121,7 +121,7 @@
                 </KpiCard>
             </div>
             <!-- Fin de la Section des kpiCards -->
-            <div class="grid grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <DetailPanel title="Configuration">
                     <ConfigRow label="Environnement">
                         <span class="flex items-center gap-1">
@@ -256,7 +256,7 @@
                 </DetailPanel>
 
                 <DetailPanel title="Actions rapides">
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="flex flex-col gap-2">
                         <SoftActionButton v-can="'app:update'" icon="SquarePen" tone="primary" :disabled="isDisabled || acting"
                             @click="openEditForm">Modifier l'application</SoftActionButton>
                         <SoftActionButton v-can="'api_key:create'" icon="KeyRound" tone="primary" :disabled="isDisabled || acting"
@@ -274,26 +274,26 @@
 
                     <!-- Checklist de mise en production : chaque prérequis manquant a son raccourci -->
                     <div v-if="app.environnement === 'SANDBOX' && !isDisabled && configStatus"
-                        class="flex flex-col gap-1 border border-default rounded-xs px-3 py-2">
-                        <span class="text-[11px] font-bold text-main py-1">Prérequis pour la production</span>
+                        class="flex flex-col gap-0.5 border border-default rounded-xs px-2.5 py-1.5">
+                        <span class="text-[11px] font-bold text-main py-0.5">Prérequis pour la production</span>
                         <div v-for="item in productionChecklist" :key="item.label"
-                            class="flex items-center justify-between gap-3 py-1.5 border-t border-[var(--color-border-light)]">
-                            <span class="flex items-center gap-2 text-xs min-w-0">
-                                <LucidIcon :name="item.ok ? 'CircleCheck' : 'CircleX'" :size="14"
+                            class="flex items-center justify-between gap-2 py-1 border-t border-[var(--color-border-light)]">
+                            <span class="flex items-center gap-1.5 text-[11px] min-w-0">
+                                <LucidIcon :name="item.ok ? 'CircleCheck' : 'CircleX'" :size="12"
                                     :class="item.ok ? 'text-success' : 'text-error'" />
                                 <span :class="item.ok ? 'text-muted' : 'text-main font-semibold'">{{ item.label }}</span>
                                 <span class="sr-only">{{ item.ok ? 'validé' : 'manquant' }}</span>
                             </span>
                             <button v-if="!item.ok" type="button" @click="item.fix()"
-                                class="shrink-0 text-[11px] font-semibold text-primary hover:underline cursor-pointer">{{ item.fixLabel }}</button>
+                                class="shrink-0 text-[10px] font-semibold text-primary hover:underline cursor-pointer">{{ item.fixLabel }}</button>
                         </div>
-                        <div class="flex items-center justify-between gap-3 py-1.5 border-t border-[var(--color-border-light)]">
-                            <span class="flex items-center gap-2 text-xs text-muted">
-                                <LucidIcon name="BadgeCheck" :size="14" class="text-light" />
+                        <div class="flex items-center justify-between gap-2 py-1 border-t border-[var(--color-border-light)]">
+                            <span class="flex items-center gap-1.5 text-[11px] text-muted">
+                                <LucidIcon name="BadgeCheck" :size="12" class="text-light" />
                                 Dossier KYC validé (vérifié au moment de la bascule)
                             </span>
                             <button type="button" @click="router.push({ name: 'profile' })"
-                                class="shrink-0 text-[11px] font-semibold text-primary hover:underline cursor-pointer">Voir mon KYC</button>
+                                class="shrink-0 text-[10px] font-semibold text-primary hover:underline cursor-pointer">Voir mon KYC</button>
                         </div>
                     </div>
 
@@ -309,7 +309,7 @@
                 </DetailPanel>
             </div>
 
-            <div class="grid grid-cols-[1fr_2fr] gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-4">
                 <DetailPanel title="Timeline d'activité">
                     <ActivityTimeline :entries="recentActivity" :app-id="app.id" />
 
@@ -553,7 +553,9 @@ async function loadConfigStatus() {
 }
 
 watch(() => app.value?.id, loadConfigStatus, { immediate: true })
-watch(() => detail.value?.updated_at, loadConfigStatus)
+// `detail` est remplacé par un nouvel objet à chaque reload() : on surveille sa référence
+// plutôt que `updated_at`, qui ne change pas pour des relations séparées (ex. whitelist IP).
+watch(() => detail.value, loadConfigStatus)
 
 // ---------------------------------------------------------------------
 // Actions de cycle de vie, toutes derriere une confirmation

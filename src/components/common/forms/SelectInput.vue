@@ -110,14 +110,23 @@ function handleClickOutside(event: MouseEvent) {
     isOpen.value = false
 }
 
+// Les événements "scroll" ne remontent pas (bubble), mais un écouteur en phase de
+// capture sur window les intercepte tout de même quelle que soit leur origine : sans
+// ce filtre, scroller la liste déroulante elle-même refermait le menu instantanément.
+function handleScroll(event: Event) {
+    const target = event.target as Node
+    if (panelRef.value?.contains(target)) return
+    close()
+}
+
 onMounted(() => {
     document.addEventListener('click', handleClickOutside)
-    window.addEventListener('scroll', close, true)
+    window.addEventListener('scroll', handleScroll, true)
     window.addEventListener('resize', close)
 })
 onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside)
-    window.removeEventListener('scroll', close, true)
+    window.removeEventListener('scroll', handleScroll, true)
     window.removeEventListener('resize', close)
 })
 </script>

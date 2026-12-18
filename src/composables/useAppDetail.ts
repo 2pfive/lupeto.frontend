@@ -76,6 +76,12 @@ export function useAppDetail() {
 
     async function load() {
         detail.value = null;
+        // Au rechargement de la page, `workspace` n'est pas encore restauré (il n'est
+        // pas persisté, seul `App.vue` le re-fetch de façon asynchrone au montage) :
+        // sans cette attente, la liste n'est jamais chargée et l'app reste "introuvable".
+        if (!authStore.workspace?.id) {
+            await authStore.fetchCurrentUser();
+        }
         if (!app.value && authStore.workspace?.id) {
             await appStore.fetchApp(authStore.workspace.id);
         }

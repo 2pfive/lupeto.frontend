@@ -52,9 +52,9 @@
                     </button>
                 </div>
 
-                <div class="flex-1 flex flex-col items-center px-6 pb-10">
+                <div class="flex-1 flex flex-col items-center justify-center px-6 pb-10 overflow-y-auto">
                     <Transition name="form-switch" mode="out-in">
-                        <div :key="view" class="w-full max-w-lg flex flex-col gap-6">
+                        <div :key="view" class="w-full max-w-lg 2xl:max-w-xl flex flex-col gap-6">
                             <!-- Étape 2FA : remplace entièrement le panneau de connexion -->
                             <template v-if="view === 'otp'">
                                 <button type="button" @click="backToLogin"
@@ -79,7 +79,7 @@
 
                                     <p v-if="formError" class="text-xs font-medium text-error -mt-1.5">{{ formError }}</p>
 
-                                    <button type="submit" :disabled="!canSubmit || formLoading"
+                                    <button type="submit" :disabled="formLoading"
                                         class="bg-gradient-brand flex items-center justify-center gap-2 text-white text-xs font-bold cursor-pointer py-3 px-4 rounded-xs transition-all duration-200 hover:scale-102 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
                                         Vérifier
                                         <LucidIcon name="ArrowRight" :size="14" />
@@ -199,7 +199,7 @@
 
                                 <p v-if="formError" class="text-xs font-medium text-error -mt-1.5">{{ formError }}</p>
 
-                                <button type="submit" :disabled="!canSubmit || formLoading"
+                                <button type="submit" :disabled="formLoading"
                                     class="bg-gradient-brand flex items-center justify-center gap-2 text-white text-xs font-bold cursor-pointer py-3 px-4 rounded-xs transition-all duration-200 hover:scale-102 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
                                     {{ mode === 'login' ? 'Se connecter' : 'Créer mon compte' }}
                                     <LucidIcon name="ArrowRight" :size="14" />
@@ -367,22 +367,21 @@ const passwordStrength = computed(() => {
     return { label: 'Fort', level: 5, textClass: 'text-success', barClass: 'bg-success' };
 });
 
-const canSubmit = computed(() => {
-    if (!form.email.trim() || !form.password) return false;
-    if (mode.value === 'login') return !otpStep.value || form.otp.trim().length >= 6;
-    return !!(
-        form.prenom.trim() &&
-        form.nom.trim() &&
-        form.entreprise.trim() &&
-        form.telephone.trim().length >= 6 &&
-        form.prenom.trim().length >= 2 &&
-        form.nom.trim().length >= 2 &&
-        form.password.length >= 6 &&
-        form.confirmPassword &&
-        form.password === form.confirmPassword &&
-        form.acceptTerms
-    );
-});
+/**
+ * Valide le formulaire d'inscription et retourne un message précis sur le premier
+ * champ invalide, au lieu de désactiver silencieusement le bouton de soumission.
+ */
+function validateRegister(): string | null {
+    if (!form.prenom.trim() || form.prenom.trim().length < 2) return 'Le prénom doit contenir au moins 2 caractères';
+    if (!form.nom.trim() || form.nom.trim().length < 2) return 'Le nom doit contenir au moins 2 caractères';
+    if (!form.email.trim()) return "L'adresse e-mail est requise";
+    if (!form.entreprise.trim()) return "Le nom de l'entreprise est requis";
+    if (form.telephone.trim().length < 6) return 'Le numéro de téléphone est invalide';
+    if (form.password.length < 6) return 'Le mot de passe doit contenir au moins 6 caractères';
+    if (form.password !== form.confirmPassword) return 'Les mots de passe ne correspondent pas';
+    if (!form.acceptTerms) return "Vous devez accepter les conditions d'utilisation";
+    return null;
+}
 
 // 2FA : le mot de passe est validé, le serveur attend maintenant le code
 const otpStep = ref(false);
@@ -392,9 +391,13 @@ const formLoading = ref(false);
 const formError = ref('');
 
 async function handleSubmit() {
-    if (!canSubmit.value) return;
-
     if (mode.value === 'register') {
+        const validationError = validateRegister();
+        if (validationError) {
+            formError.value = validationError;
+            return;
+        }
+
         formLoading.value = true;
         formError.value = '';
         const session = await authStore.register({
@@ -412,6 +415,22 @@ async function handleSubmit() {
             formError.value = authStore.error || "Échec de l'inscription";
         }
         return;
+    }
+
+    if (otpStep.value) {
+        if (form.otp.trim().length < 6) {
+            formError.value = 'Le code de vérification doit contenir au moins 6 chiffres';
+            return;
+        }
+    } else {
+        if (!form.email.trim()) {
+            formError.value = "L'adresse e-mail est requise";
+            return;
+        }
+        if (!form.password) {
+            formError.value = 'Le mot de passe est requis';
+            return;
+        }
     }
 
     formLoading.value = true;

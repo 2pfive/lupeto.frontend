@@ -2,7 +2,7 @@
     <button type="button" :disabled="disabled"
         class="flex items-center justify-center gap-2 text-xs font-semibold rounded-xs px-3 py-2.5 cursor-pointer transition-opacity hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:opacity-40"
         :class="theme">
-        <LucidIcon :name="icon as any" :size="14" />
+        <LucidIcon :name="icon as any" :size="14" class="shrink-0" />
         <slot />
     </button>
 </template>

@@ -94,7 +94,7 @@
             <div v-else class="flex flex-col gap-5">
                 <section v-for="group in groups" :key="group.label" :aria-label="group.label" class="flex flex-col gap-1">
                     <h2 class="px-3 pb-1 text-[10.5px] font-bold uppercase tracking-wider text-light">{{ group.label }}</h2>
-                    <NotificationItem v-for="item in group.items" :key="item.id" :item="item" @open="open" />
+                    <NotificationItem v-for="item in group.items" :key="item.id" :item="item" @open="open" @remove="remove" />
                 </section>
 
                 <button v-if="hasMore" type="button" :disabled="loadingMore" @click="load(page + 1)"
@@ -186,6 +186,20 @@ async function open(item: WorkspaceNotification) {
     // uniquement un chemin interne
     if (item.link?.startsWith('/') && !item.link.startsWith('//') && item.link !== router.currentRoute.value.path) {
         await router.push(item.link)
+    }
+}
+
+async function remove(item: WorkspaceNotification) {
+    const previous = items.value
+    items.value = items.value.filter((n) => n.id !== item.id)
+    total.value = Math.max(0, total.value - 1)
+    if (!item.read) store.unread = Math.max(0, store.unread - 1)
+    try {
+        await NotificationService.remove(item.id)
+    } catch (err) {
+        items.value = previous
+        if (!item.read) store.unread += 1
+        error.value = errorMessage(err, 'Impossible de supprimer la notification')
     }
 }
 

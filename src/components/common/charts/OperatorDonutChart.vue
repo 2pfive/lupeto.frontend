@@ -9,26 +9,27 @@
                 <span class="text-muted font-medium flex-1 truncate">{{ item.label }}</span>
                 <span class="text-main font-bold relative -left-10">{{ item.value }}%</span>
             </li>
+            <li v-if="!legend.length" class="text-light font-semibold text-center py-3">Aucune transaction</li>
         </ul>
     </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import VueApexCharts from 'vue3-apexcharts';
 
-const legend = [
-    { label: 'MTN MoMo', value: 55, color: '#FBBF24' },
-    { label: 'Orange Money', value: 15, color: '#F59E0B' },
-    { label: 'Airtel Money', value: 25, color: '#EF4444' },
-    { label: 'Moov Money', value: 5, color: '#22C55E' },
-]
+const props = defineProps<{
+    legend: { label: string; value: number; color: string }[]
+    centerValue: string
+    centerLabel: string
+}>()
 
-const series = legend.map(item => item.value)
+const series = computed(() => props.legend.length ? props.legend.map(item => item.value) : [1])
 
-const options = {
+const options = computed(() => ({
     chart: { type: 'donut' },
-    labels: legend.map(item => item.label),
-    colors: legend.map(item => item.color),
+    labels: props.legend.length ? props.legend.map(item => item.label) : ['Aucune donnée'],
+    colors: props.legend.length ? props.legend.map(item => item.color) : ['#E5E7EB'],
     dataLabels: { enabled: false },
     legend: { show: false },
     stroke: { width: 2, colors: ['#FFFFFF'] },
@@ -44,6 +45,7 @@ const options = {
                         fontSize: '11px',
                         fontWeight: 600,
                         color: '#9da7b6',
+                        formatter: () => props.centerLabel,
                     },
                     value: {
                         show: true,
@@ -51,16 +53,16 @@ const options = {
                         fontSize: '18px',
                         fontWeight: 700,
                         color: '#0F172A',
-                        formatter: () => '8.5M',
+                        formatter: () => props.centerValue,
                     },
                     total: {
                         show: true,
                         showAlways: true,
-                        label: 'FCFA',
+                        label: props.centerLabel,
                         fontSize: '11px',
                         fontWeight: 600,
                         color: '#9da7b6',
-                        formatter: () => '8.5M',
+                        formatter: () => props.centerValue,
                     },
                 },
             },
@@ -69,5 +71,5 @@ const options = {
     tooltip: {
         y: { formatter: (val: number) => `${val}%` },
     },
-}
+}))
 </script>

@@ -5,14 +5,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import VueApexCharts from 'vue3-apexcharts';
 
-const categories = ['12 Juin', '13 Juin', '14 Juin', '15 Juin', '16 Juin', '17 Juin', '18 Juin']
-const data = [1850, 1600, 200, 2150, 2900, 3650, 3200]
+const props = defineProps<{
+    categories: string[]
+    data: number[]
+}>()
 
-const series = [{ name: 'Transactions', data }]
+const series = computed(() => [{ name: 'Transactions', data: props.data }])
 
-const options = {
+const options = computed(() => ({
     chart: {
         type: 'area',
         toolbar: { show: false },
@@ -48,7 +51,7 @@ const options = {
         padding: { left: 8, right: 8, top: 0, bottom: 0 },
     },
     xaxis: {
-        categories,
+        categories: props.categories,
         axisBorder: { show: false },
         axisTicks: { show: false },
         labels: {
@@ -57,17 +60,15 @@ const options = {
     },
     yaxis: {
         min: 0,
-        max: 4000,
-        tickAmount: 4,
         labels: {
-            formatter: (val: number) => `${val / 1000}k`,
+            formatter: (val: number) => `${Math.round(val)}`,
             style: { colors: '#9da7b6', fontSize: '11px', fontWeight: 600 },
         },
     },
     tooltip: {
         y: {
-            formatter: (val: number) => `${val.toLocaleString('fr-FR')} transactions`,
+            formatter: (val: number) => `${val.toLocaleString('fr-FR')} transaction${val > 1 ? 's' : ''}`,
         },
     },
-}
+}))
 </script>

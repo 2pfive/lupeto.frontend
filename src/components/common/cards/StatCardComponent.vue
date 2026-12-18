@@ -1,18 +1,18 @@
 <template>
-    <div class="rounded-xs p-4 flex flex-col gap-3 overflow-hidden" :class="theme.card">
+    <div class="rounded-xs p-3 2xl:p-4 flex flex-col gap-2 2xl:gap-3 overflow-hidden" :class="theme.card">
         <div class="flex w-full items-start justify-between gap-2">
-            <span class="text-sm font-semibold" :class="theme.title">{{ title }}</span>
-            <div class="w-9 h-9 shrink-0 flex items-center justify-center rounded-full" :class="theme.iconWrap">
-                <component :is="icon" :size="16" width="16" height="16" :class="theme.icon" />
+            <span class="text-xs 2xl:text-sm font-semibold" :class="theme.title">{{ title }}</span>
+            <div class="w-7 h-7 2xl:w-9 2xl:h-9 shrink-0 flex items-center justify-center rounded-full" :class="theme.iconWrap">
+                <component :is="icon" :size="14" width="14" height="14" :class="theme.icon" />
             </div>
         </div>
 
         <div class="flex flex-col gap-0.5">
-            <span class="text-lg font-semibold" :class="theme.value">{{ value }}</span>
-            <span class="text-xs font-semibold" :class="theme.trend">{{ trend }}</span>
+            <span class="text-base 2xl:text-lg font-semibold" :class="theme.value">{{ value }}</span>
+            <span class="text-[11px] 2xl:text-xs font-semibold" :class="theme.trend">{{ trend }}</span>
         </div>
 
-        <div class="w-full h-14 -mx-1">
+        <div class="w-full h-8 2xl:h-14 -mx-1">
             <slot />
         </div>
     </div>

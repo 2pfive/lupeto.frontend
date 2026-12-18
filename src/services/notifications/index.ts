@@ -45,6 +45,10 @@ export const NotificationService = {
         "Impossible de marquer les notifications comme lues",
         () => api.patch(`/auth/client/notifications/read-all`)
     ),
+    remove: (id: string) => request(
+        "Impossible de supprimer la notification",
+        () => api.delete(`/auth/client/notifications/${id}`)
+    ),
     getSettings: () => request<NotificationSettings>(
         "Impossible de charger les réglages",
         () => api.get(`/auth/client/notification-settings`)

@@ -1,5 +1,5 @@
 <template>
-    <aside class="h-screen p-5 flex flex-col bg-sidebar text-light max-w-60">
+    <aside class="h-screen p-5 flex flex-col bg-sidebar text-light min-w-65 max-w-65 overflow-y-auto">
         <div class="w-full flex flex-col text-white">
             <div class="flex w-full gap-3 items-center">
                 <img src="/favicon.svg" class="w-5 h-5" alt="">
@@ -7,6 +7,9 @@
                     LupetoPay
                     <span class="text-muted text-xs font-semibold">Intégration mobile money</span>
                 </div>
+            </div>
+            <div class="mt-5">
+                <WorkspaceSwitcher />
             </div>
         </div>
         <nav class="flex flex-col gap-2 py-5">
@@ -30,7 +33,7 @@
                     <span class="text-white font-bold">Besoin d'aide ?</span>
                     <span class="text-white font-semibold">Consultez notre documentation</span>
                 </div>
-                <button type="button"
+                <button type="button" @click="router.push({ name: 'api-docs' })"
                     class="relative z-10 bg-white text-primary text-xs font-semibold rounded-xs px-3 py-1.5 w-fit cursor-pointer">
                     Voir la doc
                 </button>
@@ -39,13 +42,11 @@
             <div ref="profileMenuRef" class="relative -mx-2">
                 <button type="button" @click="isProfileMenuOpen = !isProfileMenuOpen"
                     class="border border-white/15 bg-white/5 backdrop-blur-lg p-3 w-full rounded-sm flex items-center gap-3 cursor-pointer">
-                    <div
-                        class="w-9 h-9 rounded-full bg-gradient-brand flex items-center justify-center text-white font-bold shrink-0">
-                        SA
-                    </div>
-                    <div class="flex flex-col flex-1 min-w-0 leading-tight text-left">
+                    <UserAvatar :src="user?.avatar" :firstname="user?.firstname" :lastname="user?.lastname" :size="36" />
+                    <div class="flex flex-col flex-1 min-w-0 leading-tight text-left [&>span:first-child]:hidden">
                         <span class="text-white font-semibold truncate">Société ABC</span>
-                        <span class="text-light truncate">admin@abc.com</span>
+                        <span class="text-light truncate">{{ userEmail }}</span>
+                        <span class="text-white font-semibold truncate order-first">{{ workspaceName }}</span>
                     </div>
                     <span
                         class="p-1 flex items-center justify-center rounded-full border border-white/15 bg-white/5 backdrop-blur-lg">
@@ -57,7 +58,7 @@
                 <div v-if="isProfileMenuOpen"
                     class="absolute bottom-full mb-2 left-0 w-full bg-sidebar border border-white/15 rounded-sm shadow-popup overflow-hidden divide-y divide-white/10 z-20">
                     <button v-for="item in profile_menu_items" :key="item.label" type="button"
-                        @click="isProfileMenuOpen = false"
+                        @click="runProfileAction(item)"
                         class="flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-white/5 cursor-pointer"
                         :class="item.danger ? 'text-error' : 'text-light hover:text-white'">
                         <component :is="item.icon" :size="14" />
@@ -70,11 +71,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, type Component } from 'vue';
+import { computed, ref, onMounted, onBeforeUnmount, type Component } from 'vue';
+import { storeToRefs } from 'pinia';
 import ButtonSidebar from '../common/buttons/ButtonSidebar.vue';
 import ApiIcon from '@iconify-vue/icon-park-outline/api';
-import { ChevronDown, LogOut, Building2, BookOpen } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { ChevronDown, LogOut, Building2, CircleUser } from 'lucide-vue-next';
 import CicsTransactionServerZosIcon from '@iconify-vue/carbon/cics-transaction-server-zos';
+import useAuthStore from '../../stores/auth';
+import useWorkspaceStore from '../../stores/workspace';
+import WorkspaceSwitcher from './WorkspaceSwitcher.vue';
+import UserAvatar from '../common/avatar/UserAvatar.vue';
 
 interface MenuItem {
     label: string
@@ -89,6 +96,7 @@ interface ProfileMenuItem {
     label: string
     icon: Component
     danger?: boolean
+    action: () => unknown
 }
 
 const menu_items: MenuItem[] = [
@@ -104,16 +112,15 @@ const menu_items: MenuItem[] = [
     // },
     {
         label: "Transactions",
-        path: "home",
+        path: "transactions",
         icon: "ChartBarBig",
         notLucid:true,
         anotherIcon:CicsTransactionServerZosIcon
     },
     {
         label: "App marchandes",
-        path: "home",
+        path: "app",
         icon: "ServerCog",
-        actived: false
     },
     // {
     //     label: "Mon Profile",
@@ -123,40 +130,59 @@ const menu_items: MenuItem[] = [
     // },
     {
         label: "Logs & Événements",
-        path: "home",
+        path: "audit",
         icon: "NotepadTextDashed",
-        actived: false
     },
     {
         label: "Webhooks",
-        path: "home",
-        icon: "Webhook",
-        actived: false
+        path: "webhooks",
+        icon: "Webhook"
     },
     {
         label: "API & Doc",
-        path: "home",
+        path: "api-docs",
         icon: "Bolt",
         notLucid: true,
-        actived: false,
         anotherIcon: ApiIcon
     },
     {
+        label: "Console sandbox",
+        path: "sandbox-console",
+        icon: "Terminal"
+    },
+    {
         label: "Paramètres",
-        path: "home",
-        icon: "Bolt",
-        actived: false
+        path: "settings-workspace",
+        icon: "Settings"
     }
 ]
 
 const profile_menu_items: ProfileMenuItem[] = [
-    { label: "Déconnexion", icon: LogOut, danger: true },
-    { label: "Workspace", icon: Building2 },
-    { label: "Docs", icon: BookOpen },
+    { label: "Mon profil", icon: CircleUser, action: () => router.push({ name: 'profile' }) },
+    { label: "Workspace", icon: Building2, action: () => router.push({ name: 'settings-workspace' }) },
+    { label: "Déconnexion", icon: LogOut, danger: true, action: signOut },
 ]
+
+async function signOut() {
+    await authStore.logout()
+    workspaceStore.clearWorkspace()
+    await router.replace({ name: 'login' })
+}
+
+function runProfileAction(item: ProfileMenuItem) {
+    isProfileMenuOpen.value = false
+    item.action()
+}
 
 const isProfileMenuOpen = ref(false)
 const profileMenuRef = ref<HTMLElement | null>(null)
+const router = useRouter()
+const authStore = useAuthStore()
+const workspaceStore = useWorkspaceStore()
+const { user, workspace } = storeToRefs(authStore)
+
+const workspaceName = computed(() => workspace.value?.name || 'Workspace')
+const userEmail = computed(() => user.value?.email || 'Utilisateur non connecté')
 
 function handleClickOutside(event: MouseEvent) {
     if (profileMenuRef.value && !profileMenuRef.value.contains(event.target as Node)) {

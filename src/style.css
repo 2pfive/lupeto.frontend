@@ -1,4 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+html {
+  font-size: 90%;
+}
 
 :root {
 
@@ -46,9 +55,9 @@
   /* SURFACES */
   /* ====================================================== */
 
-  --color-background: #F9FAFB;
+  --color-background:rgb(253, 253, 253);
   --color-surface: #FFFFFF;
-
+  
   --color-surface-hover: #F4F6FB;
   --color-surface-alt: #EEF2FF;
 
@@ -68,7 +77,7 @@
   /* TEXT */
   /* ====================================================== */
 
-  --color-text: #0F172A;
+  --color-text: #4b4b4b;
   --color-text-secondary: #64748B;
   --color-text-light: #9da7b6;
   --color-text-white: #FFFFFF;
@@ -93,6 +102,7 @@
   --chart-green: #22C55E;
   --chart-red: #EF4444;
   --chart-orange: #F59E0B;
+  --chart-yellow: #FBBF24;
 
 
 
@@ -115,6 +125,20 @@
   --radius-md: 16px;
   --radius-lg: 20px;
   --radius-xl: 28px;
+
+   /* Soft backgrounds */
+   --color-primary-soft: #e9e4fb;
+   --color-blue-soft: #E8F1FF;
+   --color-success-soft: #daf1e3;
+   --color-warning-soft: #FFF6E6;
+   --color-error-soft: #FDECEC;
+ 
+   /* Texte des badges (plus foncé) */
+   --color-primary-strong: #564882;
+   --color-blue-strong: #1559E0;
+   --color-success-strong: #24623b;
+   --color-warning-strong: #B45309;
+   --color-error-strong: #DC2626;
 }
 
 /* ============================= */
@@ -132,6 +156,11 @@
 .bg-primary-light {
   background: var(--color-primary-light);
 }
+
+.bg-primary-soft-2 {
+  background: #e9e4fb;
+}
+
 
 .bg-blue {
   background: var(--color-blue-500);
@@ -167,6 +196,22 @@
 
 .bg-warning {
   background: var(--color-warning);
+}
+
+.bg-success-soft {
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.bg-error-soft {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.bg-warning-soft {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.bg-blue-soft {
+  background: rgba(37, 99, 235, 0.1);
 }
 
 /* ============================= */
@@ -295,6 +340,34 @@
       #8B5CF6 100%);
 }
 
+.bg-gradient-blue {
+  background:
+    linear-gradient(135deg,
+      #1559E0 0%,
+      #3B82F6 100%);
+}
+
+.bg-gradient-green {
+  background:
+    linear-gradient(135deg,
+      #16A34A 0%,
+      #4ADE80 100%);
+}
+
+.bg-gradient-red {
+  background:
+    linear-gradient(135deg,
+      #DC2626 0%,
+      #F87171 100%);
+}
+
+.bg-gradient-orange {
+  background:
+    linear-gradient(135deg,
+      #e8690e 0%,
+      #f8c471 100%);
+}
+
 .bg-gradient-api {
   background:
     linear-gradient(135deg,
@@ -379,7 +452,62 @@
   will-change: transform, opacity;
 }
 
+/* ============================= */
+/* Scrollbar */
+/* ============================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-light) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 2px;
+  height: 2px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-text-light);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-secondary);
+}
+
+.scrollbar-thin-primary {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) transparent;
+}
+
+.scrollbar-thin-primary::-webkit-scrollbar {
+  width: 2px;
+}
+
+.scrollbar-thin-primary::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin-primary::-webkit-scrollbar-thumb {
+  background-color: var(--color-primary);
+  border-radius: 999px;
+}
+
+.scrollbar-thin-primary::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-primary-dark);
+}
+
 .reveal-active {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* bouton visible mais interdit par les permissions (directive v-can) */
+.is-denied {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
 }

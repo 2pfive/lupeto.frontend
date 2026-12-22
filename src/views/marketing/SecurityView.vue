@@ -8,7 +8,7 @@
                 lead="Chaque requête est contrôlée avant d’atteindre l’opérateur : token, adresse IP de l’appelant et environnement de l’application.">
                 <template #actions>
                     <MkButton :to="LINKS.register" size="lg" arrow>Créer un compte</MkButton>
-                    <MkLink :href="LINKS.docPdf" class="px-3 py-2">Lire la documentation</MkLink>
+                    <MkLink :to="LINKS.docs" class="px-3 py-2">Lire la documentation</MkLink>
                 </template>
                 <template #visual>
                     <div class="mk-shadow mx-auto h-[470px] max-w-[520px] overflow-hidden rounded-[8px] ring-1 ring-[var(--mk-border-soft)] lg:mr-0">

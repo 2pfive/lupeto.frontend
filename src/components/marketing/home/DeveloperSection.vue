@@ -9,7 +9,7 @@
                 Trois appels suffisent pour encaisser, depuis n’importe quel langage capable d’envoyer une requête HTTP.
             </MkHeading>
             <div v-reveal="120" class="mt-8 flex flex-col gap-2 sm:flex-row">
-                <MkButton :href="LINKS.docPdf" arrow>Lire la documentation</MkButton>
+                <MkButton :to="LINKS.docs" arrow>Lire la documentation</MkButton>
                 <MkButton :to="LINKS.guide" variant="dark-outline">Guide de démarrage</MkButton>
             </div>
         </div>

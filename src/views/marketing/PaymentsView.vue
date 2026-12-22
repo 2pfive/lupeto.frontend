@@ -8,7 +8,7 @@
                 lead="Votre serveur envoie un montant et un numéro. Le client valide avec son code secret et vous êtes informé du résultat, sans rien gérer avec l’opérateur.">
                 <template #actions>
                     <MkButton :to="LINKS.register" size="lg" arrow>Commencer à encaisser</MkButton>
-                    <MkLink :href="LINKS.docPdf" class="px-3 py-2">Lire la documentation</MkLink>
+                    <MkLink :to="LINKS.docs" class="px-3 py-2">Lire la documentation</MkLink>
                 </template>
                 <template #visual>
                     <div class="mk-shadow overflow-hidden rounded-[8px] bg-white ring-1 ring-[var(--mk-border-soft)]">
@@ -35,7 +35,7 @@
                     Une réponse réussie à la création signifie que la demande a été transmise à l’opérateur, pas que le client a payé.
                     Vous suivez ensuite le paiement par webhook ou en le consultant, jusqu’à son issue.
                     <template #action>
-                        <MkLink :href="LINKS.docPdf">Voir la référence de l’API</MkLink>
+                        <MkLink :to="LINKS.apiReference">Voir la référence de l’API</MkLink>
                     </template>
                 </SectionIntro>
                 <div class="mt-16">
@@ -134,7 +134,7 @@ const SUBNAV = [
     { id: 'applications', label: 'Applications' },
     { id: 'redirection', label: 'Redirection' },
     { id: 'operateurs', label: 'Opérateurs' },
-    { label: 'Documentation', href: LINKS.docPdf },
+    { label: 'Documentation', to: LINKS.docs },
 ]
 
 const STRENGTHS = [

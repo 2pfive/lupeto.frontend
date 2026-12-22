@@ -4,8 +4,9 @@
         <div class="mk-container flex h-[56px] items-center gap-6">
             <RouterLink :to="{ hash: '' }" class="shrink-0 text-[15px] font-[500] text-[var(--mk-brand)]" @click="toTop">{{ title }}</RouterLink>
             <ul class="mk-subnav-list -mr-4 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pr-4 md:justify-end">
-                <li v-for="item in items" :key="item.id ?? item.href">
-                    <a v-if="item.href" :href="item.href" target="_blank" rel="noopener"
+                <li v-for="item in items" :key="item.id ?? item.label">
+                    <RouterLink v-if="item.to" :to="item.to" class="mk-subnav-link">{{ item.label }}</RouterLink>
+                    <a v-else-if="item.href" :href="item.href" target="_blank" rel="noopener"
                         class="mk-subnav-link">{{ item.label }}</a>
                     <RouterLink v-else :to="{ hash: `#${item.id}` }" class="mk-subnav-link"
                         :class="{ 'is-active': active === item.id }"
@@ -18,9 +19,9 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
-export interface SubnavItem { id?: string, label: string, href?: string }
+export interface SubnavItem { id?: string, label: string, href?: string, to?: RouteLocationRaw }
 
 const props = defineProps<{ title: string, items: SubnavItem[] }>()
 const active = ref<string | null>(null)

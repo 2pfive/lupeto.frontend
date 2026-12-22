@@ -8,7 +8,7 @@
                 lead="Du commerçant indépendant à l’entreprise multiservice, la même API et le même tableau de bord s’adaptent à votre façon de vendre.">
                 <template #actions>
                     <MkButton :to="LINKS.register" size="lg" arrow>Démarrer maintenant</MkButton>
-                    <MkLink :href="LINKS.docPdf" class="px-3 py-2">Lire la documentation</MkLink>
+                    <MkLink :to="LINKS.docs" class="px-3 py-2">Lire la documentation</MkLink>
                 </template>
                 <template #visual>
                     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

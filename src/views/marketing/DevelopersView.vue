@@ -16,7 +16,7 @@
                         <span class="mk-tone">Trois appels pour encaisser, des statuts clairs, des webhooks signés.</span>
                     </h1>
                     <div class="mk-hero-in mt-10 flex flex-col gap-2 sm:flex-row" style="--d: 180ms">
-                        <MkButton :href="LINKS.docPdf" size="lg" arrow>Lire la documentation</MkButton>
+                        <MkButton :to="LINKS.docs" size="lg" arrow>Lire la documentation</MkButton>
                         <MkButton :to="LINKS.register" size="lg" variant="dark-outline">Obtenir des clés de test</MkButton>
                     </div>
                 </div>
@@ -215,7 +215,7 @@ const SUBNAV = [
     { id: 'sandbox', label: 'Sandbox' },
     { id: 'production', label: 'Production' },
     { id: 'erreurs', label: 'Erreurs' },
-    { label: 'Référence PDF', href: LINKS.docPdf },
+    { label: 'Documentation', to: LINKS.docs },
 ]
 
 const verifyHtml = highlight(WEBHOOK_VERIFY)

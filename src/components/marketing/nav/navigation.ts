@@ -106,7 +106,7 @@ export const MENUS: NavMenu[] = [
             title: 'Démarrer',
             links: [
                 { label: 'Créer un compte', to: LINKS.register },
-                { label: 'Lire la documentation', href: LINKS.docPdf },
+                { label: 'Lire la documentation', to: LINKS.docs },
             ],
         },
     },
@@ -118,8 +118,9 @@ export const MENUS: NavMenu[] = [
             {
                 title: 'Documentation',
                 links: [
-                    { label: "Référence de l'API (PDF)", href: LINKS.docPdf },
-                    { label: 'Guide de démarrage', to: LINKS.guide },
+                    { label: 'Documentation', to: LINKS.docs },
+                    { label: "Référence de l'API", to: LINKS.apiReference },
+                    { label: 'Documentation PDF', href: LINKS.docPdf },
                     { label: 'Présentation pour les développeurs', to: page('developpeurs') },
                 ],
             },
@@ -156,8 +157,9 @@ export const MENUS: NavMenu[] = [
             {
                 title: 'Documentation',
                 links: [
-                    { label: "Référence de l'API (PDF)", href: LINKS.docPdf },
-                    { label: 'Guide de démarrage', to: LINKS.guide },
+                    { label: 'Documentation', to: LINKS.docs },
+                    { label: "Référence de l'API", to: LINKS.apiReference },
+                    { label: 'Documentation PDF', href: LINKS.docPdf },
                 ],
             },
             {

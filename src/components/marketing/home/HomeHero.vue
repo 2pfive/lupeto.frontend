@@ -19,7 +19,7 @@
                 </h1>
                 <div class="mk-hero-in mt-10 flex flex-col gap-2 sm:flex-row" style="--d: 180ms">
                     <MkButton :to="LINKS.register" arrow>Démarrer maintenant</MkButton>
-                    <MkButton :href="LINKS.docPdf" variant="secondary">
+                    <MkButton :to="LINKS.docs" variant="secondary">
                         <FileText :size="17" :stroke-width="1.8" class="mr-2" />Lire la documentation
                     </MkButton>
                 </div>

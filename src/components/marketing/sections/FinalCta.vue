@@ -10,7 +10,7 @@
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <MkButton :to="LINKS.register" arrow>Démarrer maintenant</MkButton>
-                    <MkButton :href="LINKS.docPdf" variant="secondary">Lire la documentation</MkButton>
+                    <MkButton :to="LINKS.docs" variant="secondary">Lire la documentation</MkButton>
                 </div>
             </div>
             <div class="grid gap-10 sm:grid-cols-2 sm:gap-8">

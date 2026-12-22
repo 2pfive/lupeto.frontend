@@ -24,7 +24,7 @@ import { LINKS } from '../links'
 
 const ITEMS = [
     { icon: FlaskConical, title: 'Sandbox gratuite.', text: 'Créez un compte, générez vos clés de test et simulez vos premiers paiements sans engagement.', cta: 'Créer un compte', link: { to: LINKS.register } },
-    { icon: BookOpen, title: 'Documentation complète.', text: 'Référence de chaque appel, statuts, codes d’erreur et exemples prêts à copier en cURL et JavaScript.', cta: 'Lire la documentation', link: { href: LINKS.docPdf } },
+    { icon: BookOpen, title: 'Documentation complète.', text: 'Référence de chaque appel, statuts, codes d’erreur et exemples prêts à copier en cURL et JavaScript.', cta: 'Lire la documentation', link: { to: LINKS.docs } },
     { icon: BadgeCheck, title: 'Validation accompagnée.', text: 'L’équipe LupétoPay examine votre dossier KYC et votre demande marchande avant d’ouvrir la production.', cta: 'Comprendre la vérification', link: { to: { name: 'securite', hash: '#kyc' } } },
 ]
 </script>

@@ -83,6 +83,16 @@ const routes: RouteRecordRaw[] = [
                 },
             },
             {
+                path: "documentation",
+                name: "documentation",
+                component: () => import("../views/marketing/DocsView.vue"),
+                meta: {
+                    title: "Documentation de l'API | LupétoPay",
+                    description: "Guide d'intégration et référence de l'API LupétoPay : authentification, création et suivi des paiements Mobile Money, webhooks signés, erreurs et sandbox.",
+                    hideCta: true,
+                },
+            },
+            {
                 path: "solutions",
                 name: "solutions",
                 component: () => import("../views/marketing/SolutionsView.vue"),

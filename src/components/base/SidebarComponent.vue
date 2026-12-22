@@ -1,13 +1,15 @@
 <template>
     <aside class="h-screen p-5 flex flex-col bg-sidebar text-light min-w-65 max-w-65 overflow-y-auto">
         <div class="w-full flex flex-col text-white">
-            <div class="flex w-full gap-3 items-center">
+            <!-- Le logo ramène à la page d'accueil du site -->
+            <RouterLink :to="{ name: 'home' }" title="Retour à la page d'accueil" aria-label="LupetoPay, page d'accueil"
+                class="flex w-full gap-3 items-center rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60">
                 <img src="/favicon.svg" class="w-5 h-5" alt="">
                 <div class="flex flex-col font-bold">
                     LupetoPay
                     <span class="text-muted text-xs font-semibold">Intégration mobile money</span>
                 </div>
-            </div>
+            </RouterLink>
             <div class="mt-5">
                 <WorkspaceSwitcher />
             </div>
@@ -75,7 +77,7 @@ import { computed, ref, onMounted, onBeforeUnmount, type Component } from 'vue';
 import { storeToRefs } from 'pinia';
 import ButtonSidebar from '../common/buttons/ButtonSidebar.vue';
 import ApiIcon from '@iconify-vue/icon-park-outline/api';
-import { useRouter } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import { ChevronDown, LogOut, Building2, CircleUser } from 'lucide-vue-next';
 import CicsTransactionServerZosIcon from '@iconify-vue/carbon/cics-transaction-server-zos';
 import useAuthStore from '../../stores/auth';

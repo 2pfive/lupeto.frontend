@@ -138,7 +138,7 @@ Output:
 
             <template #actions="{ row }">
                 <div class="flex items-center justify-center text-primary">
-                    <ActionsMenu :items="rowActions(row)" />
+                    <ActionsMenu :items="rowActions(row as AppRow)" />
                     <PulseMultipleIcon width="1rem"></PulseMultipleIcon>
                 </div>
             </template>

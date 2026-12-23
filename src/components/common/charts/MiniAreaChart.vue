@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { ApexOptions } from 'apexcharts';
 import VueApexCharts from 'vue3-apexcharts';
 
 const props = withDefaults(defineProps<{
@@ -16,7 +17,7 @@ const props = withDefaults(defineProps<{
 
 const series = computed(() => [{ name: 'value', data: props.data }])
 
-const options = computed(() => ({
+const options = computed<ApexOptions>(() => ({
     chart: {
         type: 'area',
         sparkline: { enabled: true },

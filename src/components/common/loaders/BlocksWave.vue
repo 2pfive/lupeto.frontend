@@ -5,6 +5,5 @@
     </div>
 </template>
 <script setup lang="ts">
-import BlocksWaveIcon from '@iconify-vue/svg-spinners/blocks-wave';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 </script>

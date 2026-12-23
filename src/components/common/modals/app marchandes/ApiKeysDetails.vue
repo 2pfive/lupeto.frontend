@@ -3,7 +3,7 @@ import SidePanel from '../../wizard/SidePanel.vue';
 import ConfigRow from '../../appDetails/ConfigRow.vue';
 import { type ApiKey } from '../../../../data/merchantAppDetails.ts';
 import LucidIcon from '../../icon/LucidIcon.vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import GeneratedSecretField from '../../forms/GeneratedSecretField.vue';
 import useModalManager from '../../../../stores/useModalManager.ts';
 

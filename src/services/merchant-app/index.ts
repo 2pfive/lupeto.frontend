@@ -185,8 +185,8 @@ export class MerchantAppService {
     }
 
     /** Journal d'audit de toutes les applications du workspace. */
-    static async getWorkspaceAuditLogs(workspace_id: string, params: { from?: string; page_size?: number } = {}) {
-        return request<{ items: WorkspaceAuditLog[]; total: number }>(
+    static async getWorkspaceAuditLogs(workspace_id: string, params: { from?: string; page_size?: number } = {}): Promise<{ data: { items: WorkspaceAuditLog[]; total: number } }> {
+        return request(
             "Impossible de charger le journal des applications",
             () => api.get(`/applications/workspaces/${workspace_id}/audit-logs`, { params })
         )

@@ -121,7 +121,7 @@
                 </div>
 
                 <div v-if="explanation" class="flex items-start gap-2 bg-warning-soft text-warning rounded-xs px-3 py-2.5 text-[11px] font-medium">
-                    <LucidIcon name="TriangleAlert" :size="14" class="shrink-0 mt-0.5" />
+                    <LucidIcon name="AlertTriangle" :size="14" class="shrink-0 mt-0.5" />
                     <span>{{ explanation }}</span>
                 </div>
             </div>

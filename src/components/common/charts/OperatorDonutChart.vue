@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { ApexOptions } from 'apexcharts';
 import VueApexCharts from 'vue3-apexcharts';
 
 const props = defineProps<{
@@ -26,7 +27,7 @@ const props = defineProps<{
 
 const series = computed(() => props.legend.length ? props.legend.map(item => item.value) : [1])
 
-const options = computed(() => ({
+const options = computed<ApexOptions>(() => ({
     chart: { type: 'donut' },
     labels: props.legend.length ? props.legend.map(item => item.label) : ['Aucune donnée'],
     colors: props.legend.length ? props.legend.map(item => item.color) : ['#E5E7EB'],

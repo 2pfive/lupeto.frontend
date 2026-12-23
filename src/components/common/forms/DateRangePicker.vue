@@ -62,6 +62,8 @@ import { EMPTY_RANGE, formatRange, isEmptyRange, lastDays, thisMonth, toISODate,
 const model = defineModel<DateRange>({ default: () => ({ ...EMPTY_RANGE }) })
 
 const { triggerRef, panelRef, isOpen, positioned, style, toggle, close } = useAnchoredPanel({ align: 'start' })
+// triggerRef et panelRef sont liées dans le template (ref="…") : le script ne les lit pas
+void [triggerRef, panelRef]
 const draftFrom = ref('')
 const draftTo = ref('')
 

@@ -46,6 +46,8 @@ const emit = defineEmits<{
 }>()
 
 const { triggerRef, panelRef, isOpen, positioned, style, toggle, close } = useAnchoredPanel({ matchWidth: true })
+// triggerRef et panelRef sont liées dans le template (ref="…") : le script ne les lit pas
+void [triggerRef, panelRef]
 
 const normalizedOptions = computed(() =>
     props.options.map(opt => typeof opt === 'string' ? { label: opt, value: opt } : opt)

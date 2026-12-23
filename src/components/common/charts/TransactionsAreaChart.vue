@@ -6,6 +6,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { ApexOptions } from 'apexcharts';
 import VueApexCharts from 'vue3-apexcharts';
 
 const props = defineProps<{
@@ -15,7 +16,7 @@ const props = defineProps<{
 
 const series = computed(() => [{ name: 'Transactions', data: props.data }])
 
-const options = computed(() => ({
+const options = computed<ApexOptions>(() => ({
     chart: {
         type: 'area',
         toolbar: { show: false },

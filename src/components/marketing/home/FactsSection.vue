@@ -25,7 +25,7 @@
             <div class="mk-rule"></div>
         </div>
 
-        <div ref="raysRef" class="relative h-[260px] transition-colors duration-700 sm:h-[340px] lg:h-[420px]"
+        <div class="relative h-[260px] transition-colors duration-700 sm:h-[340px] lg:h-[420px]"
             :class="night ? 'bg-[var(--mk-dark)]' : 'mk-rays-light'">
             <LightRays :dark="night" />
             <div class="mk-container pointer-events-none absolute inset-x-0 top-6 flex justify-end">
@@ -57,7 +57,6 @@ const FACTS = [
 
 const active = ref(0)
 const night = ref(false)
-const raysRef = ref<HTMLElement | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined
 
 function start() {

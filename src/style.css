@@ -1,3 +1,6 @@
+/* Ordre des couches fixé explicitement : le minifieur CSS de la production réécrit sinon la déclaration de Tailwind et place « components » avant « base » (le reset de Tailwind écraserait alors marketing.css). */
+@layer theme, base, components, utilities;
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap');
 @import "tailwindcss";
 

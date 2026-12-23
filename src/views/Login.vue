@@ -315,7 +315,7 @@ const googleButtonLabel = computed(() =>
     mode.value === 'login' ? 'Se connecter avec Google' : "S'inscrire avec Google"
 );
 
-const mode = ref<'login' | 'register'>('login');
+const mode = ref<'login' | 'register'>(route.query.mode === 'register' ? 'register' : 'login');
 
 const features = [
     { icon: 'ShieldCheck', title: 'Sécurisé', desc: 'Sécurité de niveau bancaire et conformité PCI DSS.' },

@@ -1,0 +1,296 @@
+/*
+ * Design system du site public LupétoPay.
+ * Structure, échelle typographique, rayons et rythme repris de stripe.com (audit : docs/audit-landing-stripe.md),
+ * couleurs de marque LupétoPay. Toutes les tailles sont en px : la racine de l'application est à 90 %.
+ */
+@layer components {
+.mk,
+.mk-scope {
+    --mk-brand: #562ae6;
+    --mk-brand-hover: #4520c4;
+    --mk-brand-25: #f8f6ff;
+    --mk-brand-50: #f0ecfe;
+    --mk-brand-100: #e2dafd;
+    --mk-brand-200: #c9bafb;
+    --mk-brand-300: #a991f7;
+    --mk-brand-400: #8b68f2;
+
+    --mk-ink: #130e37;
+    --mk-text: #48456b;
+    --mk-muted: #6d6a8f;
+    --mk-quiet: #9a97b3;
+    --mk-border: #e8e5f3;
+    --mk-border-soft: #f0eef8;
+    --mk-bg-soft: #f9f8fd;
+
+    --mk-dark: #110b36;
+    --mk-dark-2: #1b1452;
+    --mk-dark-text: #c9c4ef;
+    --mk-dark-muted: #8f89c4;
+    --mk-dark-border: rgba(201, 186, 251, 0.14);
+
+    --mk-blue: #3b82f6;
+    --mk-pink: #ec4899;
+    --mk-orange: #fb923c;
+    --mk-green: #15a34a;
+
+    --mk-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --mk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+}
+
+.mk {
+    position: relative;
+    min-height: 100vh;
+    background: #fff;
+    color: var(--mk-text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+.mk ::selection {
+    background: var(--mk-brand-100);
+}
+
+/* ---------- Conteneur et lignes-guides ---------- */
+.mk-container {
+    position: relative;
+    width: 100%;
+    max-width: 1264px;
+    margin-inline: auto;
+    padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+    .mk-container {
+        padding-inline: 24px;
+    }
+}
+
+@media (min-width: 1100px) {
+    .mk-container {
+        padding-inline: 16px;
+    }
+}
+
+/* Les deux filets verticaux qui encadrent tout le contenu (≥ 1100 px) */
+.mk-guides {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: none;
+}
+
+.mk-guides::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    left: 50%;
+    width: min(1264px, 100%);
+    transform: translateX(-50%);
+    border-inline: 1px solid var(--mk-guide, var(--mk-border-soft));
+}
+
+@media (min-width: 1100px) {
+    .mk-guides {
+        display: block;
+    }
+}
+
+/* Filet horizontal entre deux blocs, limité à la largeur du conteneur */
+.mk-rule {
+    height: 1px;
+    max-width: 1264px;
+    margin-inline: auto;
+    background: var(--mk-guide, var(--mk-border-soft));
+}
+
+.mk-rule--dashed {
+    background: none;
+    border-top: 1px dashed var(--mk-guide, var(--mk-border));
+}
+
+/* ---------- Typographie ---------- */
+.mk-display,
+.mk-h2,
+.mk-h3,
+.mk-h4 {
+    color: var(--mk-ink);
+    font-weight: 380;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.mk-display {
+    font-size: 30px;
+    line-height: 1.16;
+}
+
+.mk-h2 {
+    font-size: 25px;
+    line-height: 1.16;
+}
+
+.mk-h3 {
+    font-size: 21px;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+}
+
+.mk-h4 {
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+@media (min-width: 768px) {
+    .mk-display {
+        font-size: 40px;
+        line-height: 1.12;
+    }
+
+    .mk-h2 {
+        font-size: 30px;
+        line-height: 1.14;
+    }
+
+    .mk-h3 {
+        font-size: 24px;
+    }
+
+    .mk-h4 {
+        font-size: 22px;
+    }
+}
+
+@media (min-width: 1100px) {
+    .mk-display {
+        font-size: 44px;
+    }
+
+    .mk-h2 {
+        font-size: 32px;
+    }
+
+    .mk-h3 {
+        font-size: 26px;
+    }
+
+    .mk-h4 {
+        font-size: 24px;
+    }
+}
+
+/* Seconde moitié d'un titre, plus discrète (procédé typographique de la référence) */
+.mk-tone {
+    color: var(--mk-muted);
+}
+
+.mk-body {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--mk-text);
+}
+
+.mk-lead {
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--mk-muted);
+}
+
+.mk-small {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.mk-strong {
+    color: var(--mk-ink);
+    font-weight: 500;
+}
+
+.mk-mono {
+    font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+}
+
+/* ---------- Thème sombre (sections développeurs) ---------- */
+.mk-dark {
+    --mk-guide: rgba(201, 186, 251, 0.1);
+    background: var(--mk-dark);
+    color: var(--mk-dark-text);
+}
+
+.mk-dark .mk-display,
+.mk-dark .mk-h2,
+.mk-dark .mk-h3,
+.mk-dark .mk-h4,
+.mk-dark .mk-strong {
+    color: #fff;
+}
+
+.mk-dark .mk-tone,
+.mk-dark .mk-lead {
+    color: var(--mk-dark-muted);
+}
+
+.mk-dark .mk-body {
+    color: var(--mk-dark-text);
+}
+
+/* ---------- Surfaces ---------- */
+.mk-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--mk-border);
+    border-radius: 6px;
+}
+
+.mk-shadow {
+    box-shadow:
+        0 1px 2px rgba(19, 14, 55, 0.05),
+        0 8px 24px -6px rgba(19, 14, 55, 0.12),
+        0 24px 48px -16px rgba(19, 14, 55, 0.12);
+}
+
+.mk-shadow-sm {
+    box-shadow:
+        0 1px 1px rgba(19, 14, 55, 0.04),
+        0 4px 12px -4px rgba(19, 14, 55, 0.12);
+}
+
+/* ---------- Apparition au défilement (directive v-reveal) ---------- */
+.mk-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+        opacity 0.7s var(--mk-ease),
+        transform 0.7s var(--mk-ease);
+}
+
+.mk-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mk *,
+    .mk *::before,
+    .mk *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+
+    .mk-reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+}

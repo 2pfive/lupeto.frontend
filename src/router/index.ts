@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
-import Home from "../views/Home.vue";
 import About from "../views/About.vue";
 import Palette from "../views/Palette.vue";
 import Base from "../views/dashboard/Base.vue";
@@ -26,14 +25,83 @@ import useAuthStore from "../stores/auth";
 declare module "vue-router" {
     interface RouteMeta {
         requiresAuth?: boolean
+        /** Site public : titre d'onglet, description et masquage de l'appel final */
+        title?: string
+        description?: string
+        hideCta?: boolean
     }
 }
 
 const routes: RouteRecordRaw[] = [
     {
         path: "/",
-        component: Home,
-        name: "home"
+        component: () => import("../layouts/MarketingLayout.vue"),
+        children: [
+            {
+                path: "",
+                name: "home",
+                component: () => import("../views/marketing/HomeView.vue"),
+                meta: {
+                    title: "LupétoPay | Infrastructure de paiement Mobile Money",
+                    description: "Encaissez vos clients sur Mobile Money depuis votre site ou votre application : API simple, webhooks signés, sandbox gratuite et tableau de bord.",
+                },
+            },
+            {
+                path: "paiements",
+                name: "paiements",
+                component: () => import("../views/marketing/PaymentsView.vue"),
+                meta: {
+                    title: "Collecte Mobile Money | LupétoPay",
+                    description: "Acceptez les paiements MTN MoMo depuis votre site ou votre application, avec une confirmation sur le téléphone du client et un statut clair pour chaque paiement.",
+                },
+            },
+            {
+                path: "developpeurs",
+                name: "developpeurs",
+                component: () => import("../views/marketing/DevelopersView.vue"),
+                meta: {
+                    title: "Développeurs | LupétoPay",
+                    description: "API REST, webhooks signés HMAC-SHA256 et sandbox : intégrez la collecte Mobile Money LupétoPay en quelques heures.",
+                },
+            },
+            {
+                path: "gestion",
+                name: "gestion",
+                component: () => import("../views/marketing/ManagementView.vue"),
+                meta: {
+                    title: "Tableau de bord et équipes | LupétoPay",
+                    description: "Suivez vos volumes et vos transactions, gérez plusieurs applications et donnez à chaque membre de l'équipe les droits dont il a besoin.",
+                },
+            },
+            {
+                path: "securite",
+                name: "securite",
+                component: () => import("../views/marketing/SecurityView.vue"),
+                meta: {
+                    title: "Sécurité et conformité | LupétoPay",
+                    description: "Clés par environnement, liste blanche d'IP, signatures de webhooks, journal d'audit et vérification KYC avant la production.",
+                },
+            },
+            {
+                path: "documentation",
+                name: "documentation",
+                component: () => import("../views/marketing/DocsView.vue"),
+                meta: {
+                    title: "Documentation de l'API | LupétoPay",
+                    description: "Guide d'intégration et référence de l'API LupétoPay : authentification, création et suivi des paiements Mobile Money, webhooks signés, erreurs et sandbox.",
+                    hideCta: true,
+                },
+            },
+            {
+                path: "solutions",
+                name: "solutions",
+                component: () => import("../views/marketing/SolutionsView.vue"),
+                meta: {
+                    title: "Solutions | LupétoPay",
+                    description: "E-commerce, applications mobiles, livraison, éducation : encaissez sur Mobile Money quel que soit votre modèle.",
+                },
+            },
+        ],
     },
     {
         path: "/a-propos",
@@ -182,7 +250,12 @@ const routes: RouteRecordRaw[] = [
 
 const router = createRouter({
     history: createWebHistory(),
-    routes
+    routes,
+    scrollBehavior(to, _from, saved) {
+        if (saved) return saved
+        if (to.hash) return { el: to.hash, top: 72, behavior: 'smooth' }
+        return { top: 0 }
+    },
 })
 
 /**
@@ -211,6 +284,21 @@ router.beforeEach((to) => {
     }
 
     return true
+})
+
+// Titre et description des pages publiques
+const DEFAULT_TITLE = "LupétoPay"
+router.afterEach((to) => {
+    document.title = to.meta.title ?? DEFAULT_TITLE
+    if (to.meta.description) {
+        let tag = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+        if (!tag) {
+            tag = document.createElement("meta")
+            tag.name = "description"
+            document.head.appendChild(tag)
+        }
+        tag.content = to.meta.description
+    }
 })
 
 // Un chunk introuvable (serveur de dev ré-optimisé, nouvelle version déployée) laisserait la

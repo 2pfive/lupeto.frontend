@@ -35,27 +35,27 @@ export interface ProductionRequest {
 export const NotificationService = {
     list: (page = 1) => request<NotificationPage>(
         "Impossible de charger les notifications",
-        () => api.get(`/auth/client/notifications?page=${page}`)
+        () => api.get(`/notification/client/notifications?page=${page}`)
     ),
     markRead: (id: string) => request(
         "Impossible de marquer la notification comme lue",
-        () => api.patch(`/auth/client/notifications/${id}/read`)
+        () => api.patch(`/notification/client/notifications/${id}/read`)
     ),
     markAllRead: () => request(
         "Impossible de marquer les notifications comme lues",
-        () => api.patch(`/auth/client/notifications/read-all`)
+        () => api.patch(`/notification/client/notifications/read-all`)
     ),
     remove: (id: string) => request(
         "Impossible de supprimer la notification",
-        () => api.delete(`/auth/client/notifications/${id}`)
+        () => api.delete(`/notification/client/notifications/${id}`)
     ),
     getSettings: () => request<NotificationSettings>(
         "Impossible de charger les réglages",
-        () => api.get(`/auth/client/notification-settings`)
+        () => api.get(`/notification/client/notification-settings`)
     ),
     updateSetting: (category: string, shared: boolean) => request(
         "Impossible d'enregistrer le réglage",
-        () => api.put(`/auth/client/notification-settings`, { category, shared })
+        () => api.put(`/notification/client/notification-settings`, { category, shared })
     ),
     listProductionRequests: (workspaceId: string) => request<ProductionRequest[]>(
         "Impossible de charger les demandes de mise en production",

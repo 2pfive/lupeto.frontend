@@ -60,7 +60,7 @@
                         <TextInput v-model="form.telephone" type="tel" icon="Smartphone" placeholder="+242 06 000 00 00" />
                     </FormField>
                     <FormField label="Mot de passe" required
-                        :helper="`Au moins ${PASSWORD_MIN_LENGTH} caractères, dont une lettre et un chiffre.`">
+                        :helper="`Au moins 8 caractères, dont une lettre et un chiffre.`">
                         <PasswordInput v-model="form.password" autocomplete="new-password" />
                     </FormField>
                     <FormField label="Confirmer le mot de passe" required>
@@ -102,7 +102,7 @@ import ResultBlock from '../components/common/feedback/ResultBlock.vue';
 import { InvitationService, type AcceptInvitationResult, type InvitationPreview } from '../services/invitation';
 import { errorMessage } from '../services/api/request';
 import { roleLabel } from '../utils/roles';
-import { PASSWORD_MIN_LENGTH, validateNewPassword } from '../utils/password';
+import { validateNewPassword } from '../utils/password';
 
 type PageState = 'loading' | 'invalid' | 'closed' | 'pending' | 'accepted' | 'declined'
 
@@ -164,7 +164,9 @@ async function accept() {
             actionError.value = 'Le prénom et le nom doivent contenir au moins 2 caractères.'
             return
         }
-        const passwordError = validateNewPassword(form.password, form.confirmation)
+        const passwordError = form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/[0-9]/.test(form.password)
+            ? 'Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.'
+            : validateNewPassword(form.password, form.confirmation)
         if (passwordError) {
             actionError.value = passwordError
             return

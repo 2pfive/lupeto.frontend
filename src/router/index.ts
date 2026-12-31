@@ -21,6 +21,8 @@ import WorkspaceConfiguration from "../views/WorkspaceConfiguration.vue";
 import AccetpInvitation from "../views/AccetpInvitation.vue";
 import ForcePasswordChange from "../views/ForcePasswordChange.vue";
 import useAuthStore from "../stores/auth";
+import ForgotPassword from "../views/ForgotPassword.vue";
+import ResetPassword from "../views/ResetPassword.vue";
 
 declare module "vue-router" {
     interface RouteMeta {
@@ -116,6 +118,8 @@ const routes: RouteRecordRaw[] = [
         component: Login,
         name: "login"
     },
+    { path: "/mot-de-passe-oublie", component: ForgotPassword, name: "forgot-password" },
+    { path: "/reinitialiser-mot-de-passe", component: ResetPassword, name: "reset-password" },
     {
         path: "/workspace",
         component: WorkspaceConfiguration,

@@ -29,6 +29,8 @@ export const ACTIVITY_ACTIONS: Record<string, ActionMeta> = {
     MEMBER_REMOVED: { label: 'Membre retiré', icon: 'UserMinus', tone: 'error' },
     MEMBER_ROLE_CHANGED: { label: 'Rôle modifié', icon: 'UserRoundCog', tone: 'blue' },
     PASSWORD_CHANGED: { label: 'Mot de passe modifié', icon: 'KeyRound', tone: 'blue' },
+    PASSWORD_RESET_REQUESTED: { label: 'Réinitialisation de mot de passe demandée', icon: 'KeyRound', tone: 'blue' },
+    PASSWORD_RESET: { label: 'Mot de passe réinitialisé', icon: 'KeyRound', tone: 'blue' },
     TWO_FACTOR_ENABLED: { label: '2FA activée', icon: 'ShieldCheck', tone: 'success' },
     TWO_FACTOR_DISABLED: { label: '2FA désactivée', icon: 'ShieldOff', tone: 'warning' },
     SESSION_REVOKED: { label: 'Session fermée', icon: 'MonitorOff', tone: 'warning' },

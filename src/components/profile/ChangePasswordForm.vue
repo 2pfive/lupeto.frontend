@@ -8,9 +8,10 @@
                 <PasswordInput v-model="currentPassword" autocomplete="current-password" />
             </FormField>
             <FormField label="Nouveau mot de passe" required
-                :helper="`Au moins ${PASSWORD_MIN_LENGTH} caractères, dont une lettre et un chiffre.`">
+                :helper="`Au moins ${PASSWORD_MIN_LENGTH} caractères.`">
                 <PasswordInput v-model="newPassword" autocomplete="new-password" />
             </FormField>
+                <PasswordStrength :password="newPassword" />
             <FormField label="Confirmer le nouveau mot de passe" required>
                 <PasswordInput v-model="confirmation" autocomplete="new-password" />
             </FormField>
@@ -48,6 +49,7 @@ import AlertMessage from '../common/feedback/AlertMessage.vue';
 import { AuthService } from '../../services/auth';
 import { errorMessage } from '../../services/api/request';
 import { PASSWORD_MIN_LENGTH, validateNewPassword } from '../../utils/password';
+import PasswordStrength from '../common/forms/PasswordStrength.vue';
 import useAuthStore from '../../stores/auth';
 
 /**

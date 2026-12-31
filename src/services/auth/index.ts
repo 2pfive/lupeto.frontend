@@ -66,6 +66,21 @@ export class AuthService {
         )
     }
 
+    /** Mot de passe oublié : envoie un lien par e-mail (réponse identique si le compte n'existe pas). */
+    static async forgotPassword(email: string) {
+        return request<null>(
+            "Impossible d'envoyer le lien de réinitialisation",
+            () => api.post("/auth/forgot-password", { email, account_type: "client" })
+        )
+    }
+
+    static async resetPassword(accountId: string, token: string, newPassword: string) {
+        return request<null>(
+            "Échec de la réinitialisation du mot de passe",
+            () => api.post("/auth/reset-password", { account_id: accountId, token, newPassword, account_type: "client" })
+        )
+    }
+
     /** Remplacement du mot de passe temporaire attribué à la création du compte. */
     static async forceChangePassword(newPassword: string) {
         return request<unknown>(

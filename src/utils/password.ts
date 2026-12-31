@@ -1,4 +1,5 @@
-export const PASSWORD_MIN_LENGTH = 8
+/** Règle de l'inscription, reprise par tous les changements de mot de passe. */
+export const PASSWORD_MIN_LENGTH = 6
 
 /**
  * Valide un nouveau mot de passe et sa confirmation.
@@ -8,11 +9,23 @@ export function validateNewPassword(password: string, confirmation: string): str
     if (password.length < PASSWORD_MIN_LENGTH) {
         return `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`
     }
-    if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-        return 'Le mot de passe doit contenir au moins une lettre et un chiffre.'
-    }
     if (password !== confirmation) {
         return 'Les deux mots de passe ne correspondent pas.'
     }
     return ''
+}
+
+/** Indicateur affiché sous le champ : informatif, il ne bloque pas la saisie. */
+export function passwordStrength(value: string) {
+    if (!value) return null
+    let score = 0
+    if (value.length >= 8) score++
+    if (/[A-Z]/.test(value)) score++
+    if (/[0-9]/.test(value)) score++
+    if (/[^A-Za-z0-9]/.test(value)) score++
+    if (value.length >= 12) score++
+
+    if (score <= 1) return { label: 'Faible', level: 1, textClass: 'text-error', barClass: 'bg-error' }
+    if (score <= 3) return { label: 'Moyen', level: 3, textClass: 'text-warning', barClass: 'bg-warning' }
+    return { label: 'Fort', level: 5, textClass: 'text-success', barClass: 'bg-success' }
 }

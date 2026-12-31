@@ -52,7 +52,8 @@ export function buildExample(endpoint: DocEndpoint, language: DocLanguage): stri
     if (language === 'json') return JSON.stringify(body ?? {}, null, 2)
 
     if (language === 'curl') {
-        const lines = [`curl -X ${method} ${API_BASE_URL}${examplePath}`]
+        const url = `${API_BASE_URL}${examplePath}`
+        const lines = [`curl -X ${method} ${examplePath.includes('?') ? `"${url}"` : url}`]
         if (authenticated) lines.push('  -H "Authorization: Bearer $TOKEN"')
         if (body) {
             lines.push('  -H "Content-Type: application/json"')
@@ -128,6 +129,7 @@ export const ENDPOINTS: DocEndpoint[] = [
             currency: 'XAF',
             payer: { msisdn: '242069371929', first_name: 'Jean', last_name: 'Mabiala', email: 'jean@exemple.com' },
             merchant_reference: 'CMD-2026-000123',
+            operator: 'MTN_CG',
             description: 'Commande #123',
             metadata: { customer_id: 'C-981' },
         },
@@ -170,7 +172,7 @@ export const ENDPOINTS: DocEndpoint[] = [
             { name: 'page', type: 'entier', required: false, description: 'Numéro de page (1 par défaut).' },
             { name: 'page_size', type: 'entier', required: false, description: 'Taille de page (20 par défaut, 100 max).' },
         ],
-        examplePath: '/payment/collections?status=SUCCESSFUL&page=1',
+        examplePath: '/payment/collections?status=SUCCESSFUL&page=1&page_size=20',
         response: {
             status: '200 OK',
             body: '{\n  "success": true,\n  "data": {\n    "items": [ { "id": "...", "status": "SUCCESSFUL" } ],\n    "page": 1,\n    "page_size": 20,\n    "total": 42\n  },\n  "message": "Paiements récupérés"\n}',

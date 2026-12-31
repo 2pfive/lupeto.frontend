@@ -152,8 +152,8 @@ async function getToken() {
   });
   const body = await res.json();
   if (!body.success) throw new Error(body.message);
-  // Token valable 1 h : on le renouvelle 5 minutes avant expiration.
-  cached = { token: body.data.token, expiresAt: Date.now() + 55 * 60 * 1000 };
+  // Token valable 15 minutes : on le renouvelle 1 minute avant expiration.
+  cached = { token: body.data.token, expiresAt: Date.now() + 14 * 60 * 1000 };
   return cached.token;
 }
 
@@ -175,9 +175,17 @@ async function payOrder(order) {
   // La référence de la commande sert de clé d'idempotence : un rejeu ne débite pas deux fois.
   let payment = await api("POST", "/payment/collections", {
     amount: order.total,
-    payer: { msisdn: order.phone },
+    currency: "XAF",                  // facultatif (XAF par défaut)
+    payer: {
+      msisdn: order.phone,
+      first_name: order.firstName,    // facultatif, recommandé en production
+      last_name: order.lastName,      // facultatif, recommandé en production
+      email: order.email,             // facultatif, recommandé en production
+    },
     merchant_reference: \`CMD-\${order.id}\`,
-    description: \`Commande #\${order.id}\`,
+    operator: "MTN_CG",               // facultatif : déduit du numéro s'il est absent
+    description: \`Commande #\${order.id}\`,   // facultatif
+    metadata: { customer_id: order.customerId },   // facultatif
   });
 
   const FINAL = ["SUCCESSFUL", "FAILED", "EXPIRED"];

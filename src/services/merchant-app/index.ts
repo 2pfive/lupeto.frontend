@@ -24,6 +24,19 @@ export interface MerchantAppDTO {
     audit_logs?: unknown[]
 }
 
+/** Droits accordés au workspace à la validation de sa demande marchande ; `limits` est null avant. */
+export interface WorkspaceLimitsDTO {
+    /** Applications en production, actives ou suspendues. */
+    production_apps_used: number;
+    limits: {
+        max_production_apps: number;
+        /** Entrées de whitelist par application en production. */
+        max_whitelist_ips: number;
+        /** Plus grande plage autorisée, en préfixe IPv4 (32 = adresses uniques). */
+        min_cidr_prefix: number;
+    } | null;
+}
+
 export interface ApiKeysDTO {
     id: string;
     key: string;
@@ -165,6 +178,13 @@ export class MerchantAppService {
         return request(
             "Échec lors de la récupération des détails de l'app marchande",
             () => api.get(`/applications/${application_id}`)
+        )
+    }
+
+    static async getWorkspaceLimits(workspace_id: string): Promise<{ data: WorkspaceLimitsDTO }> {
+        return request(
+            "Impossible de récupérer les limites du workspace",
+            () => api.get(`/applications/workspaces/${workspace_id}/limits`)
         )
     }
 

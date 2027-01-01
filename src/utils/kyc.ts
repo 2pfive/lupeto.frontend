@@ -45,6 +45,7 @@ export const DEMANDE_ACTIONS: Record<string, string> = {
     COMMENT_ADDED: 'Commentaire ajouté',
     KYC_REQUESTED: 'KYC demandé',
     KYC_COMPLETED: 'KYC complété',
+    LIMITS_UPDATED: 'Limites de production modifiées',
 }
 
 /** Libellés lisibles des champs structurés attendus par certains requirements. */

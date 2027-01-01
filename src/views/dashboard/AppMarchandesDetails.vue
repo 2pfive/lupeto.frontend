@@ -210,7 +210,8 @@
 
                 <DetailPanel title="IP autorisées (Whitelist)">
                     <template #action>
-                        <ButtonOutline v-can="'app:update'" @click="openWhitelistIpForm">
+                        <ButtonOutline v-can="'app:update'" :disabled="whitelistFull" @click="openWhitelistIpForm"
+                            :title="whitelistFull ? `Limite de ${limits?.max_whitelist_ips} adresse(s) atteinte` : undefined">
                             <LucidIcon name="Plus" :size="14"></LucidIcon>
                             <span class="text-xs">Ajouter une IP</span>
                         </ButtonOutline>
@@ -298,7 +299,7 @@
                     </div>
 
                     <SoftActionButton v-can="'environment:production_access'" v-if="app.environnement === 'SANDBOX'" icon="Rocket" tone="primary"
-                        class="w-full" :disabled="isDisabled || acting || !configStatus?.ready"
+                        class="w-full" :disabled="isDisabled || acting || !configStatus?.ready || !withinLimits"
                         @click="askSwitchProduction">Passer en Production</SoftActionButton>
                     <SoftActionButton v-can="'environment:production_access'" v-else icon="FlaskConical" tone="warning" class="w-full"
                         :disabled="isDisabled || acting" @click="askSwitchSandbox">Repasser en Sandbox
@@ -433,6 +434,7 @@ import { ApiKeyService } from '../../services/api-keys';
 import { PaymentDashboardService, type ApplicationStats } from '../../services/payment';
 import { useAppDetail } from '../../composables/useAppDetail';
 import type { ConfigurationStatusDTO } from '../../services/merchant-app';
+import { isRangeAllowed, rangeRule, useWorkspaceLimits } from '../../composables/useWorkspaceLimits';
 import type { WhitelistIp } from '../../data/merchantAppDetails';
 
 const route = useRoute();
@@ -446,6 +448,10 @@ const {
     apiKeys, redirectUrls, whitelistIps, activity, journal,
     reload,
 } = useAppDetail()
+
+const { limits, productionUsed, productionFull, reloadLimits } = useWorkspaceLimits()
+const whitelistFull = computed(() => app.value?.environnement === 'PRODUCTION' && !!limits.value
+    && whitelistIps.value.length >= limits.value.max_whitelist_ips)
 
 // L'aperçu ne montre que les 2 clés les plus récentes ; la liste complète
 // reste accessible via « voir toutes les clés ».
@@ -489,6 +495,7 @@ function openWhitelistIpForm(entry?: WhitelistIp) {
     modal.openFormModal(WhitelistIpModal, {
         appId: String(app.value.id),
         ...(entry ? { entry } : {}),
+        ...(limits.value && app.value.environnement === 'PRODUCTION' ? { minCidrPrefix: limits.value.min_cidr_prefix } : {}),
     })
 }
 
@@ -555,7 +562,10 @@ async function loadConfigStatus() {
 watch(() => app.value?.id, loadConfigStatus, { immediate: true })
 // `detail` est remplacé par un nouvel objet à chaque reload() : on surveille sa référence
 // plutôt que `updated_at`, qui ne change pas pour des relations séparées (ex. whitelist IP).
-watch(() => detail.value, loadConfigStatus)
+watch(() => detail.value, () => {
+    loadConfigStatus()
+    reloadLimits()
+})
 
 // ---------------------------------------------------------------------
 // Actions de cycle de vie, toutes derriere une confirmation
@@ -580,10 +590,33 @@ const productionChecklist = computed(() => {
     const has = (text: string) => !missing.some((e) => e.toLowerCase().includes(text))
     const appId = () => String(app.value!.id)
     // Webhook, callback et redirections sont optionnels : ils ne figurent pas dans les prérequis.
+    const openWhitelist = () => router.push({ name: 'whitelist-ips', params: { id: appId() } })
     return [
-        { label: 'Au moins une IP autorisée (whitelist)', ok: has('whitelist'), fixLabel: 'Ajouter', fix: () => router.push({ name: 'whitelist-ips', params: { id: appId() } }) },
+        { label: 'Au moins une IP autorisée (whitelist)', ok: has('whitelist'), fixLabel: 'Ajouter', fix: openWhitelist },
+        // connues une fois la demande marchande validée
+        ...limitChecks.value.map((check) => ({
+            ...check,
+            fixLabel: check.onApps ? 'Mes applications' : 'Corriger',
+            fix: check.onApps ? () => router.push({ name: 'app' }) : openWhitelist,
+        })),
     ]
 })
+
+/** Limites accordées au workspace, appliquées au passage en production. */
+const limitChecks = computed(() => {
+    const granted = limits.value
+    if (!granted) return []
+    const count = whitelistIps.value.length
+    return [
+        { label: `Place en production (${productionUsed.value} / ${granted.max_production_apps} utilisée)`, ok: !productionFull.value, onApps: true },
+        { label: `${granted.max_whitelist_ips} adresse(s) au maximum (${count} enregistrée)`, ok: count <= granted.max_whitelist_ips, onApps: false },
+        {
+            label: `Whitelist : ${rangeRule(granted.min_cidr_prefix)}`,
+            ok: whitelistIps.value.every((entry) => isRangeAllowed(entry.ip, granted.min_cidr_prefix)), onApps: false,
+        },
+    ]
+})
+const withinLimits = computed(() => limitChecks.value.every((check) => check.ok))
 const appLabel = computed(() => app.value?.nom || app.value?.code || "l'application")
 
 function ask(request: ConfirmRequest) {

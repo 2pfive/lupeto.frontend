@@ -58,7 +58,7 @@ Output:
                 </div>
             </SummaryCard>
 
-            <SummaryCard title="Production" :value="summary.production.toString()" icon="Rocket">
+            <SummaryCard title="Production" :value="limits ? `${productionUsed} / ${limits.max_production_apps}` : summary.production.toString()" icon="Rocket">
                 <div class="w-full h-10 -mx-1">
                     <MiniAreaChart color="#22C55E" :stroke-width="0.7" :data="[1, 1, 2, 2, 3, 3, 1, 2, 3, 5, 3]" />
                 </div>
@@ -166,6 +166,7 @@ import useModalManager from '../../stores/useModalManager.ts';
 import AppModale from '../../components/common/modals/app marchandes/AppModale.vue';
 import AppDeleteModal from '../../components/common/modals/app marchandes/AppDeleteModal.vue';
 import { useAppStore } from '../../stores/app-merchant.ts';
+import { useWorkspaceLimits } from '../../composables/useWorkspaceLimits';
 import { storeToRefs } from 'pinia';
 import useAuthStore from '../../stores/auth.ts';
 const router = useRouter()
@@ -173,6 +174,7 @@ const modal = useModalManager()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 const { appList, summary, loading } = storeToRefs(appStore)
+const { limits, productionUsed, reloadLimits } = useWorkspaceLimits()
 
 
 const columns: TableColumn[] = [
@@ -216,7 +218,10 @@ function askDelete(row: AppRow) {
     modal.openFormModal(AppDeleteModal, {
         appId: String(row.id),
         appName: row.nom,
-        onDeleted: () => { if (authStore.workspace?.id) appStore.fetchApp(authStore.workspace.id) },
+        onDeleted: () => {
+            if (authStore.workspace?.id) appStore.fetchApp(authStore.workspace.id)
+            reloadLimits()
+        },
     })
 }
 

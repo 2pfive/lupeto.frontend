@@ -8,8 +8,8 @@
                 <span>{{ error }}</span>
             </div>
             <FormField label="Adresse IP ou plage CIDR" required
-                helper="Adresse IPv4/IPv6 du serveur qui appelle l'API, ou une plage (ex. 197.214.0.0/24). La plage 0.0.0.0/0 est refusée.">
-                <TextInput v-model="ip" placeholder="Ex: 197.214.10.25 ou 197.214.10.0/24"></TextInput>
+                :helper="helper">
+                <TextInput v-model="ip" :placeholder="minCidrPrefix ? 'Ex: 197.214.10.25' : 'Ex: 197.214.10.25 ou 197.214.10.0/24'"></TextInput>
             </FormField>
             <FormField label="Libellé" required>
                 <TextInput v-model="label" placeholder="Ex: Serveur Production"></TextInput>
@@ -39,13 +39,20 @@ import LucidIcon from '../../icon/LucidIcon.vue';
 import ThreeDotsBounceIcon from '@iconify-vue/svg-spinners/3-dots-bounce';
 import useModalManager from '../../../../stores/useModalManager.ts';
 import { MerchantAppService } from '../../../../services/merchant-app';
+import { rangeRule } from '../../../../composables/useWorkspaceLimits';
 import type { WhitelistIp } from '../../../../data/merchantAppDetails';
 
 /** `entry` fourni = modification de cette IP, sinon ajout. */
 const props = defineProps<{
     appId: string
     entry?: WhitelistIp
+    /** Plus grande plage autorisée, si l'application est en production. */
+    minCidrPrefix?: number
 }>()
+
+const helper = computed(() => props.minCidrPrefix
+    ? `Adresse IPv4/IPv6 du serveur qui appelle l'API. En production : ${rangeRule(props.minCidrPrefix)}.`
+    : "Adresse IPv4/IPv6 du serveur qui appelle l'API, ou une plage (ex. 197.214.0.0/24). La plage 0.0.0.0/0 est refusée.")
 
 const modal = useModalManager()
 

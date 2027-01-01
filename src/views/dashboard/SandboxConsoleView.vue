@@ -65,7 +65,7 @@
                             </button>
                             <button type="button" class="text-primary hover:underline cursor-pointer" @click="newReference">Nouvelle référence</button>
                         </div>
-                        <TextareaInput v-model="createBody" :rows="16" />
+                        <JsonInput v-model="createBody" label="Corps de la requête" :rows="16" />
                     </template>
 
                     <template v-else-if="endpoint.id === 'get'">
@@ -138,7 +138,7 @@ import LucidIcon from '../../components/common/icon/LucidIcon.vue';
 import FormField from '../../components/common/forms/FormField.vue';
 import TextInput from '../../components/common/forms/TextInput.vue';
 import PasswordInput from '../../components/common/forms/PasswordInput.vue';
-import TextareaInput from '../../components/common/forms/TextareaInput.vue';
+import JsonInput from '../../components/common/forms/JsonInput.vue';
 import SelectInput from '../../components/common/forms/SelectInput.vue';
 import CodeBlock from '../../components/docs/CodeBlock.vue';
 import MethodBadge from '../../components/docs/MethodBadge.vue';

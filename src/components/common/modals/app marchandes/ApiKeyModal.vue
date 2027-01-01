@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { API_BASE_URL } from '../../../../data/apiDocs';
 import { computed, reactive, ref } from 'vue';
 import FormField from '../../forms/FormField.vue';
 import ReadonlyCopyField from '../../forms/ReadonlyCopyField.vue';
@@ -26,7 +27,7 @@ const modal = useModalManager()
 // Les clés de production ne sont proposées que si l'application est elle-même en production.
 const isProductionApp = computed(() => props.appEnvironment === 'PRODUCTION')
 
-const baseUrl = 'https://lupetopay/api/v1/sandbox'
+const baseUrl = API_BASE_URL
 
 const expirationOptions = [
     {

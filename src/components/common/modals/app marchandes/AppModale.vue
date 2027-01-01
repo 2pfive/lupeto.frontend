@@ -266,6 +266,7 @@
 </template>
 
 <script setup lang="ts">
+import { API_BASE_URL } from '../../../../data/apiDocs';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import SandboxIcon from '@iconify-vue/eos-icons/sandbox';
@@ -323,7 +324,7 @@ const keyExpiresAt = ref<string | null>(null)
 
 const keysGenerated = computed(() => !!generatedKeys.value.publicKey)
 
-const baseUrl = 'https://lupetopay/api/v1/sandbox'
+const baseUrl = API_BASE_URL
 const apiKeyName = 'Clé principale'
 
 const credentials = computed<ApiKeyCredentials>(() => ({

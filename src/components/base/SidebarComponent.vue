@@ -4,7 +4,7 @@
             <!-- Le logo ramène à la page d'accueil du site -->
             <RouterLink :to="{ name: 'home' }" title="Retour à la page d'accueil" aria-label="LupetoPay, page d'accueil"
                 class="flex w-full gap-3 items-center rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60">
-                <img src="/favicon.svg" class="w-5 h-5" alt="">
+                <img src="/favicon.svg" class="w-7 h-7 shrink-0" alt="">
                 <div class="flex flex-col font-bold">
                     LupetoPay
                     <span class="text-muted text-xs font-semibold">Intégration mobile money</span>

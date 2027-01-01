@@ -2,7 +2,7 @@
     <div class="min-h-screen w-full flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-lg bg-white rounded-sm shadow-sm border border-default p-6 sm:p-8 flex flex-col gap-6">
             <div class="flex items-center gap-2.5">
-                <img src="/favicon.svg" class="w-5 h-5" alt="" />
+                <img src="/favicon.svg" class="w-7 h-7 shrink-0" alt="" />
                 <span class="font-extrabold text-main">LupétoPay</span>
             </div>
 

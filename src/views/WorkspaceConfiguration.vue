@@ -10,12 +10,12 @@
                 </div>
 
                 <div class="relative z-10 flex flex-col h-full px-10 pt-10 pb-8 text-white">
-                    <div class="flex items-center gap-2.5">
-                        <!-- <img src="/icons/lupeto.PNG" class="w-30 h-30" alt="" /> -->
-                        <div class="flex flex-col leading-tight">
-                            <span class="font-extrabold text-base">LupétoPay</span>
-                            <span class="text-[10px] text-white/60 font-medium">Payments at scale</span>
-                        </div>
+                    <div class="flex flex-col gap-1.5">
+                        <RouterLink :to="{ name: 'home' }" aria-label="LupétoPay, accueil"
+                            class="w-fit shrink-0 rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/60">
+                            <MkLogo :size="26" dark violet />
+                        </RouterLink>
+                        <span class="text-[10px] text-white/60 font-medium">Payments at scale</span>
                     </div>
 
                     <h1 class="text-2xl font-extrabold leading-snug mt-10 max-w-sm">
@@ -43,9 +43,14 @@
 
             <!-- Panneau formulaire -->
             <div class="flex-1 overflow-y-auto flex flex-col">
-                <div class="flex justify-end p-6 shrink-0">
+                <div class="flex items-center justify-between p-6 shrink-0">
+                    <!-- Le panneau de marque est masqué sur petit écran : le logo passe au-dessus du formulaire -->
+                    <RouterLink :to="{ name: 'home' }" aria-label="LupétoPay, accueil"
+                        class="text-main lg:hidden w-fit shrink-0 rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+                        <MkLogo :size="26" />
+                    </RouterLink>
                     <button type="button"
-                        class="flex items-center gap-2 text-xs font-semibold text-muted border border-default rounded-xs px-3 py-2 hover:text-main cursor-pointer">
+                        class="ml-auto flex items-center gap-2 text-xs font-semibold text-muted border border-default rounded-xs px-3 py-2 hover:text-main cursor-pointer">
                         <LucidIcon name="Globe" :size="14" />
                         Français
                         <LucidIcon name="ChevronDown" :size="14" />
@@ -139,6 +144,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import loginIllustration from '../assets/workspace.png';
 import LucidIcon from '../components/common/icon/LucidIcon.vue';
+import MkLogo from '../components/marketing/ui/MkLogo.vue';
 import FormField from '../components/common/forms/FormField.vue';
 import TextInput from '../components/common/forms/TextInput.vue';
 import SelectInput from '../components/common/forms/SelectInput.vue';

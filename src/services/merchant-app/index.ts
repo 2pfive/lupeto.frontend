@@ -12,7 +12,6 @@ export interface MerchantAppDTO {
     updated_at?: string;
     callback_url?: string;
     webhook_url?: string;
-    timeout_seconds?: number;
     country_code: string;
     currency?: string;
     logo_url?: string;
@@ -55,7 +54,6 @@ export interface CreateMerchantAppDTO {
     description?: string;
     callback_url?: string;
     webhook_url?: string;
-    timeout_seconds?: number;
     country_code: string;
     currency?: string;
     logo_url?: string;
@@ -67,7 +65,6 @@ export interface UpdateMerchantAppDTO {
     description?: string;
     callback_url?: string;
     webhook_url?: string;
-    timeout_seconds?: number;
     country_code?: string;
     currency?: string;
     logo_url?: string;

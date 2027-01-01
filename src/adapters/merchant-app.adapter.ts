@@ -77,7 +77,6 @@ export function adaptMerchantAppToRow(app: MerchantAppDTO, names: AccountNames =
         domain: getDomain(app.callback_url ?? app.webhook_url),
         callbackUrl: app.callback_url,
         webhookUrl: app.webhook_url,
-        timeoutSeconds: app.timeout_seconds ?? 30,
         requetesApi: 0,
         requetesApiTrend: 0,
         transactions: 0,

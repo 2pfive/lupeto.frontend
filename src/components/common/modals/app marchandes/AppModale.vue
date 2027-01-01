@@ -7,8 +7,8 @@
         <template #infos>
             <div class="flex flex-col gap-4">
                 <div class="grid grid-cols-2 gap-4">
-                    <FormField label="Nom de l'application" required>
-                        <TextInput v-model="form.nom" placeholder="Ex: Mon application" />
+                    <FormField label="Nom de l'application" required :helper="`${APP_NAME_MAX_LENGTH} caractères maximum.`">
+                        <TextInput v-model="form.nom" :maxlength="APP_NAME_MAX_LENGTH" placeholder="Ex: Mon application" />
                     </FormField>
                     <FormField label="Code de l'application"
                         helper="Attribué par le serveur au moment de la création.">
@@ -58,10 +58,7 @@
 
         <template #configuration>
             <div class="flex flex-col gap-4 divide-y divide-[var(--color-border-light)]">
-                <div class="grid grid-cols-2 gap-4 pb-5">
-                    <FormField label="Timeout de requête (secondes)" required>
-                        <TextInput v-model="form.timeoutSeconds" type="number" icon="Clock" />
-                    </FormField>
+                <div class="pb-5">
                     <FormField label="URL de callback" helper="Endpoint appelé après un paiement.">
                         <TextInput v-model="form.callbackUrl" icon="Link" placeholder="https://monsite.com/callback" />
                     </FormField>
@@ -207,7 +204,6 @@
                             class="text-[11px] font-semibold text-primary hover:underline cursor-pointer shrink-0">Modifier</button>
                     </div>
                     <div class="flex flex-col gap-2">
-                        <ConfigRow label="Timeout" :value="`${form.timeoutSeconds} secondes`" />
                         <ConfigRow label="URL de callback" :value="form.callbackUrl || 'Non définie'" />
                         <ConfigRow label="URL de webhook" :value="form.webhookUrl || 'Non définie'" />
                     </div>
@@ -291,7 +287,7 @@ import { useAppStore } from '../../../../stores/app-merchant';
 import useAuthStore from '../../../../stores/auth';
 import { ApiKeyService } from '../../../../services/api-keys';
 import { MerchantAppService, type CreateRedirectUrlDTO } from '../../../../services/merchant-app';
-import { countryOptions, currencyOptions } from '../../../../data/merchantApps';
+import { APP_NAME_MAX_LENGTH, countryOptions, currencyOptions } from '../../../../data/merchantApps';
 import type { ApiKeyCredentials } from '../../../../utils/credentials';
 
 const modal = useModalManager()
@@ -349,7 +345,6 @@ const form = reactive({
     description: '',
     pays: '',
     devise: '',
-    timeoutSeconds: 30 as number,
     callbackUrl: '',
     webhookUrl: '',
     webhookEvents: [...webhookEventOptions] as string[],
@@ -395,7 +390,7 @@ function isValidIp(value: string) {
 }
 
 const canProceed = computed(() => {
-    const hasBasics = form.nom.trim().length > 0 && !!form.pays && !!form.devise
+    const hasBasics = form.nom.trim().length > 0 && form.nom.trim().length <= APP_NAME_MAX_LENGTH && !!form.pays && !!form.devise
     switch (currentStepKey.value) {
         case 'infos': return hasBasics
         case 'redirections': return true
@@ -522,7 +517,6 @@ async function prepareApplication() {
                 description: form.description.trim() || undefined,
                 callback_url: form.callbackUrl.trim() || undefined,
                 webhook_url: form.webhookUrl.trim() || undefined,
-                timeout_seconds: Number(form.timeoutSeconds),
                 country_code: form.pays,
                 currency: form.devise,
             })

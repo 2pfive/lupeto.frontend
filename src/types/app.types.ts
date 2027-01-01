@@ -31,7 +31,6 @@ export interface MerchantApp {
     updated_at?: string;
     callback_url?: string;
     webhook_url?: string;
-    timeout_seconds?: number;
     country_code?: string;
     currency?: string;
     logo_url?: string;

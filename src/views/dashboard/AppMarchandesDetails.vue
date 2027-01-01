@@ -161,7 +161,6 @@
                                 @click="askRegenerateSecret">Régénérer</button>
                         </span>
                     </ConfigRow>
-                    <ConfigRow label="Timeout" :value="`${app.timeoutSeconds} secondes`" />
                     <ConfigRow label="Région" :value="app.pays" />
                     <ConfigRow label="Devise" :value="app.devise" />
                     <ConfigRow label="Code application" :value="app.code" />

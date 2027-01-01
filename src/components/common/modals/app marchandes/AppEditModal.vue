@@ -11,8 +11,8 @@
                 <ReadonlyCopyField :value="app.code" />
             </FormField>
 
-            <FormField label="Nom de l'application" required helper="50 caractères maximum.">
-                <TextInput v-model="form.name" placeholder="Ex: Mon application" />
+            <FormField label="Nom de l'application" required :helper="`${APP_NAME_MAX_LENGTH} caractères maximum.`">
+                <TextInput v-model="form.name" :maxlength="APP_NAME_MAX_LENGTH" placeholder="Ex: Mon application" />
             </FormField>
 
             <FormField label="Description">
@@ -34,10 +34,6 @@
                         :options="currencyOptions" />
                 </FormField>
             </div>
-
-            <FormField label="Timeout de requête (secondes)" required>
-                <TextInput v-model="form.timeout_seconds" type="number" icon="Clock" />
-            </FormField>
 
             <FormField label="URL de callback" helper="Endpoint appelé après un paiement. Doit être en https.">
                 <TextInput v-model="form.callback_url" icon="Link" placeholder="https://monsite.com/callback" />
@@ -77,7 +73,7 @@ import ButtonOutline from '../../buttons/ButtonOutline.vue';
 import LucidIcon from '../../icon/LucidIcon.vue';
 import useModalManager from '../../../../stores/useModalManager';
 import { useAppStore } from '../../../../stores/app-merchant';
-import { countryOptions, currencyOptions, type AppRow } from '../../../../data/merchantApps';
+import { APP_NAME_MAX_LENGTH, countryOptions, currencyOptions, type AppRow } from '../../../../data/merchantApps';
 import type { UpdateMerchantAppDTO } from '../../../../services/merchant-app';
 
 const props = defineProps<{ app: AppRow }>()
@@ -93,7 +89,6 @@ const form = reactive({
     description: props.app.description ?? '',
     country_code: props.app.paysCode ?? '',
     currency: props.app.devise ?? '',
-    timeout_seconds: props.app.timeoutSeconds ?? 30,
     callback_url: props.app.callbackUrl ?? '',
     webhook_url: props.app.webhookUrl ?? '',
 })
@@ -101,7 +96,7 @@ const form = reactive({
 const canSubmit = computed(() =>
     !loading.value
     && form.name.trim().length > 0
-    && form.name.trim().length <= 50
+    && form.name.trim().length <= APP_NAME_MAX_LENGTH
     && !!form.country_code
     && !!form.currency
 )
@@ -114,7 +109,6 @@ function buildPayload(): UpdateMerchantAppDTO {
     if (form.description.trim() !== (props.app.description ?? '')) dto.description = form.description.trim()
     if (form.country_code !== props.app.paysCode) dto.country_code = form.country_code
     if (form.currency !== props.app.devise) dto.currency = form.currency
-    if (Number(form.timeout_seconds) !== props.app.timeoutSeconds) dto.timeout_seconds = Number(form.timeout_seconds)
     if (form.callback_url.trim() !== (props.app.callbackUrl ?? '')) dto.callback_url = form.callback_url.trim()
     if (form.webhook_url.trim() !== (props.app.webhookUrl ?? '')) dto.webhook_url = form.webhook_url.trim()
 

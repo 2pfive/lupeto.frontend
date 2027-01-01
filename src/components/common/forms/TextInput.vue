@@ -4,7 +4,7 @@
         <LucidIcon v-if="icon" :name="icon as any" :size="14" class="text-light shrink-0" />
         <input :type="type" :value="modelValue"
             @input="$emit('update:modelValue', type === 'number' ? Number(($event.target as HTMLInputElement).value) : ($event.target as HTMLInputElement).value)"
-            :placeholder="placeholder" :disabled="disabled" :readonly="readonly"
+            :placeholder="placeholder" :maxlength="maxlength" :disabled="disabled" :readonly="readonly"
             class="flex-1 min-w-0 text-xs text-main placeholder:text-light placeholder:text-xs outline-none bg-transparent disabled:cursor-not-allowed" />
     </label>
 </template>
@@ -17,6 +17,7 @@ withDefaults(defineProps<{
     type?: string
     icon?: string
     placeholder?: string
+    maxlength?: number
     disabled?: boolean
     readonly?: boolean
 }>(), {
